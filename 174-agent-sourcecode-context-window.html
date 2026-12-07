@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>源码级启示：上下文管理 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "源码级启示：上下文管理",
+  "description": "源码级启示：上下文管理——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,9 +325,9 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 57 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 174 · Agent 源码深挖系列</span>
       <h1>上下文窗口管理策略<br>token 计数、消息淘汰与压缩摘要</h1>
-      <p class="lead">每个 Agent 都要面对一个铁律：context window 有限。无论模型支持 32K 还是 1M，对话一长、工具调用一多、读的文件一堆积，context 就会满。如何在有限窗口里塞下最有价值的信息，是 Agent 工程的核心课题之一。我们在 OpenCode（150 章）里讲过它的做法，本章我们从通用角度，系统梳理 token 计数、消息淘汰、压缩摘要三大策略。</p>
+      <p class="lead">每个 Agent 都要面对一个铁律：上下文窗口 有限。无论模型支持 32K 还是 1M，对话一长、工具调用一多、读的文件一堆积，context 就会满。如何在有限窗口里塞下最有价值的信息，是 Agent 工程的核心课题之一。我们在 OpenCode（150 章）里讲过它的做法，本章我们从通用角度，系统梳理 token 计数、消息淘汰、压缩摘要三大策略。</p>
       <div class="meta">
         <span class="chip">阅读约 18 分钟</span>
         <span class="chip">难度 ★★★★</span>
@@ -323,7 +335,11 @@
     </section>
 
     
-    <h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+<h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
     
     <h3>Q1: 这个工具的核心设计决策是什么？为什么这么选？</h3>
     <p>每个Agent工具都有一个"灵魂设计决策"。OpenCode的灵魂是"配置即代码"——所有行为（权限、工具、技能）都通过声明式配置定义。Codex的灵魂是"安全第一"——Rust内核+双层沙箱+Guardian审批。Aider的灵魂是"Git原生"——每次修改自动commit，diff格式编辑。Continue的灵魂是"双模式"——autocomplete和chat共享同一套模型配置但走不同的推理路径。理解灵魂决策，就理解了整个工具的架构方向。</p>
@@ -357,7 +373,8 @@ class BudgetGuard:
 
 guard = BudgetGuard(daily_limit=500_000)
 model, tokens = guard.check_and_deduct(8000, "glm-5")
-    </code></pre>
+    
+# 输出: 无直接输出（仅定义了 类 BudgetGuard 和 函数 check_and_deduct，需调用后才产生结果）</code></pre>
     
     <h3>Q3: 与竞品相比，优势和劣势分别是什么？</h3>
     <p>客观对比是选型的关键。以Agent工具为例：Claude Code在推理深度上最强但只支持Anthropic模型；Cursor在IDE集成上最好但是闭源且价格高；OpenCode在开放性和可定制性上最优但文档不如商业产品；Codex在安全性上最严格但配置复杂。选型时先确定你的第一优先级（安全/体验/开放/成本），再匹配工具。</p>
@@ -372,7 +389,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
     </table>
     
     <h3>Q4: 有哪些常见的错误用法和踩坑经验？</h3>
-    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进context window，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
+    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进上下文窗口，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
     
     <h3>Q5: 未来的演进方向是什么？</h3>
     <p>Agent工具的三个演进趋势：(1)<strong>多模态Agent</strong>——不只处理文本，还能理解截图、UI布局、视频流（如Computer Use）。(2)<strong>长时自治Agent</strong>——从"完成单轮任务"到"持续运行、自我管理、定期报告"（如 Devin 的自主开发模式）。(3)<strong>Agent协作网络</strong>——多个专业化Agent通过A2A协议协作，每个Agent负责自己擅长的领域（前端/后端/测试/部署），像人类团队一样分工。</p>
@@ -609,7 +626,7 @@ def hierarchical(messages, budget):
     tool_msgs = [truncate(m, 500) for m in messages if m["role"] == "tool"]
     conv_msgs = summarize_old([m for m in messages if m["role"] in ("user","assistant")], llm)
     return sys_msgs + tool_msgs + conv_msgs
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 sliding_window/summarize_old/selective_prune等，需调用后才产生结果）</code></pre>
 
     <p>四种策略的递进关系：滑动窗口最简单但丢信息最多；摘要压缩用 LLM 智能压缩旧内容，信息保留好但有额外成本；选择性裁剪按重要性保留，灵活但需要好的评分函数；分层策略对不同类型消息用不同处理，是最精细也最有效的方案。<strong>生产系统通常组合使用</strong>——近期滑动窗口、中期摘要、工具结果截断。</p>
 
@@ -621,7 +638,7 @@ def hierarchical(messages, budget):
         <tr><td>选择性裁剪</td><td>中</td><td>评分计算</td><td>中</td><td>工具密集</td></tr>
         <tr><td>分层组合</td><td>优</td><td>中</td><td>高</td><td>生产系统</td></tr>
       </tbody>
-    </table>
+    
 
     <h2 class="section" id="deep-context-pitfall-2"><span class="idx">D2</span> 生产避坑：上下文管理的隐蔽陷阱</h2>
     <div class="callout warn">
@@ -669,7 +686,17 @@ class AgentLoop:
 
 # OpenCode/Claude Code/Codex 的核心都是这个循环
 # 区别在于：工具集、权限模型、上下文管理、错误恢复
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="173-agent-sourcecode-streaming.html" style="color:var(--accent)">第173章</a></li>
+    <li><a href="175-agent-sourcecode-error-recovery.html" style="color:var(--accent)">第175章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <p>上下文窗口管理是 Agent 能持续运行的基础。要点回顾：</p>
     <ul>
       <li><strong>三层管理</strong>：计数（基础数据）、淘汰（应急）、压缩（长期维护），协同工作。</li>
@@ -687,5 +714,5 @@ class AgentLoop:
 
 </div>
 <script src="assets/main.js"></script>
-</body>
+</pre></body>
 </html>

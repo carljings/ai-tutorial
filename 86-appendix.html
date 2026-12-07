@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>86 · 全书附录与最终总结 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "86",
+  "description": "86——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,7 +323,7 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero">
       <span class="eyebrow">◆ CHAPTER 86 · 附录 · 全书最终终章</span>
       <h1>全书附录与最终总结<br>86 章的完整地图与致谢</h1>
@@ -319,7 +331,11 @@
       <div class="meta"><span class="chip">附录</span><span class="chip">全书索引</span><span class="chip">致谢</span></div>
     </section>
 
-    <h2 class="section" id="full-index"><span class="idx">01</span> 全书 86 章完整索引</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="full-index"><span class="idx">01</span> 全书 86 章完整索引</h2>
     <table>
       <thead><tr><th>篇</th><th>章节范围</th><th>主题</th></tr></thead>
       <tbody>
@@ -484,7 +500,7 @@
 【Prompt 与 RAG】
 12. CoT          Chain of Thought，让模型"一步步想"再答。
                   关键：适合推理任务，"Let's think step by step"。
-13. RAG          检索增强生成：先检索相关文档，再喂给 LLM 生成。
+13. RAG          检索增强生成生成：先检索相关文档，再喂给 LLM 生成。
                   关键：切块 + 嵌入 + 向量库 + 检索 + 生成。
 14. Embedding    把文本转成向量，语义相近的文本向量也相近。
                   关键：检索的基础，选对模型（bge/e5）很关键。
@@ -555,7 +571,7 @@
       <a href="index.html" class="next"><div class="lbl">回到目录 ↑</div><div class="ttl">全册 86 章完结 · 感谢同行</div></a>
     </div>
     <footer>
-      <p>AI 全栈实战教学 · 第 86 章 · 全书附录与最终总结 · 全书最终终章</p>
+      <p>AI 全栈实战教学 · 第86章 · 全书附录与最终总结 · 全书最终终章</p>
       <p>全册 86 章完结 · 从 Token 到无限未来 · 感谢一路同行 · 2026.06</p>
     </footer>
     <h2 class="section" id="deep86"><span class="idx">深</span> 全栈能力地图与持续学习路线</h2>
@@ -565,7 +581,7 @@
     <h3>全栈能力自评地图</h3>
     <p>把全书内容收敛成一张能力地图，定期自评，能清晰看到成长轨迹和短板。下面是自评脚本。</p>
 
-    <pre><code>capability_map = {
+    <pre><code class="language-python">capability_map = {
   "基础理论":   ["Transformer原理", "训练/推理机制", "注意力/位置编码", "采样策略"],
   "应用工程":   ["Prompt工程", "RAG", "Agent/工具调用", "记忆系统", "评估方法"],
   "数据":      ["数据清洗", "标注质量", "数据飞轮", "配比/去重"],
@@ -607,7 +623,7 @@ self_assess(scores)</code></pre>
     <p>走到尾声，这些问题帮建立长期成长策略。</p>
     <h3>Q1：学完这些内容后，怎么避免「很快忘了」？</h3>
     <p><strong>输出+实践+定期回顾</strong>。输出：写博客/笔记/分享，把学的讲出来，是检验深度和抗遗忘的最佳方式（输出倒逼输入）。实践：永远维护一个练手项目，把新学的立刻用上，知识在「用」中扎根。<strong>建立能力地图定期自评</strong>：哪些从「听过」变「能做」、哪些还是短板，精准投入。<strong>避免「收藏即学会」</strong>——收藏夹躺一百篇不如读懂实践一篇。<strong>教别人</strong>是最深的学——能讲清楚才算真懂。AI 知识更新快，但<strong>基础（原理）变化慢、可迁移</strong>，打牢基础，前沿自然能跟。</p>
-    <pre><code># 知识留存追踪
+    <pre><code class="language-python"># 知识留存追踪
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -637,7 +653,7 @@ demo()</code></pre>
     <p>把学习成果结构化追踪，比「感觉学了挺多」靠谱。下面给出可用的代码工具。</p>
 
     <h3>能力地图自评</h3>
-    <pre><code>def capability_radar(scores):
+    <pre><code class="language-python">def capability_radar(scores):
     """雷达图式自评：各能力 0-3 分，可视化短板。"""
     areas = {
         "基础理论": ["Transformer","训练机制","注意力","采样"],
@@ -659,7 +675,7 @@ capability_radar(scores)
 # 输出清楚指出「部署运维」是短板，优先投入</code></pre>
 
     <h3>学习计划生成</h3>
-    <pre><code>def learning_plan(weak_areas, weeks=12):
+    <pre><code class="language-python">def learning_plan(weak_areas, weeks=12):
     """根据短板生成分阶段学习计划。"""
     plan = {}
     per = max(1, weeks // len(weak_areas)) if weak_areas else weeks
@@ -679,8 +695,16 @@ print(json.dumps(learning_plan(weak, weeks=12), ensure_ascii=False, indent=2))
 
     <p>这两个工具把持续学习变成可追踪的过程：自评定位短板，计划聚焦投入，定期回顾看进步。全栈之路没有终点，但结构化的追踪能让每一步都可见、可衡量，这比「埋头学」高效得多。</p>
 
-  </main>
+  
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="85-product-ux-patterns.html" style="color:var(--accent)">第85章</a></li>
+    <li><a href="87-data-visualization.html" style="color:var(--accent)">第87章</a></li>
+    
+    </ul>
+
 </main>
+
 
 </div>
 <script src="assets/main.js"></script>

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>为什么 Decoder-Only 一统天下 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "为什么 Decoder-Only 一统天下",
+  "description": "为什么 Decoder-Only 一统天下——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 09 · Transformer 深度系列</span>
+      <span class="eyebrow">◆ CHAPTER 109 · Transformer 深度系列</span>
       <h1>Decoder-Only 架构<br>为什么 GPT 系列都选择了「单向」</h1>
       <p class="lead">当你在对话框里敲下一行字，模型从左到右一个 token 一个 token 地吐出回答——这背后是 Decoder-Only 架构在运转。它把 Transformer 砍掉了一半，却撑起了 GPT、LLaMA、Qwen 这一代大语言模型的半壁江山。本章我们把因果掩码这把「单向锁」彻底拆开，看清它和 Encoder-Decoder 到底差在哪。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-decoder-only"><span class="idx">★</span> 一、从一篇论文说起：砍掉 Encoder 之后发生了什么</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>为什么 Decoder-Only 一统天下的Transformer的每个组件都有明确的工程权衡——理解「为什么这么设计」比记住公式更重要，动手实现一遍胜过读十遍论文。。</blockquote>
+<h2 class="section" id="why-decoder-only"><span class="idx">★</span> 一、从一篇论文说起：砍掉 Encoder 之后发生了什么</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -411,14 +432,17 @@ def causal_mask(seq_len):
 # 模拟一组注意力分数（4 个位置互相打分）
 torch.manual_seed(0)
 scores = torch.randn(4, 4) * 2      # QK^T 的结果（简化）
-print("原始分数：\n", scores)
+print("原始分数：\n", scores)  # → 原始分数：
+ ...
 
 mask = causal_mask(4)
-print("\n因果掩码：\n", mask)
+print("\n因果掩码：\n", mask)  # → 因果掩码：
+ ...
 
 masked_scores = scores + mask
 attn = F.softmax(masked_scores, dim=-1)
-print("\n施加掩码后的注意力权重：\n", attn)
+print("\n施加掩码后的注意力权重：\n", attn)  # → 施加掩码后的注意力权重：
+ ...
 # 注意 attn 是一个下三角矩阵，上三角全是 0</code></pre>
     <p>运行后你会看到，attn 矩阵的上三角部分全是 0——这意味着位置 0 的注意力完全集中在自己，位置 1 只能分配给 0 和 1，以此类推。这就是「单向」的物理含义。</p>
 
@@ -458,16 +482,16 @@ with torch.no_grad():
     # 用 greedy 解码，看模型最自然的续写
     out = model.generate(ids, max_new_tokens=15, do_sample=False)
 
-print("Decoder-Only 续写结果：")
+print("Decoder-Only 续写结果：")  # → Decoder-Only 续写结果：
 print(tokenizer.decode(out[0], skip_special_tokens=True))
 
 # 对比：打印第 1 个生成 token 的 logits 形状，体会「每步只预测下一个词」
 with torch.no_grad():
     logits = model(ids).logits
-print(f"\nlogits 形状: {logits.shape}  -> (batch, seq_len, vocab_size)")
-print("取最后一个位置的 logits，就是下一个 token 的概率分布。")
+print(f"\nlogits 形状: {logits.shape}  -> (batch, seq_len, vocab_size)")  # → logits 形状: torch.Size([N, D])  -&gt; (batch, seq_len, vocab_size)
+print("取最后一个位置的 logits，就是下一个 token 的概率分布。")  # → 取最后一个位置的 logits，就是下一个 token 的概率分布。
 next_token_id = logits[0, -1].argmax()
-print(f"预测的下一个 token: {tokenizer.decode(next_token_id)}")</code></pre>
+print(f"预测的下一个 token: {tokenizer.decode(next_token_id)}")  # → 预测的下一个 token: ...</code></pre>
     <p>你会看到，模型在每个位置都输出一个完整的词表概率分布，但我们只关心最后一个位置——因为它对应「下一个 token」。这正是 Decoder-Only 推理的核心：每一步都从序列末尾取出下一个词的概率。</p>
 
     <h2 class="section" id="kv-cache"><span class="idx">★</span> 四、Decoder-Only 的推理加速神器：KV Cache</h2>
@@ -490,7 +514,10 @@ def to_gb(b):
 config = dict(num_layers=32, num_kv_heads=32, head_dim=128, batch=1, dtype_bytes=2)
 for seq_len in [512, 2048, 8192, 32768]:
     b = kv_cache_bytes(seq_len=seq_len, **config)
-    print(f"上下文 {seq_len:>6} tokens: KV Cache = {to_gb(b):.2f} GB")</code></pre>
+    print(f"上下文 {seq_len:>6} tokens: KV Cache = {to_gb(b):.2f} GB")  # → 上下文    512 tokens: KV Cache = 0.25 GB
+    # → 上下文   2048 tokens: KV Cache = 1.00 GB
+    # → 上下文   8192 tokens: KV Cache = 4.00 GB
+    # → ...</code></pre>
     <p>你会看到，上下文拉到 32K 时，光 KV Cache 就要吃掉好几个 GB 的显存，这还没算模型权重。这就是为什么 GQA（分组查询注意力）、量化、PagedAttention 这些技术会成为 Decoder-One 模型的标配优化。</p>
 
     <h2 class="section" id="scaling"><span class="idx">★</span> 五、为什么 Decoder-Only 赢得了规模竞赛</h2>
@@ -525,10 +552,10 @@ def flops_enc_dec(params, src_len, tgt_len, enc_frac=0.5):
 
 P = 1e9   # 1B 参数
 # 同样 1B 参数：Decoder-Only 把全部参数用在每个 token 上
-print("Decoder-Only 处理 1k token:", flops_decoder_only(P, 1000)/1e12, "TFLOPs")
+print("Decoder-Only 处理 1k token:", flops_decoder_only(P, 1000)/1e12, "TFLOPs")  # → Decoder-Only 处理 1k token: 2.0 TFLOPs
 # Encoder-Decoder：参数分两半，每侧只用一半参数
 print("Enc-Dec 处理 1k+1k token:  ",
-      flops_enc_dec(P, 1000, 1000)/1e12, "TFLOPs")
+      flops_enc_dec(P, 1000, 1000)/1e12, "TFLOPs")  # → Enc-Dec 处理 1k+1k token:   2.0 TFLOPs
 # Decoder-Only 处理 1k token: 2.0 TFLOPs
 # Enc-Dec 处理 1k+1k token:   2.0 TFLOPs  (但每侧只用了一半参数！)
 </code></pre>
@@ -611,7 +638,15 @@ class MiniTransformer(nn.Module):
     </ul>
     <p>理解了 Decoder-Only，你就理解了 GPT 系列的骨架。下一章我们会进入这个架构最日常的战场——生成策略，看看 greedy、beam search、top-k、top-p 这些控制输出质量的旋钮到底怎么调。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="94-tfm-attention-math.html" style="color:var(--accent)">Attention 数学原理</a></li>
+    <li><a href="95-tfm-qkv-projection.html" style="color:var(--accent)">QKV 投影详解</a></li>
+    <li><a href="98-tfm-multihead.html" style="color:var(--accent)">多头注意力 MHA</a></li>
+    <li><a href="100-tfm-kv-cache.html" style="color:var(--accent)">KV Cache 详解</a></li>
+    
+    </ul>
 </main>
 
 </div>

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agentic RAG：让 RAG 学会自主决策 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Agentic RAG：让 RAG 学会自主决策",
+  "description": "Agentic RAG：让 RAG 学会自主决策——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,15 +323,15 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 231 章 · Deep Agent</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第207章 · Deep Agent</span>
     <h1>Agentic RAG</h1><p class="lead">RAG 从被动检索到主动探索</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>标准 RAG 的局限</h2>
+    <h2 class="section" id="sec-1-标准RAG的局限"><span class="idx"></span>标准 RAG 的局限</h2>
     <p>标准 RAG 是"一次性检索"：用户问 → 检索 top-k 文档 → 塞给 LLM 生成。这在简单问答上够用，但复杂问题力不从心。"比较 A 和 B 两家公司的最新战略"需要检索多次（先查 A 再查 B 再对比）、"这个代码为什么报错"可能需要多跳检索（找到定义→找到用法→找到问题）。Agentic RAG 让 agent 自主决定"要不要检索、检索什么、检索结果够不够、要不要再检索"。</p>
-    <h2><span class="idx"></span>Agentic RAG vs 标准 RAG</h2>
+    <h2 class="section" id="sec-2-AgenticRAGvs标准RAG"><span class="idx"></span>Agentic RAG vs 标准 RAG</h2>
     <table class="data-table"><thead><tr><th>维度</th><th>标准 RAG</th><th>Agentic RAG</th></tr></thead><tbody><tr><td>检索决策</td><td>总是检索一次</td><td>agent 判断是否需要、检索几次</td></tr><tr><td>查询构造</td><td>用原始问题检索</td><td>改写/分解/多查询</td></tr><tr><td>结果评估</td><td>无（直接用）</td><td>评估相关性，不够再检索</td></tr><tr><td>多跳</td><td>不支持</td><td>支持（链式/递归检索）</td></tr><tr><td>复杂度</td><td>简单</td><td>复杂（多轮 LLM 调用）</td></tr></tbody></table>
-    <h2><span class="idx"></span>Agentic RAG 的循环</h2>
+    <h2 class="section" id="sec-3-AgenticRAG的循环"><span class="idx"></span>Agentic RAG 的循环</h2>
     <pre class="code"><code class="language-python">def agentic_rag(question, vector_db, llm, max_hops=5):
     """agent 自主决定检索策略。"""
     context = []
@@ -341,11 +353,11 @@
 
     return llm.answer(question, context)  # 达到上限，尽力回答</code></pre>
     <div class="callout"><strong>💡 要点</strong><br>Agentic RAG 的核心是"把检索决策权交给 agent"。标准 RAG 是"不管三七二十一检索一次"，Agentic RAG 是"agent 根据当前理解决定要不要查、查什么、查够了没"。这种自主性让复杂问题也能被妥善回答。</div>
-    <h2><span class="idx"></span>两大学术基础：Self-RAG 与 CRAG</h2>
+    <h2 class="section" id="sec-4-两大学术基础SelfRAG与CRAG"><span class="idx"></span>两大学术基础：Self-RAG 与 CRAG</h2>
     <p>Agentic RAG 的思想在学术界有两个里程碑。Self-RAG（arXiv:2310.11511）训练模型发出"反思 token"来控制检索：Retrieve/NoRetrieve（要不要查）、ISREL（查到的相关吗）、ISSUP（答案有没有被证据支撑，防幻觉）、ISUSE（最终回答有用吗）。这些 token 让"检索-判断"循环成为模型自身能力的一部分。</p>
     <p>CRAG / Corrective RAG（arXiv:2401.15884）则引入一个轻量"检索评估器"，把检索到的文档打三档：correct（直接用）、incorrect（丢弃，转 web 搜索兜底）、ambiguous（改写查询重新检索）。这种"三档纠错"是很多生产级 Agentic RAG 的基础模式——检索结果不照单全收，而是先评估质量再决定用不用。</p>
     <table class="data-table"><thead><tr><th>机制</th><th>来源</th><th>核心思想</th><th>解决什么</th></tr></thead><tbody><tr><td>Self-RAG 反思 token</td><td>arXiv:2310.11511</td><td>模型自决定检索/判断相关性/验证支撑</td><td>检索决策内化到模型</td></tr><tr><td>CRAG 三档纠错</td><td>arXiv:2401.15884</td><td>检索结果按质量分 correct/incorrect/ambiguous</td><td>低质检索的兜底</td></tr><tr><td>查询改写</td><td>HyDE 等</td><td>先改写查询再检索</td><td>用户表述 ≠ 检索最优表述</td></tr><tr><td>多跳检索</td><td>链式 RAG</td><td>前一步答案喂下一步查询</td><td>组合性问题</td></tr></tbody></table>
-    <h2><span class="idx"></span>多跳检索实现：链式深挖复杂问题</h2>
+    <h2 class="section" id="sec-5-多跳检索实现链式深挖复杂问题"><span class="idx"></span>多跳检索实现：链式深挖复杂问题</h2>
     <p>Agentic RAG 最体现价值的能力是多跳检索——前一步的检索结果影响下一步的查询，层层递进直到拼凑出完整答案。比如"《三体》作者最新小说的改编电影导演是谁"需要三跳：查《三体》作者 → 查作者最新小说 → 查该小说的电影改编 → 查导演。标准 RAG 一次检索根本做不到。下面实现一个完整的多跳检索器。</p>
     <pre class="code"><code class="language-python"># 多跳检索：前一步答案喂下一步查询，链式深挖
 class MultiHopRetriever:
@@ -412,7 +424,7 @@ result = retriever.retrieve("GLM-5 的训练用了哪些和数据相关的创新
 # Hop 3: 找到具体数据技术 → 信息够，停止
 print(f"用了 {result['hops_used']} 跳，收集 {len(result['evidence'])} 条证据")</code></pre>
     <p>多跳检索的关键设计：① <strong>查询是动态生成的</strong>——每跳根据已知信息决定下一步查什么，不是预先固定的查询序列；② <strong>有明确的停止条件</strong>——LLM 判断"信息够了"就停，避免无意义的检索；③ <strong>保留完整推理链</strong>——每跳的查询、来源、结果都记录下来，答案可溯源，调试时能看清"为什么得出这个结论"。</p>
-    <h2><span class="idx"></span>查询路由：把问题分发给对的检索器</h2>
+    <h2 class="section" id="sec-6-查询路由把问题分发给对的检索器"><span class="idx"></span>查询路由：把问题分发给对的检索器</h2>
     <p>生产级 RAG 通常不止一个知识库——有文档库、代码库、FAQ 库，还能查 web。不同问题应该查不同的源。"这个函数怎么用"该查代码库，"公司报销政策"该查文档库，"今天的新闻"该查 web。查询路由就是做这个分发——它分析问题的特征，决定该走哪条检索路径。</p>
     <pre class="code"><code class="language-python"># 查询路由：根据问题特征分发到不同检索器
 from typing import Literal
@@ -484,7 +496,7 @@ class RoutedRAG:
 # "年假怎么申请"                → faq（匹配"怎么"）
 # "2026 年大模型最新进展"       → web（匹配"最新"+"年份"）
 # "水的沸点是多少"              → direct（常识，不检索）</code></pre>
-    <h2><span class="idx"></span>自适应检索策略：CRAG 的三档纠错落地</h2>
+    <h2 class="section" id="sec-7-自适应检索策略CRAG的三档纠错落地"><span class="idx"></span>自适应检索策略：CRAG 的三档纠错落地</h2>
     <p>前面提到了 CRAG 的"三档纠错"思想（correct/incorrect/ambiguous），现在把它落地成完整代码。自适应检索的核心是<strong>不盲目信任检索结果</strong>——先评估检索质量，质量好就用，质量差就改写查询重试或转 web。这比标准 RAG"检索到什么用什么"靠谱得多。</p>
     <pre class="code"><code class="language-python"># 自适应检索：CRAG 三档纠错的完整实现
 class AdaptiveRetriever:
@@ -543,7 +555,7 @@ class AdaptiveRetriever:
         return self._generate(query, trusted or web_docs)</code></pre>
     <div class="callout"><strong>💡 Agentic RAG 的工程心法</strong><br>把多跳检索、查询路由、自适应纠错这三个能力组合起来，就是一个完整的生产级 Agentic RAG：<strong>路由决定查哪 → 多跳决定查几次 → 纠错保证查得准</strong>。这套架构相比标准 RAG 的代价是更多 LLM 调用（每跳、每次评估都要调 LLM），但换来的是对复杂问题的高回答质量。落地建议：先用标准 RAG 上线，收集"答不好"的 case，针对性地加路由/多跳/纠错——按需投入，不要一上来就上全套（简单问题用标准 RAG 就够，复杂问题才需要 Agentic）。</div>
     
-    <h2><span class="idx"></span>Agentic RAG 的检索决策与查询改写</h2>
+    <h2 class="section" id="sec-8-AgenticRAG的检索决策与查询改写"><span class="idx"></span>Agentic RAG 的检索决策与查询改写</h2>
     <p>Agentic RAG（智能体化 RAG）和传统 RAG 的核心区别是：<strong>检索不再是固定的"一次检索"，而是 agent 自主决策的动态过程</strong>。agent 决定何时检索、检索什么、检索结果够不够、要不要换关键词再检索。这种自主性大幅提升了复杂查询的处理能力，但也带来新的工程挑战——检索决策的质量直接决定效果。</p>
 <p>检索决策的第一个问题是<strong>"何时检索"</strong>。不是每个用户消息都需要检索——简单问候、闲聊、明确的知识用基座模型直答即可，检索反而引入噪声。agent 要先判断"这个问题需要外部知识吗"，需要才检索。判断可以基于规则（含实体/事实性问题触发）或模型（轻量分类）。第二个问题是<strong>"检索什么"</strong>。用户原话往往不是好的检索 query——口语化、含指代、信息密度低。检索前要做<strong>查询改写</strong>：补全指代（"它"→具体实体）、提取关键词、甚至生成多个查询变体提高召回。</p>
 <p>第三个也是最关键的问题是<strong>"够了没"</strong>。检索回来一批结果后，agent 要判断证据是否充分支撑回答。不充分时，要决定是"换个 query 再检索"（多跳检索）还是"承认信息不足"。这个判断质量决定 agent 会不会陷入"无限检索"或"草率回答"。实践中用"自评置信度"——agent 评估当前证据能否可靠回答，低置信度则补检索，但补检索次数有上限（如最多 3 次），避免无限循环。</p>
@@ -602,9 +614,10 @@ class AgenticRAG:
 已有证据：{summarize(collected)}
 能否可靠回答？置信度(0-1)？还缺什么信息？"""
         result = self.llm.generate(prompt, format="json")
-        return result["confidence"], result.get("missing","")</code></pre>
+        return result["confidence"], result.get("missing","")
+# 输出: 无直接输出（仅定义了 类 AgenticRAG 和 函数 answer/_needs_retrieval/_rewrite_query等，需调用后才产生结果）</code></pre>
 
-    <h2><span class="idx"></span>Agentic RAG 的工具增强与多源编排</h2>
+    <h2 class="section" id="sec-9-AgenticRAG的工具增强与多源编排"><span class="idx"></span>Agentic RAG 的工具增强与多源编排</h2>
     <p>Agentic RAG 的"Agentic"不仅体现在动态检索，还体现在<strong>把检索作为众多工具之一</strong>——agent 除了检索知识库，还能调数据库查询、调 API 获取实时数据、调计算工具做分析。这种工具增强让 agent 不再是"只会查文档的问答机"，而是能综合多种信息源的智能助手。</p>
 <p>多源编排的核心是<strong>"按需选择信息源"</strong>。不同问题适合不同信息源：事实性知识查向量库、实时数据调 API、结构化数据查数据库、需要计算的调工具。agent 要根据问题判断该用哪个源——这通常通过工具描述（"我擅长查 X 类信息"）让模型自主选择。复杂问题可能需要多个源协作（先查知识库理解概念，再调 API 拿实时数据，最后算一下），agent 要能编排这个多步流程。</p>
 <p>多源融合的挑战是<strong>"结果整合"</strong>。不同源返回的数据格式各异（文档片段、JSON、表格、数字），agent 要把它们整合成连贯的回答。这需要在 prompt 层做数据规范化——把各源结果统一描述给模型。还要处理<strong>"信息冲突"</strong>——知识库说 A、API 实时数据说 B（可能知识库过时了），agent 要判断采信哪个（实时数据通常更新，应优先）。</p>
@@ -669,15 +682,31 @@ class MultiSourceAgent:
     <p>一个常见的工程误区是把"监控"等同于"告警"——设几个阈值就完事了。LLM 监控的核心不是"超过阈值就告警"，而是"发现趋势变化"——质量从 90% 缓慢降到 85%，任何单一阈值都发现不了，但累积两周就是灾难。好的监控要看趋势（滑动窗口均值）、要看分布（P95/P99 而非均值）、要看分群（不同用户群体分开看）。这种"精细化监控"是 LLMOps 成熟度的标志。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Deep Agent就像一个研究助理：你给它一个课题，它自己查资料（Deep Research）、读论文（STORM）、做实验（Agentic RAG）、写报告——全程不需要你盯着。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="204-deep-deep-research.html" style="color:var(--accent)">第204章</a></li>
+    <li><a href="206-deep-storm.html" style="color:var(--accent)">第206章</a></li>
+    <li><a href="208-deep-computer-use.html" style="color:var(--accent)">第208章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>Agentic RAG：让 RAG 学会自主决策的Deep Agent的核心挑战不是模型能力而是工程编排——如何分解任务、管理上下文、处理失败，这些工程问题决定了上限。。</blockquote>
+<h2 class="section" id="sec-10-本章小结"><span class="idx"></span>本章小结</h2>
     <p>Agentic RAG 把 RAG 从"被动检索"升级为"主动探索"：agent 自主决定检索时机、构造查询、评估结果、多跳深挖。它用更高的复杂度换来了对复杂问题的处理能力。前面概念辨析章里讲过 Skills 和 MCP 的关系——Agentic RAG 就是用 agent 的智能来驱动 RAG 的检索。</p>
     <div class="chapter-nav">
     <a href="206-deep-storm.html"><div class="lbl">← 上一章</div><div class="ttl">206 · STORM：多视角提问的研究 agent</div></a>
     <a href="208-deep-computer-use.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">208 · Computer Use agent：能操作图形界面的 agent</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 231 章 · Agentic RAG：让 RAG 学会自主决策</p></footer>
+    <footer><p>AI 全栈实战教学 · 第207章 · Agentic RAG：让 RAG 学会自主决策</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

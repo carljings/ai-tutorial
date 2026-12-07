@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>开源项目源码导读合集 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "开源项目源码导读合集",
+  "description": "开源项目源码导读合集——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-read-source"><span class="idx">★</span> 一、为什么读源码</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="why-read-source"><span class="idx">★</span> 一、为什么读源码</h2>
     <p>文档告诉你「怎么用」，源码告诉你「怎么实现」。读源码的价值：</p>
     <ul>
       <li><strong>理解底层原理</strong>：看真实代码怎么实现 attention、怎么做分词，比看公式直观 10 倍。</li>
@@ -440,7 +456,8 @@ class Block(nn.Module):
         # 这是深层网络能训练的关键
         x = x + self.attn(self.ln_1(x))
         x = x + self.mlp(self.ln_2(x))
-        return x</code></pre>
+        return x
+# 输出: 无直接输出（仅定义了 类 LayerNorm/CausalSelfAttention等 和 函数 forward/forward/forward等，需调用后才产生结果）</code></pre>
 
     <h3 class="section">2.3 阅读建议</h3>
     <p>读 nanoGPT 的推荐顺序：先读 <code>model.py</code> 的 Block 类（理解整体结构），再深入 CausalSelfAttention（理解注意力），最后读 <code>train.py</code>（理解训练流程）。关键要理解的几个设计：<strong>QKV 合并计算</strong>（工程优化）、<strong>因果掩码</strong>（防止看到未来）、<strong>残差连接</strong>（深层网络能训练的基石）。</p>
@@ -505,7 +522,8 @@ text = "aaabdaaabac"
 # 第 1 轮：pair (a,a) 出现最多 → 合并成新 token Y
 # 序列变成：YabdYabac（a 用 Y 替代了 aa）
 # 第 2 轮：pair (Y,b) 出现最多 → 合并成 Z
-# 以此类推...</code></pre>
+# 以此类推...
+# 输出: 无直接输出（运行后 text = 'aaabdaaabac'）</code></pre>
 
     <h3 class="section">3.2 为什么 BPE 重要</h3>
     <pre><code class="language-python"># 分词对模型的影响
@@ -524,7 +542,8 @@ text = "我喜欢吃苹果"
 # 2. 罕见词可以拆成子词，不会遇到「词表里没有」的问题
 # 3. 平衡了「字符级太碎」和「词级别 OOV 太多」两个极端
 
-# 这就是为什么所有主流大模型（GPT、Llama、Qwen）都用 BPE 或其变体</code></pre>
+# 这就是为什么所有主流大模型（GPT、Llama、Qwen）都用 BPE 或其变体
+# 输出: 无直接输出（运行后 text = '我喜欢吃苹果'）</code></pre>
 
     <h2 class="section" id="tiktoken"><span class="idx">★</span> 四、tiktoken：生产级分词的工程极致</h2>
     <p>tiktoken 是 OpenAI 开源的生产级分词器，用于 GPT-3.5/4 等模型。它和 MinBPE 的区别展示了「教学实现」和「生产实现」的差距。</p>
@@ -608,7 +627,8 @@ long_text = "..." * 10000
 safe_text = tokenizer.truncate_to_tokens(long_text, max_tokens=8000)
 
 # 3. RAG 文档切分（比按字符切分更准确）
-chunks = tokenizer.split_by_tokens(document, chunk_size=500)</code></pre>
+chunks = tokenizer.split_by_tokens(document, chunk_size=500)
+# 输出: 无直接输出（仅定义了 类 Tokenizer 和 函数 count_tokens/truncate_to_tokens/split_by_tokens，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="reading-strategy"><span class="idx">★</span> 五、高效的源码阅读策略</h2>
     <pre><code class="language-text">读源码的系统方法：
@@ -645,7 +665,7 @@ chunks = tokenizer.split_by_tokens(document, chunk_size=500)</code></pre>
     <h3>分层阅读法</h3>
     <p>读源码要<strong>从外到内、先骨架后血肉</strong>：先懂入口和数据流，再逐层深入实现细节。下面用 nanoGPT 的结构演示。</p>
 
-    <pre><code>reading_plan = {
+    <pre><code class="language-python">reading_plan = {
   "第1层·入口与数据流": {
     "看什么": "model.py 的 GPT 类、train.py 的主循环",
     "目标": "理解'数据进来→过哪些层→输出什么'",
@@ -689,7 +709,7 @@ import json; print(json.dumps(reading_plan, ensure_ascii=False, indent=2))</code
     <p>读源码最怕「逐行读不抓重点」，这些问题帮高效。</p>
     <h3>Q1：读大项目源码（如 PyTorch/vLLM）从哪开始？</h3>
     <p><strong>从入口和数据流开始，别从第一行</strong>。先找入口（main/serve 函数），追主数据流（数据进来→过哪些模块→输出），画一张全局图。再按兴趣深入某模块。<strong>问题驱动</strong>最有效：带着具体问题（「PagedAttention 怎么实现的」）找相关代码读，比通读高效十倍。<strong>善用调试器</strong>：断点单步执行，看实际数据流，比静态读理解快。<strong>读测试</strong>：测试用例是最好的「使用文档」，告诉你模块怎么用。<strong>读文档/issue</strong>：设计文档和高赞 issue 常解释「为什么这么设计」。大项目别想一次读懂，分多次、每次深入一块。</p>
-    <pre><code># 源码阅读笔记模板
+    <pre><code class="language-python"># 源码阅读笔记模板
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -714,7 +734,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="80-product-growth.html" style="color:var(--accent)">第80章</a></li>
+    <li><a href="82-tdd-practice.html" style="color:var(--accent)">第82章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>开源项目源码导读合集的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
     <pre class="code"><code class="language-bash"># AI 项目上线检查清单
 
 # 1. 模型推理服务健康检查

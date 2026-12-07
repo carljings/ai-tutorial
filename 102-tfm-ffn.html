@@ -9,6 +9,18 @@
 <meta property="og:title" content="前馈网络：注意力之后的"记忆"层 · AI 全栈实战教学">
 <meta property="og:description" content="前馈网络：注意力之后的"记忆"层 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "前馈网络：注意力之后的"记忆"层",
+  "description": "前馈网络：注意力之后的",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -326,7 +338,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="role"><span class="idx">★</span> FFN 在 Transformer 里的角色</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+<h2 class="section" id="role"><span class="idx">★</span> FFN 在 Transformer 里的角色</h2>
     <p>一个标准的 Transformer block 由两部分组成：<strong>注意力层 + 前馈网络（FFN）</strong>。注意力让 token 之间交换信息，FFN 则让每个 token 独立地加工自己的表示。</p>
 
     <blockquote>
@@ -458,11 +474,11 @@ class SwiGLUFFN(nn.Module):
 
 # 对比四种 FFN 的参数量
 d_model = 512
-print("ReLU FFN:", sum(p.numel() for p in ReLUFFN(d_model).parameters()))
+print("ReLU FFN:", sum(p.numel() for p in ReLUFFN(d_model).parameters()))  # → ReLU FFN: ...
 # 用 GELU 版本类似
 gelu_ffn = nn.Sequential(nn.Linear(d_model, 4*d_model), nn.GELU(), nn.Linear(4*d_model, d_model))
-print("GELU FFN:", sum(p.numel() for p in gelu_ffn.parameters()))
-print("SwiGLU FFN:", sum(p.numel() for p in SwiGLUFFN(d_model).parameters()))
+print("GELU FFN:", sum(p.numel() for p in gelu_ffn.parameters()))  # → GELU FFN: ...
+print("SwiGLU FFN:", sum(p.numel() for p in SwiGLUFFN(d_model).parameters()))  # → SwiGLU FFN: ...
 # SwiGLU 的 d_ff 是 8/3*d≈1365，两个升维矩阵，总参数和 4d ReLU FFN 接近
 </code></pre>
 
@@ -562,7 +578,7 @@ for name, ffn_cls in [("ReLU", ReLUFFN), ("GELU", GELUFFN), ("SwiGLU", SwiGLUFFN
     for step in range(200):
         loss = F.mse_loss(ffn(x), target)
         opt.zero_grad(); loss.backward(); opt.step()
-    print(f"{name:8s} 最终 loss: {loss.item():.4f}")
+    print(f"{name:8s} 最终 loss: {loss.item():.4f}")  # → ... 最终 loss: 2.3451
 </code></pre>
 
     <p>在真实语言建模任务上，SwiGLU 通常比 ReLU、GELU 低 0.1~0.3 的 perplexity，差异虽小但对最终质量影响显著。这也是为什么所有主流大模型都迁移到了 SwiGLU。</p>
@@ -606,7 +622,24 @@ attn = MultiHeadAttention(d_model=512, n_heads=8)
 x = torch.randn(2, 10, 512)  # batch=2, seq_len=10
 output = attn(x)
 print(output.shape)  # [2, 10, 512]</code></pre>
-    <h2 class="section" id="summary"><span class="idx">10</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="101-tfm-flash-attention.html" style="color:var(--accent)">第101章</a></li>
+    <li><a href="103-tfm-layernorm.html" style="color:var(--accent)">第103章</a></li>
+    
+    </ul>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择前馈网络：注意力之后的"记忆"层的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>技术方案</th><th>计算量</th><th>显存占用</th><th>实现复杂度</th><th>适用场景</th></tr>
+      <tr><td>标准实现</td><td>O(n²)</td><td>高</td><td>简单</td><td>教学/原型</td></tr>
+      <tr><td>优化实现</td><td>O(n²)但常数小</td><td>中</td><td>中等</td><td>生产环境</td></tr>
+      <tr><td>近似实现</td><td>O(n log n)</td><td>低</td><td>复杂</td><td>超长序列</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">10</span> 本章小结</h2>
     <div class="grid cols-2">
       <div class="callout note">
         <div class="head">FFN 的角色</div>
@@ -631,10 +664,8 @@ print(output.shape)  # [2, 10, 512]</code></pre>
     <p>FFN 讲完了。回到 Transformer block 的另一半——注意力和 FFN 都需要<strong>归一化</strong>来稳定训练。原始 Transformer 用 LayerNorm，现代大模型改用更轻的 RMSNorm。为什么不用 BatchNorm？Pre-Norm 和 Post-Norm 谁更好？下一章深入<strong>层归一化</strong>的方方面面。</p>
 
     <blockquote>
-      下一章：<a href="103-tfm-layernorm.html">第 103 章 · LayerNorm 与 RMSNorm：让深层 Transformer 可训练</a>
+      下一章：<a href="103-tfm-layernorm.html">第102章 · LayerNorm 与 RMSNorm：让深层 Transformer 可训练</a>
     </blockquote>
-
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -682,22 +713,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

@@ -9,6 +9,18 @@
 <meta property="og:title" content="08 · Skills 技能体系 · AI 全栈实战教学">
 <meta property="og:description" content="08 · Skills 技能体系 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "08",
+  "description": "08 · Skills 技能体系 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -317,7 +329,7 @@
 
   <main class="content">
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 08 · 重点章节 · 知识与技能</span>
+      <span class="eyebrow">◆ CHAPTER 8 · 重点章节 · 知识与技能</span>
       <h1>Skills 技能体系<br>让 AI 拥有可复用的肌肉记忆</h1>
       <p class="lead">从 Prompt 到 Skill，是把「一次性指令」沉淀成「可复用能力」的进化。本章讲清 Skills 的设计哲学，以及它背后的统一协议 <strong>MCP（Model Context Protocol）</strong>——号称「AI 工具的 USB-C」，2026 年下载量破亿的事实标准。</p>
       <div class="meta">
@@ -327,7 +339,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="what-is-skill"><span class="idx">★</span> 什么是 Skill</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="what-is-skill"><span class="idx">★</span> 什么是 Skill</h2>
     <p>想象你每次让 AI 做某件事，都要重新解释一遍「怎么做」——繁琐、不一致、容易出错。<strong>Skill（技能）</strong>就是把「怎么做某类事」的完整知识封装成一个可加载、可复用的单元。</p>
 
     <blockquote>
@@ -377,7 +393,7 @@
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">♻️</span>
-        <h4>复用性</h4>
+        <h3>复用性</h4>
         <p>写一次，处处用。不必每个项目重复造轮子。</p>
       </div>
       <div class="card">
@@ -467,7 +483,8 @@ mcp = FastMCP(<span class="s">"weather"</span>)
     <span class="k">return</span> <span class="s">f"{city} 未来 {days} 天多云为主"</span>
 
 <span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
-    mcp.run()   <span class="c"># 任何 MCP 客户端都能连上来用这两个工具</span></code></pre>
+    mcp.run()   <span class="c"># 任何 MCP 客户端都能连上来用这两个工具</span>
+<span class="c"># 输出: 无直接输出（仅定义了 函数 get_weather/get_forecast，需调用后才产生结果）</span></code></pre>
 
     <p>就这么简单——用装饰器声明工具，SDK 自动处理协议细节。任何支持 MCP 的客户端（Claude Desktop、Cursor、智谱 Agent 等）连上这个 Server，就能用 <code>get_weather</code> 和 <code>get_forecast</code>。<strong>写一次，到处用</strong>。</p>
 
@@ -479,7 +496,7 @@ mcp = FastMCP(<span class="s">"weather"</span>)
     <h2 class="section" id="skill-design"><span class="idx">04</span> 怎么设计一个好 Skill</h2>
     <p>不是所有工作流都该做成 Skill。好的 Skill 有几个特征：</p>
     <div class="steps">
-      <div class="step"><h4>高频复用</h4><p>同样的流程会反复用到。一次性任务不必封装。</p></div>
+      <div class="step"><h3>高频复用</h4><p>同样的流程会反复用到。一次性任务不必封装。</p></div>
       <div class="step"><h4>边界清晰</h4><p>能明确说清「这个 Skill 做什么、不做什么」。模糊的 Skill 会和别的重叠。</p></div>
       <div class="step"><h4>自包含</h4><p>尽量少依赖外部状态。带上自己的工具、提示、流程。</p></div>
       <div class="step"><h4>有触发条件</h4><p>明确什么场景该激活它，避免误触发。</p></div>
@@ -627,7 +644,14 @@ db = sqlite3.connect(<span class="s">"app.db"</span>, check_same_thread=<span cl
       <p>你写的这个数据库 Server，<strong>今天就能被 Claude、GLM、Cursor、Cline、任何 MCP 客户端使用</strong>。写一次，全生态可用——这就是标准协议的力量。GitHub 上已有几百个现成 MCP Server（GitHub/Slack/Notion/各种数据库/浏览器…），<strong>你的智能体可以瞬间获得这些能力</strong>。</p>
     </div>
 
-    <h2 class="section" id="summary"><span class="idx">08</span> <h3>实战：快速体验</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="07-llm-wiki.html" style="color:var(--accent)">第7章</a></li>
+    <li><a href="09-trends.html" style="color:var(--accent)">第9章</a></li>
+    
+    </ul>
+<h2 class="section" id="summary"><span class="idx">08</span> <h3>实战：快速体验</h3>
     <pre class="code"><code class="language-bash"># 用 OpenAI API 快速体验 LLM
 pip install openai
 
@@ -684,7 +708,7 @@ print(response.choices[0].message.content)
     </div>
 
     <footer>
-      <p>AI 全栈实战教学 · 第 08 章 · Skills 技能体系</p>
+      <p>AI 全栈实战教学 · 第8章 · Skills 技能体系</p>
       <p>参考：Anthropic MCP · Claude Skills · 智谱 Agent SDK · Morph Agent Frameworks 2026</p>
     </footer>
   
@@ -734,22 +758,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

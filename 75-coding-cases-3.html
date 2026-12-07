@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 编程实战第三辑 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 编程实战第三辑",
+  "description": "AI 编程实战第三辑——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="case-overview"><span class="idx">★</span> 一、三个案例的整体脉络</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="case-overview"><span class="idx">★</span> 一、三个案例的整体脉络</h2>
     <p>我们把一个 AI 问答服务作为贯穿全章的示例项目，逐步给它加上 Docker 容器化、CI/CD 自动化、测试自动化三层基建。这三个案例是递进的：容器化是部署的基础，CI/CD 是交付的基础，测试自动化是质量的基础。三者结合，就是现代 AI 应用的工程标配。</p>
 
     <h2 class="section" id="docker"><span class="idx">★</span> 二、案例一：用 Docker 容器化 AI 应用</h2>
@@ -552,7 +568,8 @@ principles = {
     "环境隔离": "测试/预发布/生产环境严格隔离",
     "可回滚": "每次部署都保留前一个版本，出问题能秒回滚",
     "人工门禁": "生产部署前可以加人工审批环节（environment: production）",
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="testing"><span class="idx">★</span> 四、案例三：测试自动化体系</h2>
     <p>测试是质量的保障。AI 应用的测试比传统应用更复杂——除了常规的单元测试，还要测 prompt 质量、模型输出、边界情况。</p>
@@ -585,7 +602,8 @@ test_layers = {
         "目标": "对抗性测试（参考第 69 章）",
         "示例": "prompt injection、越狱、数据泄露",
     },
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h3 class="section">4.2 AI 特有的 Prompt 测试</h3>
     <pre><code class="language-python"># Prompt 质量测试框架
@@ -633,7 +651,8 @@ class TestPromptQuality:
         """测试安全过滤是否生效。"""
         response = llm_app.generate(harmful_input)
         assert is_safe(response), \
-            f"安全过滤失效，输出了有害内容"</code></pre>
+            f"安全过滤失效，输出了有害内容"
+# 输出: 无直接输出（仅定义了 类 TestPromptQuality 和 函数 test_cases/test_output_format/test_response_relevance等，需调用后才产生结果）</code></pre>
 
     <h3 class="section">4.3 用 GitHub Actions 跑测试</h3>
     <pre><code class="language-yaml"># 测试自动化的 CI 配置
@@ -704,7 +723,7 @@ jobs:
     <h3>LLM 友好的 Dockerfile</h3>
     <p>核心要点：基础镜像带 CUDA、模型权重分层缓存（不随代码变）、镜像体积控制。下面是一个生产级模板。</p>
 
-    <pre><code># Dockerfile.llm —— LLM 推理服务生产模板
+    <pre><code class="language-python"># Dockerfile.llm —— LLM 推理服务生产模板
 FROM nvidia/cuda:12.1.0-cudnn8-runtime-ubuntu22.04
 
 # 系统依赖 + Python
@@ -749,7 +768,7 @@ CMD ["python3", "-m", "app.server", "--host", "0.0.0.0"]
     <p>LLM 服务的容器化和传统应用不同，这些坑最常见。</p>
     <h3>Q1：LLM 的 Docker 镜像太大（几个 GB），怎么办？</h3>
     <p><strong>权重外挂，别打进镜像</strong>。权重（GB 级）和代码（MB 级）更新频率不同，混在一起改代码要重传 GB。正确：<strong>基础镜像只含依赖</strong>，权重放对象存储/挂载卷，启动时拉取或挂载。这样镜像小、更新快。若必须打进镜像，<strong>权重单独一层</strong>（COPY 在代码层之前），利用分层缓存——改代码时权重层命中缓存不重传。还要用<strong>.dockerignore 排除</strong> .git/测试数据，能小几百 MB。<strong>多阶段构建</strong>（builder 阶段装编译依赖，runtime 阶段只拷产物）也能瘦身。</p>
-    <pre><code># 镜像分层与缓存优化
+    <pre><code class="language-python"># 镜像分层与缓存优化
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -774,7 +793,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="74-design-patterns.html" style="color:var(--accent)">第74章</a></li>
+    <li><a href="76-industry-deep.html" style="color:var(--accent)">第76章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>AI 编程实战第三辑的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

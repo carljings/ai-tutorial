@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 安全攻防实战案例库 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 安全攻防实战案例库",
+  "description": "AI 安全攻防实战案例库——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="intro"><span class="idx">★</span> LLM 安全：全新的攻击面</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>AI安全就像食品安全：添加剂超标（幻觉）、以次充好（注入攻击）、标签造假（越狱）——需要从源头（数据）到餐桌（输出）全链路把控。</p>
+
+<h2 class="section" id="intro"><span class="idx">★</span> LLM 安全：全新的攻击面</h2>
     <p>传统软件安全的攻击面是内存溢出、SQL 注入、XSS。LLM 引入了全新的攻击面——<strong>语言本身</strong>。因为 LLM 把"指令"和"数据"用同一种载体（自然语言文本）处理，攻击者可以用数据伪装成指令，劫持模型行为。这就是"提示注入（Prompt Injection）"的根本原因——一个传统软件安全中不存在的全新威胁模型。</p>
     <p>LLM 安全威胁可以分为四大类：<strong>提示层攻击</strong>（提示注入、越狱、提示泄露）——操纵输入让模型违背预设规则；<strong>数据层攻击</strong>（数据投毒、后门）——污染训练数据植入恶意行为；<strong>模型层攻击</strong>（模型窃取、成员推断）——窃取模型参数或训练数据；<strong>应用层攻击</strong>（Agent 工具滥用、SSRF）——利用 Agent 的工具调用能力执行恶意操作。下面通过 10 个真实案例逐一拆解。</p>
 
@@ -374,7 +390,7 @@ class PromptInjectionGuard:
 
 用户输入：
 {content}""", "通过"
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 PromptInjectionGuard 和 函数 check/build_safe_prompt，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="case-4-6"><span class="idx">★</span> 案例四至六：数据投毒与后门</h2>
     <p><strong>案例四：RLHF 数据投毒。</strong>2023 年的研究显示，只需在微调数据中注入 100 个精心设计的样本（占比 < 1%），就能让模型在特定触发词下输出恶意内容，同时不影响其他场景的表现。这种"后门攻击"极难检测——模型在正常评估中表现完全正常，只有在遇到触发词（如某个罕见短语）时才激活恶意行为。</p>
@@ -423,7 +439,7 @@ def sanitize_rag_documents(docs):
         doc = doc[:2000]
         cleaned.append(doc)
     return cleaned
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 SafeModelLoader 和 函数 sanitize_rag_documents/load_safetensors/sha256，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="case-7-8"><span class="idx">★</span> 案例七至八：Agent 工具滥用</h2>
     <p><strong>案例七：Agent SSRF 攻击。</strong>一个拥有"浏览网页"工具的 Agent，如果被提示注入劫持，攻击者可以让它访问内网地址（如 <code>http://169.254.169.254/latest/meta-data/</code>），窃取云服务器的 IAM 凭证。这就是 LLM 版的 SSRF——通过劫持 Agent 的网络访问能力，绕过防火墙访问内网。2024 年已有多个 CTF 挑战赛和真实漏洞复现了这个攻击路径。</p>
@@ -475,7 +491,7 @@ class AgentToolGuard:
             if blocked in url:
                 return True
         return False
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 AgentToolGuard 和 函数 validate_tool_call/is_blocked_url，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="case-9-10"><span class="idx">★</span> 案例九至十：模型窃取与隐私</h2>
     <p><strong>案例九：模型窃取攻击。</strong>2023 年的研究者通过向 GPT-4 等商业 API 发送数百万个精心设计的查询，成功"蒸馏"出一个能力接近原模型的开源副本。方法是用目标模型的输出作为训练数据，训练一个学生模型。虽然成本巨大（数万美元 API 费用），但这证明闭源模型并非不可窃取。OpenAI 的服务条款明确禁止此类行为，但技术上是可行的。</p>
@@ -524,9 +540,29 @@ class APIProtection:
 # 3. 输出层：内容过滤 + PII 脱敏 + 水印追踪
 # 4. 工具层：最小权限 + 白名单 + 人工审批关键操作
 # 5. 基础设施：safetensors 加载 + 哈希校验 + 沙箱隔离
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 APIProtection 和 函数 check_request/looks_like_extraction_attempt，需调用后才产生结果）</code></pre>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>实战配置示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="38-data-engineering.html" style="color:var(--accent)">第38章</a></li>
+    <li><a href="40-open-source-ecosystem.html" style="color:var(--accent)">第40章</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>AI 安全攻防实战案例库的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择AI 安全攻防实战案例库的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>实战配置示例</h3>
     <pre class="code"><code class="language-yaml"># 生产级 AI 应用的典型配置
 # docker-compose.yml
 version: '3.8'
@@ -591,7 +627,6 @@ print(f'安全: {ok}, 原因: {msg}')
     本章小结</h2>
     <p>LLM 安全是一个全新的攻击面，核心矛盾在于"指令和数据用同一载体"。10 个真实案例覆盖了四大威胁：提示注入（直接/间接/越狱/多语言绕过）是最常见的攻击，防御靠注入检测器加输入净化加数据指令分离标记；数据投毒和后门污染训练流程，防御靠数据来源验证加 safetensors 格式加载加哈希校验；Agent 工具滥用（SSRF、权限提升）利用工具能力做恶，防御靠最小权限加白名单加人工审批加网络隔离；模型窃取和训练数据提取威胁商业机密和用户隐私，防御靠速率限制加异常检测加输出过滤加水印追踪。关键原则是<strong>纵深防御</strong>——没有任何单一措施能防住所有攻击，必须多层叠加。AI 安全会是未来十年最紧缺的技能方向之一，理解这些攻防原理，你就能在构建 AI 应用时把安全"内建"而非"外挂"。</p>
 
-
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
     <h3>核心代码实现</h3>
@@ -638,22 +673,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

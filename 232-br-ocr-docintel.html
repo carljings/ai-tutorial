@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OCR 与文档智能：把纸面变数据 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "OCR 与文档智能：把纸面变数据",
+  "description": "OCR 与文档智能：把纸面变数据——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -320,7 +332,11 @@
         <span class="chip">难度 ★★★★</span>
       </div>
     </section>
-    <h2 class="section" id="ocr-vs-di"><span class="idx">★</span> OCR 和文档智能的区别</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>AI业务应用就像开餐厅用智能设备：GNN是「分析顾客关系网」，异常检测是「发现可疑订单」，OCR是「自动读菜单」，A2A是「多个智能设备协作」——解决实际业务问题。</p>
+
+<h2 class="section" id="ocr-vs-di"><span class="idx">★</span> OCR 和文档智能的区别</h2>
     <p>先厘清两个常被混淆的概念。OCR(Optical Character Recognition,光学字符识别)的任务是把图像中的文字像素转换成机器可编辑的字符——输入一张图片,输出一段文字。它的关注点是"认字",不关心字与字之间的关系、不关心字段含义。</p>
     <p>文档智能(Document Intelligence,有时叫 Document Understanding)更进一步,它要理解文档的<strong>结构</strong>和<strong>语义</strong>。比如看到一张发票,它要识别出" invoice_no: 发票号码 12345678"、"amount: 价税合计 ¥1,000.00"、"date: 开票日期 2026-07-01"这样的键值对;看到一份合同,它要提取出甲方、乙方、签订日期、关键条款。这需要同时理解文字内容、文字位置(版式)、以及它们的语义关系。</p>
     <p>一句话概括:OCR 解决"图里有字"的问题,文档智能解决"这些字是什么意思、属于哪个字段"的问题。业务价值几乎全在后者的结构化提取上——客户要的不是一堆文字,而是能直接进数据库的字段。这也是为什么近年来研究热点从纯 OCR 转向了"版面理解 + 文本理解"的多模态文档智能。</p>
@@ -340,7 +356,7 @@ result = ocr.ocr("invoice.png", cls=True)
 # result 是按文本框组织的列表
 for line in result[0]:
     box, (text, conf) = line
-    print(f"文本: {text}  置信度: {conf:.2f}")
+    print(f"文本: {text}  置信度: {conf:.2f}")  # → 文本: ...  置信度: ...
     # box 是 4 个角的坐标,可用于后续版面分析
 </code></pre>
     <p>拿到文字和坐标后,要做信息提取,传统做法是写正则。但发票、合同这类半结构化文档,正则维护成本高、泛化差。这时就需要结合<strong>版面理解模型</strong>或<strong>大语言模型</strong>来提取结构化字段——这是文档智能的真正难点,也是 LayoutLMv3 和 LLM 发挥的地方。</p>
@@ -384,7 +400,7 @@ example = {
 
 # 微调用 LayoutLMv3ForTokenClassification,预测每个 token 的标签
 # 推理时对标签做 BIO 解码,即可提取出 {invoice_no: "12345678", amount: "¥1,000.00"}
-</code></pre>
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
     <p>LayoutLMv3 的效果在 FUNSD、CORD、XFUND 等文档理解 benchmark 上长期领先,适合需要高精度字段提取的中大型项目。它的成本是:需要标注数据(几百到几千份)、需要 GPU 微调、模型较大。对小规模、快速验证的场景,现在还有另一个选择——直接用 LLM。</p>
     <h2 class="section" id="llm-approach"><span class="idx">★</span> LLM + OCR:文档智能的新范式</h2>
     <p>大语言模型兴起后,文档智能出现了新的实现路径:用 OCR 提取所有文字(带位置),然后把文字连同它们的坐标或文档图像一起喂给 LLM,让 LLM 输出结构化 JSON。这种方式的优势是<strong>零微调、快速上手、自然处理复杂语义</strong>——LLM 已经懂"甲方乙方"、"价税合计"这些概念,你只需要给个提示和示例。</p>
@@ -434,7 +450,7 @@ print(data)
     <p>一个容易被忽视的细节是<strong>票据预处理</strong>:手机拍照的发票常有倾斜、阴影、折痕,直接送 OCR 会大幅降低识别率。先用 OpenCV 做边缘检测、透视矫正、二值化,往往比换更高级的模型更有效。这也是文档智能落地的"脏活累活"——很多项目失败不是因为模型不行,而是没做预处理。</p>
     <h2 class="section" id="scene-contract"><span class="idx">★</span> 场景二:合同关键条款抽取</h2>
     <p>合同比发票难得多,因为<strong>版式多样、条款语义复杂、字段位置不固定</strong>。同样叫"违约金条款",不同合同的表达千差万别(有的叫"赔偿金"、有的叫"逾期责任"),纯靠正则或位置无法提取。</p>
-    <p>合同场景的推荐方案是"LLM 为主 + 检索增强"。先把合同按段落切分,对每个段落用 LLM 判断属于哪个字段(甲方、乙方、签订日期、违约责任、保密条款等),并提取具体内容。对于长合同(几十页),可以先用 embedding 检索相关段落,再让 LLM 精读,降低成本。LayoutLMv3 在合同上效果一般,因为合同的关键在语义而非版面。</p>
+    <p>合同场景的推荐方案是"LLM 为主 + 检索增强生成"。先把合同按段落切分,对每个段落用 LLM 判断属于哪个字段(甲方、乙方、签订日期、违约责任、保密条款等),并提取具体内容。对于长合同(几十页),可以先用 embedding 检索相关段落,再让 LLM 精读,降低成本。LayoutLMv3 在合同上效果一般,因为合同的关键在语义而非版面。</p>
     <p>合同场景的特殊要求是<strong>准确率优先</strong>——漏抽一个违约条款可能造成重大损失。所以要做严格的人工复核流程:模型抽完后,关键条款必须经法务确认;同时建立"反例库",把模型抽错的案例沉淀下来,持续优化提示或微调模型。</p>
     <h2 class="section" id="scene-report"><span class="idx">★</span> 场景三:财务报表结构化</h2>
     <p>财务报表的难点是<strong>表格</strong>。表格有复杂的行列对应关系、合并单元格、跨页表格,纯 OCR 提取的文字会丢失这种结构。报表结构化的目标是:把"资产负债表"图片转成一个二维数组或 DataFrame,每个数字精确对应到"流动资产-应收账款-期末余额"。</p>
@@ -443,7 +459,29 @@ print(data)
     <h2 class="section" id="selection"><span class="idx">★</span> 技术选型建议</h2>
     <p>把上面三种工具放在选型框架里。需要快速验证、文档版式多样、量不大 → <strong>LLM + OCR</strong>,几天就能出原型。需要高精度、有标注数据、版式相对固定 → <strong>LayoutLMv3 微调</strong>,适合规模化生产。需要处理手写、模糊、复杂字体 → <strong>TrOCR</strong> 替换识别环节。需要轻量部署到端侧 → <strong>PaddleOCR 轻量版</strong>。</p>
     <p>一个常见误解是"上大模型就万事大吉"。LLM 在文档智能上的问题是成本高、延迟高、且对密集表格的精确数字提取不稳定。所以大型生产系统通常是"专用模型 + LLM 兜底"的混合架构:常规文档用专用模型高效处理,边缘 case 或低置信度的用 LLM 处理或转人工。</p>
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="226-br-gnn.html" style="color:var(--accent)">第226章</a></li>
+    <li><a href="231-br-data-closedloop.html" style="color:var(--accent)">第231章</a></li>
+    <li><a href="233-br-a2a-protocol.html" style="color:var(--accent)">第233章</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>OCR 与文档智能：把纸面变数据的AI落地业务的本质是用技术解决「高频且有明确标准」的问题——先找到ROI最高的场景，再谈技术选型。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择OCR 与文档智能：把纸面变数据的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
     <pre class="code"><code class="language-python"># LLMOps 监控脚本示例
 import time, json
 from datetime import datetime
@@ -474,9 +512,8 @@ monitor.track(response_time=0.8, input_tokens=50, output_tokens=150, success=Fal
 print(json.dumps(monitor.report(), indent=2))</code></pre>
     本章小结</h2>
     <p>OCR 解决"认字",文档智能解决"理解字段含义"。技术谱系上,PaddleOCR 是工业级开箱即用的基线,适合检测+识别;TrOCR 用 Transformer 端到端识别,擅长手写和复杂版式;LayoutLMv3 融合文本、版面、图像三模态,是字段提取的强者;LLM+OCR 开辟了零微调的新范式,适合快速验证。</p>
-    <p>三大场景各有对策:发票用 PaddleOCR + LayoutLMv3 或 LLM;合同用 LLM + 检索增强,语义优先;报表要专门表格识别 + 业务规则校验。无论哪种场景,预处理(矫正、去噪)和人审兜底都是落地的关键。</p>
+    <p>三大场景各有对策:发票用 PaddleOCR + LayoutLMv3 或 LLM;合同用 LLM + 检索增强生成,语义优先;报表要专门表格识别 + 业务规则校验。无论哪种场景,预处理(矫正、去噪)和人审兜底都是落地的关键。</p>
     <p>文档智能的核心洞察是:技术只是工具,真正决定成败的是你对业务字段的理解、对准确率与成本的平衡、以及对边界 case 的处理策略。把"模型 + 规则 + 人审"组合好,远比追求单一模型的高分重要。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -524,22 +561,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

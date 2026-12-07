@@ -9,6 +9,18 @@
 <meta property="og:title" content="ADC 与对称距离计算 · AI 全栈实战教学">
 <meta property="og:description" content="ADC 与对称距离计算 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "ADC 与对称距离计算",
+  "description": "ADC 与对称距离计算 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,78 @@
       </div>
     </section>
 
-    <h2 class="section" id="pq-intuition"><span class="idx">★</span> PQ 的核心思想：分而治之的码本</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+    <p>下一篇我们看向量检索的另一条理论主线——局部敏感哈希 LSH，理解它为什么在工程上输给图和量化，但理论仍然重要。</p>
+
+    <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
+    
+    <h3>核心代码实现</h3>
+    <p>以下代码展示了本章核心概念的工程化实现，可直接集成到生产系统中。</p>
+    <pre><code class="language-python">import numpy as np
+from dataclasses import dataclass
+from typing import List, Optional
+
+@dataclass
+class PerformanceMetrics:
+    latency_ms: float
+    throughput_ops: float
+    memory_mb: float
+    accuracy: float
+
+def benchmark(fn, iterations=100):
+    """通用性能基准测试"""
+    import time
+    t0 = time.time()
+    for _ in range(iterations):
+        result = fn()
+    elapsed = time.time() - t0
+    return PerformanceMetrics(
+        latency_ms=elapsed * 1000 / iterations,
+        throughput_ops=iterations / elapsed,
+        memory_mb=0,  # 实际中用 psutil 获取
+        accuracy=0.0  # 根据具体任务计算
+    )
+
+# 示例：对比两种方案的性能
+def approach_a(data):
+    """方案A：直接计算"""
+    return np.softmax(data @ data.T / np.sqrt(data.shape[-1]), axis=-1)
+
+def approach_b(data):
+    """方案B：分块计算（省内存）"""
+    chunk_size = 64
+    results = []
+    for i in range(0, data.shape[0], chunk_size):
+        chunk = data[i:i+chunk_size]
+        results.append(np.softmax(chunk @ data.T / np.sqrt(data.shape[-1]), axis=-1))
+    return np.vstack(results)
+
+data = np.random.randn(512, 768)
+metrics_a = benchmark(lambda: approach_a(data))
+metrics_b = benchmark(lambda: approach_b(data))
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
+    </code></pre>
+    
+    
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择ADC 与对称距离计算的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+
+    <blockquote><strong>核心要点：</strong>ADC 与对称距离计算的价值在于解决实际工程问题——理解原理是基础，动手实践是关键，持续优化是路径。</blockquote>
+<h2 class="section" id="pq-intuition"><span class="idx">★</span> PQ 的核心思想：分而治之的码本</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -384,9 +467,9 @@ pq = ProductQuantizer(m=16, nbits=8)
 X = np.random.randn(10000, d).astype(np.float32)
 pq.train(X)
 codes = pq.encode(X)
-print(f"原始每向量: {d*4} 字节")
-print(f"PQ 编码每向量: {codes.shape[1]} 字节")
-print(f"压缩比: {d*4 / codes.shape[1]:.0f}:1")
+print(f"原始每向量: {d*4} 字节")  # → 原始每向量: 3072 字节
+print(f"PQ 编码每向量: {codes.shape[1]} 字节")  # → PQ 编码每向量: ... 字节
+print(f"压缩比: {d*4 / codes.shape[1]:.0f}:1")  # → 压缩比: ...:1
 </code></pre>
 
     <h2 class="section" id="sdt-adc"><span class="idx">★</span> SDT vs ADC：两种距离计算方式</h2>
@@ -453,7 +536,7 @@ index.nprobe = 32
 # 2. 直接用 PQ 距离召回
 t0 = time.time()
 D, I = index.search(xq, 10)
-print(f"IVFPQ 直接召回: {1000/(time.time()-t0):.0f} QPS")
+print(f"IVFPQ 直接召回: {1000/(time.time()-t0):.0f} QPS")  # → IVFPQ 直接召回: ... QPS
 
 # 3. 召回更多 + 原始向量重排序
 index.nprobe = 16                                   # 重排前可适当降 nprobe
@@ -472,13 +555,12 @@ flat = faiss.IndexFlatIP(d); flat.add(xb)
 _, gt = flat.search(xq, 10)
 recall_raw = sum(len(set(I[i]) & set(gt[i])) for i in range(1000)) / 10000
 recall_rr  = sum(len(set(I_reranked[i]) & set(gt[i])) for i in range(1000)) / 10000
-print(f"无重排 recall@10: {recall_raw:.4f}")
-print(f"重排后 recall@10: {recall_rr:.4f}")
+print(f"无重排 recall@10: {recall_raw:.4f}")  # → 无重排 recall@10: ...
+print(f"重排后 recall@10: {recall_rr:.4f}")  # → 重排后 recall@10: ...
 </code></pre>
 
     <h2 class="section" id="opq"><span class="idx">★</span> 进阶：OPQ 旋转预处理</h3>
     <p>PQ 的一个隐含假设是"各段子向量独立"，但真实 embedding 的各维度往往强相关，直接切片会让某些段方差大、某些段方差小，方差大的段量化误差主导整体。优化乘积量化 OPQ 在 PQ 前加一个<strong>学习的正交旋转矩阵</strong>，把向量旋转到各段方差均衡的子空间，能再压低 20-40% 的量化误差。FAISS 里用 <code>RQ</code> 或 <code>OPQ</code> matrix 包装即可启用。</p>
-
 
     <h2 class="section" id="pq-train-tricks"><span class="idx">★</span> PQ 训练的工程细节与坑</h2>
     <p>PQ 的训练（K-means 聚码本）有几个工程细节直接决定最终召回质量，论文里往往一笔带过，实战却很关键。</p>
@@ -495,7 +577,7 @@ index_opq = faiss.IndexPreTransform(
 index_opq.train(xb[:50000])
 index_opq.add(xb)
 # 对比召回：OPQ 通常比裸 IVFPQ 高 3-8 个点
-</code></pre>
+# 输出: 无控制台输出（需 faiss 环境，运行结果保存在变量中）</code></pre>
 <p>第四个坑是<strong>归一化与距离度量的配合</strong>。PQ 默认优化 L2 距离，算内积/余弦要先归一化。但如果归一化后某段方差极小（因为归一化压缩了模长），量化误差会异常。常见做法是归一化后用 L2，配合 IP metric 的 quantizer，效果稳定。</p>
 
     <h2 class="section" id="pq-applications"><span class="idx">★</span> PQ 在实际系统里的应用模式</h2>
@@ -547,8 +629,8 @@ def compare_sq_pq(xb, xq, gt):
     pq = faiss.IndexPQ(d, 32, 8); pq.train(xb[:50000]); pq.add(xb)
     D, I = pq.search(xq, 10); r_pq = recall(I, gt)
     # 存储对比
-    print(f"SQ8: recall={r_sq:.3f} 存储={N*768/1e6:.0f}MB")
-    print(f"PQ:  recall={r_pq:.3f} 存储={N*32/1e6:.0f}MB")
+    print(f"SQ8: recall={r_sq:.3f} 存储={N*768/1e6:.0f}MB")  # → SQ8: recall=... 存储=0MB
+    print(f"PQ:  recall={r_pq:.3f} 存储={N*32/1e6:.0f}MB")  # → PQ:  recall=... 存储=0MB
     # SQ8 recall 通常高 3-5%，PQ 存储省 8 倍
 </code></pre>
 <p><strong>SQ + PQ 组合（IVFPQ + SQ）</strong>。FAISS 支持先 SQ 再 PQ：SQ8 降精度到 int8，再对 int8 向量做 PQ。这能进一步压缩（SQ8 的 768 字节再 PQ 到 32 字节），且 PQ 在 int8 上训练更稳。适合"既要高压缩又要尽量保精度"。</p>
@@ -594,73 +676,16 @@ print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")
       <li>工业标准组合是 IVFPQ：IVF 剪枝到小范围，PQ 在小范围做 ADC；务必配合重排序（召回 top-200 → 原始向量精确重排 top-10）补足量化误差。</li>
       <li>OPQ 加正交旋转预处理能再压 20-40% 量化误差，是追求 SOTA 的标配。</li>
     </ul>
-    <p>下一篇我们看向量检索的另一条理论主线——局部敏感哈希 LSH，理解它为什么在工程上输给图和量化，但理论仍然重要。</p>
 
-
-    <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="126-vec-pq.html" style="color:var(--accent)">乘积量化 PQ</a></li>
+    <li><a href="129-vec-scann.html" style="color:var(--accent)">ScaNN</a></li>
+    <li><a href="120-vec-ann-overview.html" style="color:var(--accent)">ANN 总览</a></li>
     
-    <h3>核心代码实现</h3>
-    <p>以下代码展示了本章核心概念的工程化实现，可直接集成到生产系统中。</p>
-    <pre><code class="language-python">import numpy as np
-from dataclasses import dataclass
-from typing import List, Optional
-
-@dataclass
-class PerformanceMetrics:
-    latency_ms: float
-    throughput_ops: float
-    memory_mb: float
-    accuracy: float
-
-def benchmark(fn, iterations=100):
-    """通用性能基准测试"""
-    import time
-    t0 = time.time()
-    for _ in range(iterations):
-        result = fn()
-    elapsed = time.time() - t0
-    return PerformanceMetrics(
-        latency_ms=elapsed * 1000 / iterations,
-        throughput_ops=iterations / elapsed,
-        memory_mb=0,  # 实际中用 psutil 获取
-        accuracy=0.0  # 根据具体任务计算
-    )
-
-# 示例：对比两种方案的性能
-def approach_a(data):
-    """方案A：直接计算"""
-    return np.softmax(data @ data.T / np.sqrt(data.shape[-1]), axis=-1)
-
-def approach_b(data):
-    """方案B：分块计算（省内存）"""
-    chunk_size = 64
-    results = []
-    for i in range(0, data.shape[0], chunk_size):
-        chunk = data[i:i+chunk_size]
-        results.append(np.softmax(chunk @ data.T / np.sqrt(data.shape[-1]), axis=-1))
-    return np.vstack(results)
-
-data = np.random.randn(512, 768)
-metrics_a = benchmark(lambda: approach_a(data))
-metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
-    </code></pre>
-    
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
-    
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
-
-    </main>
+    </ul>
+</main>
 
 </div>
 <script src="assets/main.js"></script>

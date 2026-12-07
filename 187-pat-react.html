@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ReAct 模式：思考与行动交织的经典循环 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "ReAct 模式：思考与行动交织的经典循环",
+  "description": "ReAct 模式：思考与行动交织的经典循环——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,18 +323,18 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 211 章 · Agent 设计模式</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第187章 · Agent 设计模式</span>
     <h1>ReAct 模式</h1><p class="lead">Thought → Action → Observation 的经典循环</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>ReAct 是几乎所有 agent 的祖先</h2>
+    <h2 class="section" id="sec-1-ReAct是几乎所有agent的祖先"><span class="idx"></span>ReAct 是几乎所有 agent 的祖先</h2>
     <p>ReAct（Reasoning + Acting）是 2022 年由 Yao 等人提出的 agent 范式。它的核心思想极其简洁：让 LLM 在"推理"和"行动"之间交替——先想（Thought）该做什么，再做（Action），观察结果（Observation），再想下一步。这个 Thought-Action-Observation 的循环不断重复，直到模型认为可以给出最终答案。</p>
     <p>为什么 ReAct 这么重要？因为后续几乎所有的 agent 设计模式（Plan-Execute、Reflection、多 Agent）都是在 ReAct 基础上演化的。理解了 ReAct，你就理解了 agent 的"基因"。OpenCode、Codex、Claude 的 agent loop，本质上都是 ReAct 的变体。</p>
-    <h2><span class="idx"></span>ReAct 的三阶段循环</h2>
+    <h2 class="section" id="sec-2-ReAct的三阶段循环"><span class="idx"></span>ReAct 的三阶段循环</h2>
     <p>ReAct 的精髓在于"显式推理"。传统 LLM 直接给答案（可能出错且无法纠正），ReAct 让模型先写出"我的思路"，这个思路既引导模型自己思考，也给人提供了可审查的轨迹。三阶段：</p>
     <table class="data-table"><thead><tr><th>阶段</th><th>作用</th><th>示例</th></tr></thead><tbody><tr><td>Thought</td><td>推理：我现在知道什么、下一步该做什么</td><td>"用户问上海天气，我需要先查天气"</td></tr><tr><td>Action</td><td>行动：调用一个工具</td><td>调用 get_weather(city="上海")</td></tr><tr><td>Observation</td><td>观察：工具返回的结果</td><td>"上海今天 28°C，多云"</td></tr></tbody></table>
     <p>循环往复，直到某个 Thought 阶段模型判断"我现在知道答案了"，输出 Final Answer。注意 Observation 不是模型生成的，而是工具执行的真实结果——这正是 agent "接地"（grounding）于现实的方式。没有 Observation，模型只是在"想"；有了 Observation，模型的推理有了真实世界的反馈。</p>
-    <h2><span class="idx"></span>ReAct 的 prompt 格式</h2>
+    <h2 class="section" id="sec-3-ReAct的prompt格式"><span class="idx"></span>ReAct 的 prompt 格式</h2>
     <p>ReAct 的原始实现靠精心设计的 prompt 来约束模型输出格式。这是理解 ReAct 实现的关键——它不是一个复杂的算法，而是一套 prompt 约定 + 循环解析。</p>
     <pre class="code"><code class="language-text">Question: 用户的问题
 Thought: 模型推理下一步
@@ -337,7 +349,7 @@ Observation: ...
 Thought: 我现在知道了最终答案
 Final Answer: 给用户的回答</code></pre>
     <p>系统做的事情：把模型输出解析成 Thought/Action/Action Input，执行对应的 Action（工具调用），把结果作为 Observation 拼回 prompt，再让模型继续生成下一轮。这个"解析-执行-拼回-继续"的循环就是 ReAct 的运行时。</p>
-    <h2><span class="idx"></span>ReAct 的代码实现</h2>
+    <h2 class="section" id="sec-4-ReAct的代码实现"><span class="idx"></span>ReAct 的代码实现</h2>
     <pre class="code"><code class="language-python">import re
 
 def react_loop(question, tools, llm, max_steps=10):
@@ -394,10 +406,10 @@ Question: {question}
 # 现代 agent（OpenCode/Codex）用原生 function calling 替代了 prompt 解析，
 # 但 Thought-Action-Observation 的循环逻辑完全一样</code></pre>
     <div class="callout"><strong>💡 要点</strong><br>ReAct 的现代形态：不再用正则解析 prompt，而是用模型原生的 function calling（工具调用）API。Thought 阶段对应模型的推理（有些模型会输出 reasoning），Action 对应 tool_calls，Observation 对应工具结果。循环本质不变，只是实现更可靠。</div>
-    <h2><span class="idx"></span>ReAct 的优势与局限</h2>
+    <h2 class="section" id="sec-5-ReAct的优势与局限"><span class="idx"></span>ReAct 的优势与局限</h2>
     <p>优势：可解释（每步都有 Thought 可审查）、可纠错（看到 Observation 能调整策略）、接地（用真实工具结果而非凭空想象）。这三点让 ReAct agent 比"一次性回答"的 LLM 可靠得多。</p>
     <p>局限：步数多了 token 消耗大（每步都累积进上下文）、依赖模型遵守格式（弱模型可能格式漂移）、串行执行慢（无法并行）。后续的 Plan-Execute（先规划再执行）、Reflection（自我批判）都是针对这些局限的改进。</p>
-    <h2><span class="idx"></span>一个完整的 Thought/Action/Observation 循环实例</h2>
+    <h2 class="section" id="sec-6-一个完整的ThoughtActionOb"><span class="idx"></span>一个完整的 Thought/Action/Observation 循环实例</h2>
     <p>光看骨架代码还不够直观。下面跑一个真实问题——「上海和北京今天哪个更热，热多少度」——把 Agent 每一步的 Thought、Action、Observation 完整打印出来。你会看到 Agent 如何自主决定「先查两个城市、再比较」，遇到工具失败如何换路子，最后如何综合出答案。这条 trace 是理解 ReAct「为什么比一次性回答强」的最佳教材。</p>
     <pre class="code"><code class="language-text">Question: 上海和北京今天哪个更热，热多少度？
 
@@ -420,7 +432,7 @@ Thought 4: 上海 28°C，北京 33°C。33 - 28 = 5。北京更热，热 5°C�
 Final Answer: 北京更热，比上海高 5°C（北京 33°C，上海 28°C）。</code></pre>
     <p>这条 trace 展示了 ReAct 三个无可替代的能力：<strong>多步规划</strong>（自动拆成两次查询）、<strong>错误恢复</strong>（Observation 2 失败后，Thought 3 主动换工具）、<strong>接地推理</strong>（Final Answer 基于真实数据 28 和 33，而非编造）。如果是纯一次性回答，模型大概率会幻觉一个数字。注意 Thought 4 做的减法——这种「把工具结果代入计算」的小推理，正是 CoT 思想在 agent 里的自然延续。</p>
 
-    <h2><span class="idx"></span>生产级错误处理与健壮性增强</h2>
+    <h2 class="section" id="sec-7-生产级错误处理与健壮性增强"><span class="idx"></span>生产级错误处理与健壮性增强</h2>
     <p>前面最小实现里的错误处理只有一句 <code>try/except</code>，真上线远远不够。生产级 ReAct agent 至少要处理五类异常：<strong>工具超时、格式漂移、参数非法、循环卡死、上下文爆炸</strong>。下面这个增强版给原始循环套上一层「防护壳」——每类异常都有对应的恢复策略，保证 agent 不会因为一个工具挂了就整个崩掉。</p>
     <pre class="code"><code class="language-python">import json, re, time
 from functools import wraps
@@ -493,7 +505,7 @@ def react_loop_robust(question, tools, llm, max_steps=10, max_tokens=8000):
     return "达到最大步数，未能完成（建议缩小问题范围）"</code></pre>
     <p>这七层防护里，最容易被忽视也最致命的是<strong>重复调用检测</strong>——弱模型常陷入「查一次失败→再查一次同样的」死循环，烧光 token 还出不来。用 <code>repeat_check</code> 记下调用签名，第三次同样调用就强制换路。其次是<strong>上下文压缩</strong>：长任务的轨迹会线性增长，超过模型窗口就崩；定期让 LLM 把旧轨迹摘要成要点，是兼顾「记忆」和「上下文预算」的标准做法。把这些防护补上，你的 ReAct agent 才算从「demo」走向「能扛事的生产系统」。</p>
 
-    <h2><span class="idx"></span>用原生 Function Calling 实现 ReAct</h2>
+    <h2 class="section" id="sec-8-用原生FunctionCalling实现"><span class="idx"></span>用原生 Function Calling 实现 ReAct</h2>
     <p>前面为了讲清原理，用了「正则解析 prompt」的老派实现。但生产环境几乎都用<strong>原生 Function Calling</strong>——模型直接输出结构化的工具调用，不用再正则抠文本，格式漂移问题从根本上消失。下面这段代码用智谱 SDK 的 tool_calls 实现同一个天气比较任务，你会发现 Thought/Action/Observation 的灵魂还在，只是 Action 变成了 <code>tool_calls</code>、Observation 变成了 <code>tool</code> 角色消息。这才是 2026 年 ReAct 的标准形态。</p>
     <pre class="code"><code class="language-python">from zhipuai import ZhipuAI
 import json
@@ -537,7 +549,7 @@ print(react_with_fc("上海和北京今天哪个更热，热多少度？"))</cod
     <p>对比两个版本能看清 ReAct 的演进：<strong>老版把「推理+行动」都揉在文本里靠正则切，新版让模型用结构化字段表达行动</strong>。后者更可靠、更易加防护（工具 schema 本身就限定了参数类型和取值），也更省 token（不用重复打印 Thought 文本）。但两者共享同一个内核——<strong>「思考-行动-观察」的循环</strong>。后续的 Plan-Execute 模式（下一章）把这个循环改成「先一次性规划所有步骤，再批量执行」，减少串行等待；Reflection 模式在每个循环末尾加一步「自我批判」。它们都是 ReAct 这棵树长出的枝——掌握了 ReAct，再学其他模式就只是「加规则」而已。</p>
 
     
-    <h2><span class="idx"></span>ReAct 的工程化陷阱与调试方法论</h2>
+    <h2 class="section" id="sec-9-ReAct的工程化陷阱与调试方法论"><span class="idx"></span>ReAct 的工程化陷阱与调试方法论</h2>
     <p>ReAct 模式原理简单，但工程化时有大量"原理没讲、实战全是坑"的细节。理解这些陷阱，才能让 ReAct loop 在生产里跑得稳，而不是 demo 时惊艳、上线后崩坏。最常见的五类问题值得系统性应对。</p>
 <p>第一类是<strong>循环不终止</strong>。ReAct 靠模型自己判断"够了，给最终答案"，但模型偶尔会陷入"再查一下、再确认一下"的死循环，尤其是工具返回的结果不符合预期时。解法是硬性的 loop 上限（如最多 10 轮 Thought-Action-Observation），到了上限强制让模型基于已有信息给答案。第二类是<strong>Action 格式漂移</strong>。模型本该输出结构化的 Action（如 <code>Action: search["query"]</code>），但偶尔会输出自然语言（"我想搜索一下..."），解析器解析失败就卡住。解法是宽松解析（容错多种格式）+ 失败时回查提示（把解析失败反馈给模型让它重试）。</p>
 <p>第三类是<strong>Observation 噪声淹没 Thought</strong>。工具返回的内容太长（如一整页搜索结果），塞进上下文后挤占了模型的推理空间，后续 Thought 质量下降。解法是 Observation 摘要化——长结果先过一道摘要或截断，只保留与当前 Thought 相关的部分。第四类是<strong>工具选择错误</strong>。有多个相似工具时，模型选错（该用精确查询却用了模糊搜索）。解法是工具描述里明确"何时用我、何时不用我"，并在工具名上做区分度。第五类是<strong>上下文膨胀</strong>。多轮 Observation 累积，上下文很快爆。解法是滑动窗口 + 摘要压缩历史。</p>
@@ -588,7 +600,7 @@ def parse_action_loose(raw):
         return {"tool": "FINISH", "answer": raw}
     return None   # 解析失败，上层会让模型重试</code></pre>
 
-    <h2><span class="idx"></span>ReAct 的可观测性：让黑盒循环变得可调试</h2>
+    <h2 class="section" id="sec-10-ReAct的可观测性让黑盒循环变得可调试"><span class="idx"></span>ReAct 的可观测性：让黑盒循环变得可调试</h2>
     <p>ReAct loop 是个黑盒——模型在 Thought 里"自言自语"，出了问题（结果不对、循环太久、工具选错）很难定位是哪一步出了岔子。生产系统必须给 ReAct 装上可观测性，否则排障只能靠瞎猜。可观测性的核心是<strong>"每一步都留痕、每一步都可回放"</strong>。</p>
 <p>最小可观测集是<strong>结构化 trace</strong>：每次循环记录 (step, thought, action_tool, action_args, observation_summary, latency, token_used)。这些字段足以重建整个推理过程。trace 要持久化（落库或文件），并支持按 session 回放——出问题时能精确看到"第 5 步模型想到了 X、调用了 Y、得到了 Z，然后第 6 步跑偏了"。进阶是<strong>指标聚合</strong>：从大量 trace 里统计平均步数、工具调用分布、失败率、各工具的平均延迟，发现系统性的模式问题（如某工具总导致后续跑偏）。</p>
 <p>更高级的是<strong>对比回放</strong>：当模型或 prompt 升级后，用同一批历史 query 重跑，对比新旧 trace 的差异——步数是否变多、工具选择是否变化、结果是否退化。这是 ReAct 质量回归的核心手段。没有这套可观测体系，ReAct 的任何改动都是"凭感觉"，很难持续优化。</p>
@@ -652,15 +664,29 @@ def aggregate_patterns():
     <p>实践中最重要的教训是：**不要迷信复杂模式**。很多团队上来就上 Tree of Thoughts、Multi-Agent 这些复杂模式，结果延迟高、成本高、调试难，效果还不如简单的 ReAct。模式选择应该从简单开始——先试 ReAct（最简单），不够再试 Plan-Execute，再不够才考虑 ToT/Multi-Agent。复杂模式的边际收益递减，但延迟和成本的边际代价递增。80% 的场景 ReAct + 好的工具集就够了。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent设计模式就像武术套路：ReAct是「出招前想一想」，Plan-Execute是「先规划再打」，Reflection是「打完复盘」，Multi-Agent是「多人配合」——不同场景用不同套路。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="188-pat-plan-execute.html" style="color:var(--accent)">第188章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>ReAct 模式：思考与行动交织的经典循环的Agent设计模式是前人踩坑的结晶——没有最好的模式，只有最适合场景的模式。从ReAct起步，按需引入更复杂的模式。。</blockquote>
+<h2 class="section" id="sec-11-本章小结"><span class="idx"></span>本章小结</h2>
     <p>ReAct 是 agent 的基石范式：Thought（推理）→ Action（行动）→ Observation（观察）的循环。它把 LLM 从"一次性回答"升级为"持续交互"。理解了 ReAct，你就理解了所有 agent 的内核——后续的模式都是 ReAct 的扩展或改良。</p>
     <div class="chapter-nav">
     <a href="186-agent-skills-mgmt.html"><div class="lbl">← 上一章</div><div class="ttl">186 · Agent 源码如何加载与管理 Skills</div></a>
     <a href="188-pat-plan-execute.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">188 · Plan-and-Execute：先规划再执行的两段式</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 211 章 · ReAct 模式：思考与行动交织的经典循环</p></footer>
+    <footer><p>AI 全栈实战教学 · 第187章 · ReAct 模式：思考与行动交织的经典循环</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

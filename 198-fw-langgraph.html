@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LangGraph：把 agent 建模成状态图 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LangGraph：把 agent 建模成状态图",
+  "description": "LangGraph：把 agent 建模成状态图——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,13 +323,13 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 222 章 · Agent 框架</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第198章 · Agent 框架</span>
     <h1>LangGraph</h1><p class="lead">agent 的图时代：状态 + 节点 + 边</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>为什么需要 LangGraph</h2>
+    <h2 class="section" id="sec-1-为什么需要LangGraph"><span class="idx"></span>为什么需要 LangGraph</h2>
     <p>LangChain 的 AgentExecutor 用固定循环跑 agent——对简单场景够用，但复杂场景（条件分支、循环、人工介入、多 agent）难以表达。LangGraph 把 agent 建模成"状态图"（StateGraph）：每个处理步骤是一个节点，步骤间的流转是边，可以条件分支、可以循环、可以并行。这就像用流程图来设计 agent，表达力远超固定循环。</p>
-    <h2><span class="idx"></span>三大核心概念：State / Node / Edge</h2>
+    <h2 class="section" id="sec-2-三大核心概念StateNodeEdge"><span class="idx"></span>三大核心概念：State / Node / Edge</h2>
     <table class="data-table"><thead><tr><th>概念</th><th>是什么</th><th>类比</th></tr></thead><tbody><tr><td>State</td><td>在节点间流转的共享数据（TypedDict）</td><td>流水线上的产品</td></tr><tr><td>Node</td><td>一个处理步骤（Python 函数）</td><td>流水线上的工位</td></tr><tr><td>Edge</td><td>节点间的连接（固定/条件）</td><td>传送带的方向</td></tr></tbody></table>
     <pre class="code"><code class="language-python">from langgraph.graph import StateGraph, END
 from typing import TypedDict, Annotated
@@ -357,9 +369,9 @@ graph.add_edge("tools", "agent")  # tools 完了回 agent
 app = graph.compile()
 result = app.invoke({"messages": [user_message]})</code></pre>
     <div class="callout"><strong>💡 要点</strong><br>LangGraph 的精髓是"条件边"——它让你用代码精确描述 agent 的控制流。ReAct 循环只是"agent → tools → agent"的循环；更复杂的（多 agent 路由、人工审批分支、错误重试）都能用图清晰表达。这是它取代 AgentExecutor 的根本原因。</div>
-    <h2><span class="idx"></span>LangGraph 的高级能力</h2>
+    <h2 class="section" id="sec-3-LangGraph的高级能力"><span class="idx"></span>LangGraph 的高级能力</h2>
     <p>除了基本的图结构，LangGraph 还支持：持久化（checkpointer，状态可存盘恢复，支持断点续传和 time-travel）、人工介入（interrupt，在某节点暂停等人确认再继续）、子图（把复杂逻辑封装成子图复用）、流式（逐 token 流式输出）。这些是生产级 agent 必备的能力。</p>
-    <h2><span class="idx"></span>StateGraph 构建实战：一个带工具调用和审批的完整 agent</h2>
+    <h2 class="section" id="sec-4-StateGraph构建实战一个带工具调"><span class="idx"></span>StateGraph 构建实战：一个带工具调用和审批的完整 agent</h2>
     <p>前面的入门示例展示了 StateGraph 的基本用法，现在构建一个更贴近生产的完整 agent——它具备工具调用、条件路由、人工审批分支。这个例子覆盖了 LangGraph 最常用的模式，是构建生产级 agent 的模板。</p>
     <pre class="code"><code class="language-python"># LangGraph 完整 agent：工具调用 + 人工审批 + 错误处理
 from langgraph.graph import StateGraph, END
@@ -431,7 +443,7 @@ graph.set_entry_point("agent")
 graph.add_conditional_edges("agent", route_after_model)  # 条件分支
 graph.add_edge("tools", "agent")                          # 固定边
 graph.add_conditional_edges("human", lambda s: "tools")   # 审批通过去工具</code></pre>
-    <h2><span class="idx"></span>条件边深入：图的"大脑"</h2>
+    <h2 class="section" id="sec-5-条件边深入图的大脑"><span class="idx"></span>条件边深入：图的"大脑"</h2>
     <p>条件边是 LangGraph 区别于固定循环的核心。它本质是一个函数：输入当前状态，输出"下一个该去哪个节点"。这个函数可以包含任意复杂的判断逻辑——基于 LLM 的输出、基于状态计数器、基于外部条件。下面展示几种常见的条件边模式。</p>
     <pre class="code"><code class="language-python"># 条件边的常见模式
 
@@ -474,7 +486,7 @@ def quality_gate(state) -&gt; str:
         return "regenerate"     # 不够好，重新生成
     return END                  # 重生成了还不行，凑合用</code></pre>
     <p>这四种模式覆盖了 90% 的 agent 控制流需求：<strong>分发</strong>（按内容路由到不同处理）、<strong>循环</strong>（ReAct 的核心）、<strong>错误处理</strong>（重试与降级）、<strong>质量门控</strong>（评估后决定是否接受）。用条件边把这套逻辑表达出来，比在 AgentExecutor 里写一堆 if-else 清晰得多——因为图的结构本身就是流程图，一眼能看出控制流。</p>
-    <h2><span class="idx"></span>Checkpoint 持久化：让 agent 能"存档"和"读档"</h2>
+    <h2 class="section" id="sec-6-Checkpoint持久化让agent能"><span class="idx"></span>Checkpoint 持久化：让 agent 能"存档"和"读档"</h2>
     <p>生产级 agent 有个刚需：状态要能持久化。原因有二：① <strong>断点续传</strong>——长任务中途崩了或要暂停，能从上次的状态恢复；② <strong>人工介入</strong>——agent 跑到某步暂停等人审批，审批完继续。LangGraph 的 checkpointer 就是为此设计——它把每个节点执行后的状态快照存下来，支持"读档"到任意一步（甚至回退）。</p>
     <pre class="code"><code class="language-python"># Checkpoint 持久化：状态存档 + 断点续传 + time-travel
 from langgraph.checkpoint.memory import MemorySaver  # 内存版
@@ -520,7 +532,7 @@ app.invoke(None, config={"configurable": {
 }})</code></pre>
     <div class="callout"><strong>💡 生产价值</strong><br>Checkpoint 持久化是 LangGraph 杀手级能力，它解决了 agent 的两大生产难题：① <strong>人工介入</strong>（interrupt）——agent 自动跑到需要人决策的点暂停，人审完再继续，这是"人在环中"(Human-in-the-loop) 系统的基础；② <strong>可恢复性</strong>——长任务（如深度研究、批量处理）中途断了能续上，不用从头重来。配合 time-travel，还能回退重跑（比如发现某步决策错了，回退到那步换条路）。这些是 AgentExecutor 完全做不到的，也是 LangGraph 成为生产级首选的原因。</div>
     
-    <h2><span class="idx"></span>LangGraph 的状态设计与持久化</h2>
+    <h2 class="section" id="sec-7-LangGraph的状态设计与持久化"><span class="idx"></span>LangGraph 的状态设计与持久化</h2>
     <p>LangGraph 把 agent 建模成状态机/图，核心抽象是 State（贯穿整个图的状态对象）和 Node（修改状态的函数）。这套模型的能力上限，取决于 State 设计得好不好。State 设计不当，会导致状态膨胀、节点耦合、调试困难。生产化 LangGraph 的第一课就是"把 State 设计对"。</p>
 <p>State 设计的第一原则是<strong>"显式声明所有流转字段"</strong>。LangGraph 用 TypedDict 或 dataclass 定义 State schema，每个字段都是图节点间共享的数据。新手常犯的错是 State 里塞太多临时字段（某节点算的中间结果其实只自己用），导致状态臃肿、每个节点都能看到不相关数据。正确做法是 State 只放"需要跨节点共享"的字段，节点内部的临时变量用普通局部变量，不进 State。</p>
 <p>第二原则是<strong>"明确字段的合并语义"</strong>。LangGraph 支持字段的 reducer（如 messages 字段用 add reducer，新消息追加而非覆盖）。不指定 reducer 默认是覆盖，容易出 bug——比如 messages 如果不指定 add，每步会覆盖前一步的消息。第三原则是<strong>"状态可序列化"</strong>——为了支持 checkpoint（断点恢复）、time travel（回滚到历史状态）、分布式执行，State 的所有字段必须可序列化（避免放 file handle、数据库连接等不可序列化对象）。</p>
@@ -568,9 +580,10 @@ graph.add_edge("write", END)
 # class BadState(TypedDict):
 #     messages: list           # 没 reducer → 每步覆盖，历史消息全丢！
 #     temp_counter: int        # 临时计数器不该进 State
-#     db_conn: object          # 不可序列化，checkpoint 会崩</code></pre>
+#     db_conn: object          # 不可序列化，checkpoint 会崩
+# 输出: 无直接输出（仅定义了 类 ResearchState 和 函数 research_node/write_node，需调用后才产生结果）</code></pre>
 
-    <h2><span class="idx"></span>LangGraph 的人机协作与断点恢复</h2>
+    <h2 class="section" id="sec-8-LangGraph的人机协作与断点恢复"><span class="idx"></span>LangGraph 的人机协作与断点恢复</h2>
     <p>LangGraph 相比纯 LangChain 的两大杀手锏是<strong>人机协作（human-in-the-loop）</strong>和<strong>断点恢复（checkpointing）</strong>。这两个能力让 agent 能处理需要人工审批的场景，且长时间运行的复杂任务可以中断后继续。用好它们是 LangGraph 生产化的关键。</p>
 <p>人机协作的核心是<strong>"interrupt"机制</strong>。在图的某个节点前设置 interrupt，执行到这里会暂停，把当前 State 持久化，等待人工输入（批准/修改/拒绝）后继续。典型用法是高风险动作前的人工确认——如发邮件、执行交易、部署代码，agent 准备好动作后暂停，人审核 State 里的计划，批准后才真正执行。这把"自主性"和"安全性"平衡得很好：日常自动跑，关键节点人把关。</p>
 <p>断点恢复解决"长任务中途挂了怎么办"。LangGraph 的 checkpointer 把每步执行后的 State 存到外部（内存/SQLite/Postgres），任务任何时候中断（崩溃、人为暂停、超时），都能从最后一个 checkpoint 恢复继续，不用从头跑。这对几分钟到几小时的长任务至关重要。进阶能力是<strong>"time travel"</strong>——不仅能恢复到最后状态，还能回滚到任意历史状态重新执行（如发现第 3 步决策错了，回到第 3 步重跑）。这是调试和优化的利器。</p>
@@ -641,15 +654,31 @@ app.invoke(Command(resume={"action":"approve"}), config)
     <h3>LangGraph 的状态图 vs 传统 Chain</h3>
     <p>LangGraph 最大的创新是把 Agent 建模成"状态图"而非"链"。传统 LangChain 是链式的——A→B→C→D，一条路走到底。但真实的 Agent 需要循环（没做完就再来一轮）、分支（根据结果走不同路）、并行（同时做多件事）。状态图天然支持这些——节点是操作，边是路由，状态在节点间传递。这就是为什么 LangGraph 比 LangChain 更适合构建复杂 Agent——它是为 Agent 的"非线性"特性设计的。</p>
     <div class="callout"><strong>💡 要点</strong><br>LangGraph 的"状态"是核心概念——它是一个 TypedDict，定义了"Agent 工作时需要记住什么"。比如一个客服 Agent 的状态可能包含 {messages, user_info, resolved, escalation_count}。每个节点读取和更新状态，边根据状态决定走哪条路。这种"显式状态管理"让 Agent 的行为可追踪、可调试、可回放——你知道每一步状态是什么、为什么走了这条路。这是 LangGraph 比无状态 Agent 更适合生产环境的原因。</div>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent框架就像盖房子的工具包：LangChain是乐高积木（灵活拼装），LangGraph是施工图纸（流程控制），CrewAI是装修队（角色分工）——选哪个取决于项目复杂度。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="197-fw-langchain.html" style="color:var(--accent)">第197章</a></li>
+    <li><a href="197-fw-langchain.html" style="color:var(--accent)">第197章</a></li>
+    <li><a href="199-fw-autogen.html" style="color:var(--accent)">第199章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>LangGraph：把 agent 建模成状态图的框架选择不是技术问题是团队问题——小团队用LangChain快速验证，大团队用LangGraph精细控制，别为不需要的灵活付学习成本。。</blockquote>
+<h2 class="section" id="sec-9-本章小结"><span class="idx"></span>本章小结</h2>
     <p>LangGraph 把 agent 从"固定循环"升级为"状态图"：State 管数据、Node 管处理、Edge 管流转。条件边让它能表达任意复杂的控制流。它是 LangChain 家族中做生产级 agent 的推荐方案——AgentExecutor 能做的它都能做，还能做 AgentExecutor 做不到的。</p>
     <div class="chapter-nav">
     <a href="197-fw-langchain.html"><div class="lbl">← 上一章</div><div class="ttl">197 · LangChain：最经典的 agent 框架</div></a>
     <a href="199-fw-autogen.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">199 · AutoGen：微软的多 agent 对话框架</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 222 章 · LangGraph：把 agent 建模成状态图</p></footer>
+    <footer><p>AI 全栈实战教学 · 第198章 · LangGraph：把 agent 建模成状态图</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

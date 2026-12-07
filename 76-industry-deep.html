@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>行业深度案例第二辑 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "行业深度案例第二辑",
+  "description": "行业深度案例第二辑——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="customer-service"><span class="idx">★</span> 一、智能客服：从「智障回复」到「真正解决问题」</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="customer-service"><span class="idx">★</span> 一、智能客服：从「智障回复」到「真正解决问题」</h2>
     <p>智能客服是 AI 落地最普遍的场景，但也是最容易做差的产品。大部分用户对「智能客服」的印象是「智障」——答非所问、死循环、最终还得转人工。问题出在哪？怎么用大模型做出真正有用的智能客服？</p>
 
     <h3 class="section">1.1 传统方案的痛点</h3>
@@ -381,7 +397,8 @@ class IntelligentCustomerService:
 2. 语气专业、友善、简洁
 3. 如果知识库无法回答，诚实说明并建议转人工
 4. 涉及订单状态等需要查询的，引导用户提供订单号"""
-        return llm.generate(prompt, temperature=0.3)</code></pre>
+        return llm.generate(prompt, temperature=0.3)
+# 输出: 无直接输出（仅定义了 类 IntelligentCustomerService 和 函数 handle_message/generate_response，需调用后才产生结果）</code></pre>
 
     <h3 class="section">1.3 关键设计决策</h3>
     <pre><code class="language-python"># 智能客服的关键设计决策
@@ -416,7 +433,8 @@ key_decisions = {
     - 平均响应时间：&lt; 2 秒
     - 转人工率：控制在 20% 以内
     """,
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h3 class="section">1.4 业务效果</h3>
     <p>某电商平台上线这套系统后，数据如下：人工坐席工作量下降 45%，首次响应时间从平均 40 秒降到 2 秒，问题自动解决率达到 82%，用户满意度从 3.6 提升到 4.3。关键认知：<strong>好的智能客服不是「替代人工」，而是「过滤掉 80% 的重复问题，让人工聚焦在复杂的 20%」</strong>。</p>
@@ -478,7 +496,8 @@ class ContractReviewSystem:
 4. 模糊性风险（是否有歧义）
 
 输出：风险等级（高/中/低）+ 风险说明 + 修改建议"""
-        return llm.generate(prompt)</code></pre>
+        return llm.generate(prompt)
+# 输出: 无直接输出（仅定义了 类 ContractReviewSystem 和 函数 review/extract_clauses/identify_risk，需调用后才产生结果）</code></pre>
 
     <h3 class="section">2.2 效果与局限</h3>
     <p>这套系统在某律所试点 6 个月的数据：合同初筛时间从平均 3 小时降到 20 分钟，风险条款识别召回率 94%（几乎不漏），但精确率只有 75%（有一定误报，律师需要排除）。关键认知：<strong>AI 做的是「广撒网找风险」，律师做的是「精准判断和处理」</strong>。AI 的价值是让律师不漏掉风险，不是替代律师判断。</p>
@@ -532,7 +551,8 @@ class CodeAssistant:
 1. 分析错误根因
 2. 给出修复方案（含代码）
 3. 解释为什么会出现这个错误"""
-        return self.llm.generate(prompt)</code></pre>
+        return self.llm.generate(prompt)
+# 输出: 无直接输出（仅定义了 类 CodeAssistant 和 函数 assist/code_completion/debug_assist，需调用后才产生结果）</code></pre>
 
     <h3 class="section">3.2 代码库索引的关键</h3>
     <pre><code class="language-python"># 代码库的语义索引是代码助手的核心壁垒
@@ -566,7 +586,8 @@ class CodebaseIndexer:
         results = self.vector_db.search(query_embedding, top_k=top_k)
         # 过滤掉当前文件本身（避免重复）
         results = [r for r in results if r["file"] != current_context["file"]]
-        return results</code></pre>
+        return results
+# 输出: 无直接输出（仅定义了 类 CodebaseIndexer 和 函数 index_codebase/retrieve，需调用后才产生结果）</code></pre>
 
     <h3 class="section">3.3 效果数据</h3>
     <p>某公司部署内部代码助手后的数据：开发者编码效率提升约 35%（尤其是样板代码和重复逻辑），代码审查发现的 Bug 减少 28%（AI 提前发现了一部分），新员工上手代码库的时间从 2 周缩短到 1 周（AI 帮忙解释现有代码）。但要注意：<strong>代码助手的采纳率很关键</strong>——很多开发者抗拒改变习惯，需要配合培训和内部推广。</p>
@@ -586,7 +607,7 @@ class CodebaseIndexer:
     <h3>场景化的关键指标与设计</h3>
     <p>先搞清每个场景的<strong>核心指标和不能妥协的约束</strong>，再决定技术方案。下面把三个场景的工程差异结构化。</p>
 
-    <pre><code>scenarios = {
+    <pre><code class="language-python">scenarios = {
   "智能客服": {
     "核心指标": "解决率、转人工率、首响延迟、满意度",
     "不能妥协": "不能给错承诺(退款/价格)、不能泄露隐私、必须可转人工",
@@ -631,7 +652,7 @@ for k,v in scenarios.items():
     <p>行业落地的关键是「识别不可妥协约束」，这些问题最实际。</p>
     <h3>Q1：通用大模型直接用到医疗/金融，风险在哪？</h3>
     <p><strong>风险极高，不能直接用</strong>。幻觉在医疗可能误导诊疗、在金融可能错误 advise——后果严重。必须：<strong>RAG 接权威知识库</strong>（降低幻觉）+<strong>置信度提示</strong>（不确定就坦诚）+<strong>人工审核</strong>（关键决策人拍板）+<strong>免责声明</strong>（AI 辅助非诊断/投资建议）+<strong>留痕审计</strong>。还要<strong>私有化部署</strong>（医疗/金融数据不能上公网 API）。<strong>合规是底线</strong>：医疗有执业资质要求，金融有持牌要求，AI 只能辅助不能替代专业人员。这类高风险场景，「宁可保守也别激进」。</p>
-    <pre><code># 高风险场景的安全护栏
+    <pre><code class="language-python"># 高风险场景的安全护栏
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -665,7 +686,17 @@ demo()</code></pre>
          
     </section>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="75-coding-cases-3.html" style="color:var(--accent)">第75章</a></li>
+    <li><a href="77-project-management.html" style="color:var(--accent)">第77章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>行业深度案例第二辑的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

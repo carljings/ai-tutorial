@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>150 · OpenCode 的上下文管理 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "150",
+  "description": "150——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,20 +325,27 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 35 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 150 · Agent 源码深挖系列</span>
       <h1>OpenCode 上下文管理<br>压缩、淘汰与文件树注入</h1>
-      <p class="lead">Agent 跑久了必然遇到一个尴尬：对话历史越来越长，读过的文件越堆越多，很快就把模型的 context window 塞满，要么报错要么费用飙升。OpenCode 把上下文当成一种「需要主动管理的资源」，内置了 token 计数、消息压缩、文件树注入三套机制。本章我们看看一个聪明的 Agent 是怎么在有限的窗口里腾挪转圜的。</p>
+      <p class="lead">Agent 跑久了必然遇到一个尴尬：对话历史越来越长，读过的文件越堆越多，很快就把模型的 上下文窗口 塞满，要么报错要么费用飙升。OpenCode 把上下文当成一种「需要主动管理的资源」，内置了 token 计数、消息压缩、文件树注入三套机制。本章我们看看一个聪明的 Agent 是怎么在有限的窗口里腾挪转圜的。</p>
       <div class="meta">
         <span class="chip">阅读约 19 分钟</span>
         <span class="chip">难度 ★★★★</span>
       </div>
     </section>
 
-    <h2 class="section" id="window-reality"><span class="idx">★</span> 一、context window 不是「有多大」，而是「能用多少」</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+
+
+<h2 class="section" id="window-reality"><span class="idx">★</span> 一、上下文窗口 不是「有多大」，而是「能用多少」</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
-          <tr><td>一、context window 不是「有多大」，而是「能用多少」</td><td>核心概念与实现</td><td>★★★★</td></tr>
+          <tr><td>一、上下文窗口 不是「有多大」，而是「能用多少」</td><td>核心概念与实现</td><td>★★★★</td></tr>
           <tr><td>二、实时 token 计数：知道还剩多少弹药</td><td>核心概念与实现</td><td>★★★★</td></tr>
           <tr><td>三、消息压缩：当历史变成负担</td><td>核心概念与实现</td><td>★★★★</td></tr>
           <tr><td>四、文件树注入：给 Agent 一张「地图」</td><td>核心概念与实现</td><td>★★★★</td></tr>
@@ -339,7 +358,7 @@
     本章小结</td><td>核心概念与实现</td><td>★★★★</td></tr>
           
     </table>
-    <p>现代模型的 context window 已经从 GPT-3 的 2K 涨到了 128K 甚至 1M，但「标称容量」和「实际可用容量」是两回事。原因有三：第一，输入越长，推理延迟越高，token 计费也线性增长；第二，研究表明模型对超长上下文存在「lost in the middle」现象——中间位置的信息容易被忽略；第三，工具调用的输入输出本身就占大量 token，一次 read_file 几百行代码就可能吃掉几千 token。</p>
+    <p>现代模型的 上下文窗口 已经从 GPT-3 的 2K 涨到了 128K 甚至 1M，但「标称容量」和「实际可用容量」是两回事。原因有三：第一，输入越长，推理延迟越高，token 计费也线性增长；第二，研究表明模型对超长上下文存在「lost in the middle」现象——中间位置的信息容易被忽略；第三，工具调用的输入输出本身就占大量 token，一次 read_file 几百行代码就可能吃掉几千 token。</p>
     <p>所以 OpenCode 的策略不是「尽量塞满」，而是 <strong>「主动留白」</strong>：始终给当前轮的输出预留空间，主动淘汰过时消息，用摘要替代历史细节。它把 context 管理分成了三层：实时 token 计数、消息压缩、文件树注入。我们逐个看。</p>
 
     <h2 class="section" id="token-count"><span class="idx">★</span> 二、实时 token 计数：知道还剩多少弹药</h2>
@@ -408,7 +427,7 @@ async function summarizeWithLLM(oldMessages: Message[], model: ModelConfig): Pro
   return resp;
 }</code></pre>
     <p>这段代码揭示了一个权衡：<strong>压缩本身要花一次 LLM 调用</strong>，是有成本的。所以 OpenCode 不会频繁压缩，而是「攒到快超限了再压一次」。同时保留最近 4 条原始消息，因为最新的上下文（用户刚说的话、刚执行的工具）对当前轮的决策影响最大，不能被摘要稀释。</p>
-    <p>还有一个被忽略的细节：工具的返回值往往是压缩的大头（一次 execute 的 stdout 可能上千行）。OpenCode 在压缩前会先对单条超长的工具结果做「就地截断」——保留头尾各 100 行，中间用 <code>[... 省略 N 行 ...]</code> 替代。这往往能在不丢失关键信息（开头通常是错误摘要，结尾是最终状态）的前提下，把单条消息从 5000 token 砍到 500。</p>
+    <p>还有一个被忽略的细节：工具的返回值往往是压缩的大头（一次 execute 的 stdout 可能上千行）。OpenCode 在压缩前会先对单条超长的工具结果做「就地截断」——保留头尾各 100 行，中间用 <code>[... 省略 N 行 ...]</code></pre> 替代。这往往能在不丢失关键信息（开头通常是错误摘要，结尾是最终状态）的前提下，把单条消息从 5000 token 砍到 500。</p>
 
     <h2 class="section" id="file-tree"><span class="idx">★</span> 四、文件树注入：给 Agent 一张「地图」</h2>
     <p>这是 OpenCode 上下文管理里最有意思的设计之一。在每轮对话开始时（或首次引用某个目录时），OpenCode 会自动把当前工作目录的文件树结构作为一条 system 消息注入。这张「地图」让 LLM 不必先调 list_dir 才知道项目长什么样——它能直接基于树结构判断「这个功能应该在 src/auth/ 下」。</p>
@@ -617,7 +636,8 @@ class IncrementalIndex:
         except: return {}
     def _save_hashes(self):
         json.dump(self.file_hashes, open(self.index_path, 'w'))
-    </code></pre>
+    
+# 输出: 无直接输出（仅定义了 类 IncrementalIndex 和 函数 update/_load_hashes/_save_hashes，需调用后才产生结果）</code></pre>
     
     <h3>Q3: 中文代码库的 上下文管理 效果如何？</h3>
     <p>中文场景下 BGE-large-zh 和 Jina-v3 效果最好（因为训练数据含大量中文），OpenAI-3 也不错但在某些技术术语上有偏差。建议中文项目优先用 BGE，英文项目用 OpenAI 或 Jina。混合中英文代码库用 Jina-v3（多语言支持最好）。</p>
@@ -646,6 +666,14 @@ class IncrementalIndex:
     </ul>
     <p>记住：<strong>先正确，再快速，最后便宜</strong>。不要过早优化，先用最简单的方案跑通，再根据实际瓶颈针对性优化。</p>
 
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="149-agent-opencode-permission.html" style="color:var(--accent)">第149章</a></li>
+    <li><a href="151-agent-opencode-mcp.html" style="color:var(--accent)">第151章</a></li>
+    
+    </ul>
 </main>
 
 </div>

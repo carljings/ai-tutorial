@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OpenCode 权限模型：工具级守卫 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "OpenCode 权限模型：工具级守卫",
+  "description": "OpenCode 权限模型：工具级守卫——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 34 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 149 · Agent 源码深挖系列</span>
       <h1>OpenCode 权限模型<br>allow / ask / deny 三态下的工具级管控</h1>
       <p class="lead">给 Agent 一个 execute 工具，它就有能力删掉你整个仓库。OpenCode 深知这种风险，所以构建了一套细粒度的权限系统：不是简单的「允许/禁止」二选一，而是 allow（直接放行）、ask（每次问用户）、deny（一律拒绝）三态，且可以按工具 + 参数粒度配置。本章我们拆解这套权限状态机的实现，看清一个 tool_call 在执行前要过几道关卡。</p>
       <div class="meta">
@@ -323,7 +335,11 @@
     </section>
 
     
-    <h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+<h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
     
     <h3>Q1: 这个工具的核心设计决策是什么？为什么这么选？</h3>
     <p>每个Agent工具都有一个"灵魂设计决策"。OpenCode的灵魂是"配置即代码"——所有行为（权限、工具、技能）都通过声明式配置定义。Codex的灵魂是"安全第一"——Rust内核+双层沙箱+Guardian审批。Aider的灵魂是"Git原生"——每次修改自动commit，diff格式编辑。Continue的灵魂是"双模式"——autocomplete和chat共享同一套模型配置但走不同的推理路径。理解灵魂决策，就理解了整个工具的架构方向。</p>
@@ -357,7 +373,8 @@ class BudgetGuard:
 
 guard = BudgetGuard(daily_limit=500_000)
 model, tokens = guard.check_and_deduct(8000, "glm-5")
-    </code></pre>
+    
+# 输出: 无直接输出（仅定义了 类 BudgetGuard 和 函数 check_and_deduct，需调用后才产生结果）</code></pre>
     
     <h3>Q3: 与竞品相比，优势和劣势分别是什么？</h3>
     <p>客观对比是选型的关键。以Agent工具为例：Claude Code在推理深度上最强但只支持Anthropic模型；Cursor在IDE集成上最好但是闭源且价格高；OpenCode在开放性和可定制性上最优但文档不如商业产品；Codex在安全性上最严格但配置复杂。选型时先确定你的第一优先级（安全/体验/开放/成本），再匹配工具。</p>
@@ -372,7 +389,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
     </table>
     
     <h3>Q4: 有哪些常见的错误用法和踩坑经验？</h3>
-    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进context window，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
+    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进上下文窗口，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
     
     <h3>Q5: 未来的演进方向是什么？</h3>
     <p>Agent工具的三个演进趋势：(1)<strong>多模态Agent</strong>——不只处理文本，还能理解截图、UI布局、视频流（如Computer Use）。(2)<strong>长时自治Agent</strong>——从"完成单轮任务"到"持续运行、自我管理、定期报告"（如 Devin 的自主开发模式）。(3)<strong>Agent协作网络</strong>——多个专业化Agent通过A2A协议协作，每个Agent负责自己擅长的领域（前端/后端/测试/部署），像人类团队一样分工。</p>
@@ -382,7 +399,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
 </td><td>核心概念与实现</td><td>★★★★</td></tr>
           
     </table>
-    <p>设想一个朴素的权限模型：每个工具有一个 enabled 开关，true 就允许调用，false 就禁止。这听起来够用，但实际用起来会面临两难。比如 execute 工具——你既想让 Agent 自动跑 <code>npm test</code>（否则每次都要手动确认，体验极差），又绝对不想让它自动执行 <code>rm -rf /</code>。在二态模型下，你要么把 execute 全局打开（危险），要么全局关掉（Agent 就残废了）。</p>
+    <p>设想一个朴素的权限模型：每个工具有一个 enabled 开关，true 就允许调用，false 就禁止。这听起来够用，但实际用起来会面临两难。比如 execute 工具——你既想让 Agent 自动跑 <code>npm test</code></pre>（否则每次都要手动确认，体验极差），又绝对不想让它自动执行 <code>rm -rf /</code>。在二态模型下，你要么把 execute 全局打开（危险），要么全局关掉（Agent 就残废了）。</p>
     <p>OpenCode 的解法是引入第三个状态 <strong>ask</strong>：对于无法预判安全性的工具调用，先暂停，把「要执行什么」展示给用户，由用户现场决定。这样三类工具就有了清晰的归属：</p>
     <ul>
       <li><strong>allow</strong>：只读、无害的工具，如 read_file、list_dir。一旦配置为 allow，后续不再打断用户。</li>
@@ -593,7 +610,7 @@ function decide(rule: PermissionRule, args: any, ctx: SessionContext): Permissio
         <tr><td>动态策略</td><td>会话上下文</td><td>快</td><td>本次信任目录</td><td>信任累积过度</td></tr>
         <tr><td>用户交互</td><td>人工确认</td><td>慢（阻塞）</td><td>一次性/始终允许</td><td>用户疲劳乱点</td></tr>
       </tbody>
-    </table>
+    
 
     <h2 class="section" id="deep-perm-pitfall"><span class="idx">D2</span> 生产避坑：权限系统的安全陷阱</h2>
     <div class="callout warn">
@@ -641,7 +658,17 @@ class AgentLoop:
 
 # OpenCode/Claude Code/Codex 的核心都是这个循环
 # 区别在于：工具集、权限模型、上下文管理、错误恢复
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="148-agent-opencode-tools.html" style="color:var(--accent)">第148章</a></li>
+    <li><a href="150-agent-opencode-context.html" style="color:var(--accent)">第150章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <p>OpenCode 的权限模型是它在「能力」和「安全」之间找平衡的核心机制。要点回顾：</p>
     <ul>
       <li><strong>三态模型</strong>：allow / ask / deny 比二态更精细，ask 是关键——让无法预判的操作走人工确认。</li>
@@ -651,7 +678,7 @@ class AgentLoop:
       <li><strong>路径白名单纵深防御</strong>：工具级权限之外，独立的敏感文件检查作为第二道关卡。</li>
       <li><strong>配置可版本化</strong>：权限规则写成 JSON，团队共享，deny 规则排在前面是通用最佳实践。</li>
     </ul>
-    <p>权限解决了「能不能调用」的问题。下一章（150 章）我们转向另一个核心挑战——上下文管理：当对话越来越长、读过的文件越来越多，OpenCode 如何在有限的 context window 里塞下最有价值的信息。</p>
+    <p>权限解决了「能不能调用」的问题。下一章（150 章）我们转向另一个核心挑战——上下文管理：当对话越来越长、读过的文件越来越多，OpenCode 如何在有限的 上下文窗口 里塞下最有价值的信息。</p>
 
 
 </main>

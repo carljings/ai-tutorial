@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>其它框架速览：Semantic Kernel / Haystack / Pydantic AI · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "其它框架速览：Semantic Kernel / Haystack / Pydantic AI",
+  "description": "其它框架速览：Semantic Kernel / Haystack / Pydantic AI——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -320,7 +332,11 @@
         <span class="chip">难度 ★★★</span>
       </div>
     </section>
-    <h2 class="section" id="why-others"><span class="idx">★</span> 为什么要了解多个框架</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent框架就像盖房子的工具包：LangChain是乐高积木（灵活拼装），LangGraph是施工图纸（流程控制），CrewAI是装修队（角色分工）——选哪个取决于项目复杂度。</p>
+
+<h2 class="section" id="why-others"><span class="idx">★</span> 为什么要了解多个框架</h2>
     <p>面对一个 Agent 任务,很多开发者本能地选 LangChain——因为它最流行、教程最多。但"流行"不等于"适合"。不同框架是为不同场景设计的,选错框架会让后续开发事倍功半。</p>
     <p>选框架要看的几个维度:<strong>集成生态</strong>——它能方便地接入你用的数据源、模型、工具吗?<strong>类型安全</strong>——它的输出是否结构化、可验证?<strong>生产就绪度</strong>——它有成熟的可观测性、错误处理、部署支持吗?<strong>核心抽象</strong>——它的设计哲学是否契合你的任务(Skill 化?流水线?有状态的 Agent)?<strong>学习曲线</strong>——团队上手成本多高?</p>
     <p>本章介绍的四个框架,各自在某个维度上有独到之处。理解它们,不是为了全部学会,而是建立一个"选型雷达":遇到具体任务时,知道哪个维度最重要,从而选到最合适的工具。</p>
@@ -358,7 +374,7 @@ print(result)  # 180
 </code></pre>
     <p>SK 适合的场景:在已有的 C#/Python 企业应用里嵌入 LLM 能力,需要把 LLM 调用和传统代码函数混合编排,重视可测试性和强类型。如果你的应用是 .NET 生态,SK 几乎是默认选择。</p>
     <h2 class="section" id="haystack"><span class="idx">★</span> Haystack:生产级 NLP 流水线专家</h2>
-    <p>Haystack 是 deepset 开源的框架,最早专注<strong>问答系统(QA)和检索增强生成(RAG)</strong>。它的核心抽象是"Pipeline"——把文档检索、重排、生成等组件串成一条流水线,每个组件可独立替换、配置、监控。这种设计非常适合需要稳定生产部署的 RAG 系统。</p>
+    <p>Haystack 是 deepset 开源的框架,最早专注<strong>问答系统(QA)和检索增强生成生成(RAG)</strong>。它的核心抽象是"Pipeline"——把文档检索、重排、生成等组件串成一条流水线,每个组件可独立替换、配置、监控。这种设计非常适合需要稳定生产部署的 RAG 系统。</p>
     <p>Haystack 与 LangChain 的区别:LangChain 偏"探索式",抽象灵活但有时显得"魔法太多";Haystack 偏"工程化",组件接口清晰、类型严格、错误处理完善,更适合长期维护的生产系统。如果你的核心需求是 RAG(知识库问答、文档检索),Haystack 的开箱即用程度和可控性都很高。</p>
     <p>下面是 Haystack 2.x 的最小 RAG 流水线示例:</p>
     <pre><code class="language-python">from haystack import Pipeline, Document
@@ -467,7 +483,7 @@ client.agents.messages.create(
 )
 # Agent 会基于记忆回答:"你周二要上小提琴课,所以周二比较忙。"
 # ——即使这是全新的会话,记忆跨越了会话边界
-</code></pre>
+# 输出: 无控制台输出（需 letta_client 环境，运行结果保存在变量中）</code></pre>
     <p>Letta 适合的场景:<strong>需要长期记忆和个性化的 Agent</strong>——个人助手、心理咨询 bot、长期项目协作 Agent、有"人设"需要持续维护的虚拟角色。它的记忆机制让 Agent 不再是"金鱼脑",而是真正能积累关系和知识的智能体。如果你的应用核心价值在"记住用户",Letta 提供了比手搓记忆系统完善得多的方案。</p>
     <h2 class="section" id="comparison"><span class="idx">★</span> 四框架横向对比</h2>
     <p>把这四个框架放在一起,它们的差异其实对应不同的应用类型。理解这些差异,选型就不会迷茫。</p>
@@ -598,8 +614,20 @@ class Orchestrator:
         return state
 # 关键：各模块通过标准接口（__call__ / tool spec）协作，
 # LlamaIndex 可换成别的检索库，风控可换成规则引擎，
-# LangGraph 编排不变 → 解耦带来可替换性</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>设计模式代码示例</h3>
+# LangGraph 编排不变 → 解耦带来可替换性
+# 输出: 无直接输出（仅定义了 类 RetrievalModule/RiskChecker等 和 函数 as_tool_spec/check/_build等，需调用后才产生结果）</code></pre>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="197-fw-langchain.html" style="color:var(--accent)">第197章</a></li>
+    <li><a href="202-fw-llamaindex.html" style="color:var(--accent)">第202章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>其它框架速览：Semantic Kernel / Haystack / Pydantic AI的框架选择不是技术问题是团队问题——小团队用LangChain快速验证，大团队用LangGraph精细控制，别为不需要的灵活付学习成本。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>设计模式代码示例</h3>
     <pre class="code"><code class="language-python"># 用 LangGraph 实现 Agent 状态图
 from langgraph.graph import StateGraph, END
 from typing import TypedDict, Annotated

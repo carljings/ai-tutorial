@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>14 · 多模态大模型深度 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "14",
+  "description": "14——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,7 +323,7 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero">
       <span class="eyebrow">◆ CHAPTER 14 · 专题深度</span>
       <h1>多模态大模型深度<br>从「只读文字」到「看懂世界」</h1>
@@ -323,10 +335,14 @@
       </div>
     </section>
 
-    <h2 class="section" id="why"><span class="idx">★</span> 为什么要多模态</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="why"><span class="idx">★</span> 为什么要多模态</h2>
     <p>纯文本模型有三个根本局限：</p>
     <div class="grid cols-3">
-      <div class="card"><span class="ic">🖼️</span><h4>看不懂图</h4><p>图表、截图、公式、手写——文字描述又慢又失真。</p></div>
+      <div class="card"><span class="ic">🖼️</span><h3>看不懂图</h4><p>图表、截图、公式、手写——文字描述又慢又失真。</p></div>
       <div class="card"><span class="ic">🔇</span><h4>听不见音</h4><p>语音的情感、语调、环境音，文字无法传达。</p></div>
       <div class="card"><span class="ic">🎥</span><h4>不懂视频</h4><p>动作、空间关系、时间演变，纯文本束手无策。</p></div>
     </div>
@@ -385,7 +401,7 @@
     <h2 class="section" id="training"><span class="idx">02</span> 多模态训练：从对齐到指令</h2>
     <p>多模态模型的训练通常分三阶段：</p>
     <div class="steps">
-      <div class="step"><h4>阶段 1：模态对齐预训练</h4><p>用大量「图像-描述」对，训练连接器，让视觉特征能映射到语言空间。常用 LAION 等大规模图文数据集。</p></div>
+      <div class="step"><h3>阶段 1：模态对齐预训练</h4><p>用大量「图像-描述」对，训练连接器，让视觉特征能映射到语言空间。常用 LAION 等大规模图文数据集。</p></div>
       <div class="step"><h4>阶段 2：多模态指令微调</h4><p>用「图像+指令-回答」数据做 SFT，让模型学会「看图回答问题」。数据如 LLaVA-Instruct。</p></div>
       <div class="step"><h4>阶段 3：多模态对齐</h4><p>RLHF/DPO，对齐人类偏好，减少幻觉（比如不瞎编图里没有的东西）。</p></div>
     </div>
@@ -397,7 +413,7 @@
 
     <h2 class="section" id="capabilities"><span class="idx">03</span> 多模态能做什么：六大能力</h2>
     <div class="grid cols-2">
-      <div class="card"><span class="ic">🔍</span><h4>图像理解</h4><p>看图说话、回答图像相关问题、识别物体/场景/文字（OCR）。</p></div>
+      <div class="card"><span class="ic">🔍</span><h3>图像理解</h4><p>看图说话、回答图像相关问题、识别物体/场景/文字（OCR）。</p></div>
       <div class="card"><span class="ic">📊</span><h4>图表解读</h4><p>读柱状图/折线图/表格，提取数据，这是纯文本做不到的。</p></div>
       <div class="card"><span class="ic">🖼️</span><h4>图像生成</h4><p>文生图（DALL-E、Stable Diffusion）。多模态模型可统一理解与生成。</p></div>
       <div class="card"><span class="ic">🗣️</span><h4>语音交互</h4><p>语音输入→理解→语音输出。实时对话（如 GLM-Voice）。</p></div>
@@ -438,7 +454,7 @@
 
     <h2 class="section" id="vit-impl"><span class="idx">★</span> ViT patch 化的最小实现</h2>
     <p>前面讲了 ViT 把图像切成 patch。但「切 patch」到底在代码里是什么操作？其实就三步：<strong>把图像切成网格 → 每个小块展平成向量 → 加位置编码</strong>。下面这段 PyTorch 代码用十几行实现了 ViT 的 PatchEmbed 模块——它是一切视觉 Transformer 的入口。跑一遍你就会发现，「图像变成 token 序列」没有任何黑魔法，本质就是一个 reshape + 线性投影。</p>
-    <pre><code><span class="k">import</span> torch
+    <pre><code class="language-python"><span class="k">import</span> torch
 <span class="k">import</span> torch.nn <span class="k">as</span> nn
 
 <span class="k">class</span> <span class="t">PatchEmbed</span>(nn.Module):
@@ -469,7 +485,7 @@ print(tokens.shape)   <span class="c"># torch.Size([1, 197, 768])</span>
 
     <h2 class="section" id="llava-connector"><span class="idx">★</span> LLaVA 式跨模态连接器实现</h2>
     <p>有了视觉 token，还差最后一步——把它们「翻译」成 LLM 能懂的语言。LLaVA 用了一个极其简单却出奇有效的方案：一个<strong>单层线性投影（MLP）</strong>，把 ViT 输出的视觉向量映射到 LLM 的嵌入空间，然后直接当作「特殊的文本 token」拼到 prompt 前面。就这么朴素，LLaVA 却成了开源多模态的事实基线。下面是它的核心实现。</p>
-    <pre><code><span class="k">import</span> torch.nn <span class="k">as</span> nn
+    <pre><code class="language-python"><span class="k">import</span> torch.nn <span class="k">as</span> nn
 
 <span class="k">class</span> <span class="t">LLaVAConnector</span>(nn.Module):
     <span class="s">"""LLaVA 式连接器：把视觉编码器输出投影到 LLM 词嵌入空间"""</span>
@@ -498,7 +514,7 @@ print(tokens.shape)   <span class="c"># torch.Size([1, 197, 768])</span>
 
     <h2 class="section" id="code"><span class="idx">06</span> 代码实战：调用多模态模型</h2>
     <div class="code-title">multimodal_demo.py —— 用 GLM-4V 理解图像</div>
-    <pre><code><span class="c">"""
+    <pre><code class="language-python"><span class="c">"""
 multimodal_demo.py —— 调用多模态模型理解图像
 """</span>
 <span class="k">from</span> zhipuai <span class="k">import</span> ZhipuAI
@@ -526,7 +542,7 @@ print(resp.choices[<span class="n">0</span>].message.content)
     <h3>坑一：图像分辨率与 token 数量失控</h3>
     <p>很多团队直接把用户上传的 4K 图片喂给模型，结果一张图被切成上千个 patch，瞬间撑爆上下文窗口，首字延迟从 1 秒飙到 30 秒，账单也按视觉 token 计费翻了几十倍。正确做法是<strong>在 API 入口做统一预处理</strong>：长边缩放到模型设计的输入尺寸（如 448 或 336），并对超大图分块（tile）后逐块识别再合并。下面这段预处理代码是 GLM-4V / LLaVA 类模型的通用前置逻辑。</p>
 
-    <pre><code>import base64, io
+    <pre><code class="language-python">import base64, io
 from PIL import Image
 from PIL.Image import Exif
 
@@ -573,7 +589,7 @@ print(f"视觉 token 约 {n}；超过 2000 则 TTFT 显著劣化，应分块或�
     <p>多模态项目上线前，下面这些问题几乎一定会被问到。提前想清楚，能少走很多弯路。</p>
     <h3>Q1：多模态模型为什么对图表、公式、手写识别特别差？</h3>
     <p>这些内容包含<strong>精细的空间结构和密集符号</strong>，对视觉编码器分辨率要求极高。低分辨率下，一个公式被压成几十个 patch，细节全丢，模型只能猜。解法是<strong>超采样</strong>——对图表做高分辨率裁剪单独识别，或采用「版面分析+OCR+多模态理解」的多阶段管线，而非端到端单模型硬啃。这也是专业文档解析系统的通用架构。</p>
-    <pre><code># 多模态批量评估脚本
+    <pre><code class="language-python"># 多模态批量评估脚本
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -598,7 +614,15 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">07</span> <h3>工程实践示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="13-project-knowledge-base.html" style="color:var(--accent)">第13章</a></li>
+    <li><a href="15-safety-alignment.html" style="color:var(--accent)">第15章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">07</span> <h3>工程实践示例</h3>
     <pre class="code"><code class="language-python"># 一个最小的 Agent 工程骨架
 from typing import List, Dict
 
@@ -659,11 +683,11 @@ print(agent.run("创建一个 hello.py 文件"))</code></pre>
     </div>
 
     <footer>
-      <p>AI 全栈实战教学 · 第 14 章 · 多模态大模型深度</p>
+      <p>AI 全栈实战教学 · 第14章 · 多模态大模型深度</p>
       <p>参考：LLaVA · BLIP-2 · ViT · CLIP · GLM-4V · GPT-4o</p>
     </footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

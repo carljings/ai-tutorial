@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 产品设计模式深度 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 产品设计模式深度",
+  "description": "AI 产品设计模式深度——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -320,7 +332,11 @@
         <span class="chip">难度 ★★★</span>
       </div>
     </section>
-    <h2 class="section" id="conversational"><span class="idx">★</span> 对话式 UX：让产品学会"说话"</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="conversational"><span class="idx">★</span> 对话式 UX：让产品学会"说话"</h2>
     <p>对话式 UX 是 ChatGPT 之后被复制最多的形态。它的核心不是"加一个聊天框"，而是把原本分散在表单、按钮、菜单里的功能，统一收拢进一条会话流。用户用自然语言表达意图，系统理解并执行，再把结果以可继续追问的形式返回。这种模式的巨大优势在于降低了学习成本——用户不用记住"哪个按钮在哪"，直接说要什么。</p>
     <p>但对话式 UX 也带来了独特的设计挑战。第一，对话有状态，你必须管理上下文窗口、维护多轮记忆、决定何时清空。第二，对话有节奏，模型不能一口气把所有信息倒出来，要分轮次、留追问空间。第三，对话有"性格"，一个生硬的系统指令式回复和一个有人格的助手回复，用户感受天差地别。下面这份 checklist 是上线前必须逐条核对的。</p>
     <p><strong>对话式 UX 设计 checklist：</strong></p>
@@ -355,7 +371,7 @@ class Conversation:
 def new_message(role, content=""):
     return {"id": str(uuid.uuid4()), "role": role,
             "content": content, "ts": time.time()}
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 Conversation 和 函数 new_message/add/to_messages，需调用后才产生结果）</code></pre>
     <p>一个常被忽视的细节：会话窗口的截断策略。简单按条数截断会丢失早期重要上下文，更好的做法是按 token 数截断，并保留系统提示和最近若干轮。否则用户提到第一轮里的某个实体时，模型会因为上下文被切掉而"失忆"。</p>
     <h2 class="section" id="streaming"><span class="idx">★</span> 流式输出 UX：让等待变成参与</h2>
     <p>大模型生成一段 500 字的回复，端到端可能需要 5 到 15 秒。如果让用户盯着一个转圈等到全部生成完再显示，体验会非常糟糕——心理学称之为"未填充时间感知"。流式输出（streaming）通过逐 token 返回，把用户从"等待者"变成"旁观者"，感知延迟从"15 秒"压缩到"首个 token 到达的 300 毫秒"。这是现代 AI 产品几乎必备的能力。</p>
@@ -433,7 +449,7 @@ def safe_chat(messages):
         raise AIError("unknown", "出了点小问题，已记录，请稍后重试。", retryable=True)
 
 # 前端按 code 渲染不同 UI：rate_limit 显示倒计时按钮，filtered 显示警示色等
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 AIError 和 函数 safe_chat，需调用后才产生结果）</code></pre>
     <p>这里有一个反模式值得警惕：很多团队喜欢把所有错误都包装成 "Something went wrong"。这等于把所有诊断信息都丢掉了，用户既不知道是不是自己的问题，也不知道该不该重试，最后只能放弃。错误文案是 AI 产品里被低估的"微小但关键"的体验设计点。</p>
     <h2 class="section" id="hitl"><span class="idx">★</span> 人在回路 UX：把人变成安全阀</h2>
     <p>不是所有 AI 决策都该全自动执行。当一个 Agent 要发邮件、转账、删除数据、调用付费 API 时，错误的代价远超重试成本。这时候"人在回路"（Human-in-the-Loop, HITL）就成了必要设计：让 AI 完成大部分工作，但在关键节点暂停，请人确认、修正或反馈，再继续执行。HITL 把"全自动"和"全人工"之间这大片灰色地带填补上，是高价值 AI 产品落地的关键模式。</p>
@@ -482,7 +498,7 @@ async def run_with_approval(plan, user):
         return "操作已取消"
     else:  # REVISED：用户修改了计划，重新走一遍
         return await run_with_approval(decision.revised_plan, user)
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 ApprovalDecision 和 函数 run_with_approval，需调用后才产生结果）</code></pre>
     <p>HITL 的本质是"信任的渐进释放"。一个成熟的做法是动态调整审批阈值：当一个操作类型连续被批准 100 次，可以自动降低审批频率（比如每 10 次抽审一次）；一旦出现一次拒绝或修改，立刻回到全审批状态。这种"信任分数"机制让 HITL 在安全性和效率之间找到自适应平衡，是工业级 Agent 系统的高级模式。</p>
     <h2 class="section" id="deep85"><span class="idx">深</span> AI 产品 UX 模式：信任与控制感</h2>
 
@@ -491,7 +507,7 @@ async def run_with_approval(plan, user):
     <h3>UX 模式的选择决策</h3>
     <p>不同场景该用哪种交互模式，取决于<strong>任务确定性、错误代价、用户期望</strong>。下面是一个模式选择器。</p>
 
-    <pre><code>ux_patterns = {
+    <pre><code class="language-python">ux_patterns = {
   "对话式": {"适合":"开放式问答、探索", "要点":"支持多轮、流式、可追问", "坑":"用户不知边界"},
   "流式生成": {"适合":"长文本生成", "要点":"首字快、可中途停止", "坑":"出错时已生成大段"},
   "表单/结构化": {"适合":"明确输入输出(抽取、分类)", "要点":"约束输入、校验输出", "坑":"灵活性低"},
@@ -527,7 +543,7 @@ print(pick_pattern("开放", "低"))   # 对话式 + 流式</code></pre>
     <p>AI 产品 UX 的核心是「让用户信任」，这些问题最关键。</p>
     <h3>Q1：用户说「AI 总是出错不敢用」，怎么设计 UX 重建信任？</h3>
     <p><strong>坦诚局限+给控制感</strong>。别隐藏错误，而是：<strong>显式置信度</strong>（不确定就提示「仅供参考」）；<strong>来源引用</strong>（可点击核实，比硬信强）；<strong>优雅降级</strong>（低置信引导澄清而非瞎答）；<strong>一键反馈和修正</strong>（让用户能教它，有控制感）；<strong>人在回路</strong>（高风险动作确认）。用户对「坦诚不确定+可修正」的容忍度，远高于「自信地出错」。信任来自三点：<strong>可预期</strong>（一致不崩）、<strong>可解释</strong>（给理由）、<strong>可修正</strong>（错了能改）。一次硬装确定然后错，比十次坦诚不确定更伤信任。</p>
-    <pre><code># 置信度驱动的 UX 呈现
+    <pre><code class="language-python"># 置信度驱动的 UX 呈现
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -552,7 +568,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="84-optimization-stories.html" style="color:var(--accent)">第84章</a></li>
+    <li><a href="86-appendix.html" style="color:var(--accent)">第86章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>AI 产品设计模式深度的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
     <pre class="code"><code class="language-bash"># AI 项目上线检查清单
 
 # 1. 模型推理服务健康检查

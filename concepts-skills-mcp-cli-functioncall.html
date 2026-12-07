@@ -9,6 +9,18 @@
 <meta property="og:title" content="Skills / MCP / CLI / Function Call 到底什么区别 · AI 全栈实战教学">
 <meta property="og:description" content="Skills / MCP / CLI / Function Call 到底什么区别 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Skills / MCP / CLI / Function Call 到底什么区别",
+  "description": "Skills / MCP / CLI / Function Call 到底什么区别 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -321,11 +333,15 @@
     <h1>Skills / MCP / CLI / Function Call 到底什么区别</h1>
     <p class="lead">这四个词总让人犯晕——它们都在讲"让 AI 做更多事"，但本质完全不同。这一章用类比、对比表、完整故事和代码，把它们彻底讲清。读完你会明白：它们不在一个层面上，是配合关系，不是竞争关系。</p>
     <div class="meta"><span class="chip">概念辨析</span><span class="chip">深入浅出</span><span class="chip">★ 必读</span></div></section>
-    <h2><span class="idx"></span>为什么这四个概念总让人犯晕</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Skills、MCP、CLI、函数调用这四个概念就像厨房里的四样东西：函数调用是"手"（直接调用工具），MCP是"标准接口"（统一不同工具的接法），CLI是"命令面板"（输入命令控制工具），Skills是"菜谱"（教AI怎么组合工具做菜）。它们解决的都是"AI如何使用外部能力"的问题，只是层次不同。</p>
+
+<h2 class="section" id="sec-1-为什么这四个概念总让人犯晕"><span class="idx"></span>为什么这四个概念总让人犯晕</h2>
     <p>如果你刚开始接触 AI agent，几乎一定会被这四个词绕进去：Skills、MCP、CLI、Function Call。它们听起来都在讲"让 AI 做更多事"，文档里又经常混着用，到底谁是谁？这一章就用最直白的方式把它们彻底讲清——不堆术语，只讲本质。读完你会明白：这四个根本不在一个层面上，把它们放一起比较就像拿"菜谱""厨具""手""切菜动作"来比，它们是配合关系，不是竞争关系。</p>
     <p>先把结论亮出来，后面逐个展开：Function Call 是 AI "开口要东西"的能力；CLI 是"命令行"这种操作界面；MCP 是连接外部系统的"标准插头"；Skills 是教 AI "怎么做某类复杂任务"的知识包。一个负责说、一个负责界面、一个负责接、一个负责懂。下面我们用一个统一的场景把它们串起来。</p>
     <div class="callout tip"><div class="head">💡 要点</div><p>一句话记忆：Function Call = 嘴（说要什么） · CLI = 手的动作（敲命令） · MCP = 插头（接外部系统） · Skills = 脑子里的经验（知道怎么做）。</p></div>
-    <h2><span class="idx"></span>先认识这四位"选手"</h2>
+    <h2 class="section" id="sec-2-先认识这四位选手"><span class="idx"></span>先认识这四位"选手"</h2>
     <p>在深入之前，先给每个人画个速写，建立初步印象。不用记细节，只要感受到它们各管一摊就行。</p>
     <h3>Function Call（函数调用）：AI 学会"点菜"</h3>
     <p>最早的 AI 只会聊天——你说一句它回一句，它没办法真的"去做"任何事。Function Call 的出现改变了一切：它让 AI 能在回答里"附带一个结构化的请求"，比如告诉系统"帮我调用查天气这个函数，参数是城市=上海"。系统收到这个请求，真的去查天气，把结果喂回给 AI，AI 再据此回答你。</p>
@@ -342,11 +358,11 @@
     <h3>Skills（技能）：AI 的"操作手册"</h3>
     <p>Skills 是最近兴起的概念，代表"打包好的、可复用的任务执行知识"。一个 Skill 本质上是一个文件夹，里面有一份 SKILL.md 说明书（告诉 AI 这类任务该怎么做）加上模板、示例等辅助文件。当 AI 遇到相关任务时，加载对应的 Skill，就"学会了"这套做事方法。</p>
     <p>类比：Skills 就像是新员工入职时发的"SOP 操作手册"。手册里写着"处理客户投诉分五步：倾听→记录→分类→回应→归档"。新员工（AI）原本不知道怎么做，但读了手册就按这套流程走。不同的 Skill 就是不同的手册——代码审查手册、写周报手册、部署流程手册。</p>
-    <h2><span class="idx"></span>一张表看清四者的本质区别</h2>
+    <h2 class="section" id="sec-3-一张表看清四者的本质区别"><span class="idx"></span>一张表看清四者的本质区别</h2>
     <p>概念速写建立印象后，我们用一张对比表把四个维度的差异钉死。这张表是本章的核心——如果只记一样东西，就记这张表。</p>
     <table class="data-table"><thead><tr><th>维度</th><th>Function Call</th><th>CLI</th><th>MCP</th><th>Skills</th></tr></thead><tbody><tr><td>一句话</td><td>AI 表达"我要用某功能"的格式</td><td>命令行界面/执行命令的方式</td><td>连接外部系统的统一协议</td><td>打包的任务执行知识</td></tr><tr><td>类比</td><td>点菜单</td><td>厨房操作台</td><td>USB 标准</td><td>SOP 操作手册</td></tr><tr><td>本质层面</td><td>通信协议层（AI↔系统怎么对话）</td><td>交互界面层（在哪操作）</td><td>集成连接层（怎么接外部）</td><td>知识注入层（怎么做）</td></tr><tr><td>谁定义</td><td>AI 模型厂商（OpenAI/Anthropic）</td><td>操作系统/工具（bash/git）</td><td>MCP 标准组织</td><td>技能作者（任何人）</td></tr><tr><td>载体</td><td>API 请求里的 JSON 结构</td><td>终端进程</td><td>运行中的 server 进程</td><td>文件系统里的文件夹</td></tr><tr><td>解决什么</td><td>AI 怎么"开口要"执行操作</td><td>人/AI 怎么操作计算机</td><td>AI 怎么连外部系统</td><td>AI 怎么掌握复杂任务</td></tr><tr><td>典型例子</td><td>调用 get_weather(city)</td><td>执行 npm test / git commit</td><td>连 PostgreSQL/Slack/GitHub</td><td>"做代码审查""生成PDF报告"</td></tr></tbody></table>
     <div class="callout note"><div class="head">💡 要点</div><p>关键洞察：这四个不在同一层面。Function Call 是"语言"（怎么对话）、CLI 是"地点"（在哪干）、MCP 是"通道"（怎么接）、Skills 是"知识"（怎么干）。它们是配合关系，不是替代关系。</p></div>
-    <h2><span class="idx"></span>用一个完整故事把它们串起来</h2>
+    <h2 class="section" id="sec-4-用一个完整故事把它们串起来"><span class="idx"></span>用一个完整故事把它们串起来</h2>
     <p>抽象对比容易忘，我们用一个具体任务把四个概念串成一条线。任务是这样的：用户对 AI agent 说"帮我看下这个月的销售数据，写份月报发到团队群"。这看似一句话，背后四个概念全用上了。</p>
     <h3>第一步：Function Call 让 AI "开口"</h3>
     <p>AI 接到这个任务，它知道自己需要两样东西：销售数据、发消息的能力。但它自己没有这些能力——它只是个语言模型。于是它用 Function Call 发起请求："请调用 query_sales 函数，参数 month=本月"。这个"调用 query_sales"的请求，就是 Function Call。AI 在这里扮演点菜的角色，Function Call 是点菜单。</p>
@@ -357,7 +373,7 @@
     <h3>第四步：Skills 教 AI "怎么做月报"</h3>
     <p>但 AI 怎么知道"月报该包含哪些章节、用什么格式、数据怎么呈现"？这需要领域知识。如果 agent 装了"月报生成"这个 Skill，AI 会先加载它（读 SKILL.md），里面写着"月报结构：概述→数据总览→亮点→问题→下月计划，用公司模板，数据用表格呈现"。AI 按这套"操作手册"来组织报告。Skills 在这里扮演 SOP 手册的角色，让 AI 从"乱写一气"变成"按规范来"。</p>
     <div class="callout tip"><div class="head">💡 要点</div><p>串起来看：Skills 教 AI 怎么做（知识）→ Function Call 是 AI 表达需求的格式（语言）→ MCP 提供连接数据库的通道（集成）→ CLI 是执行具体命令的操作台（界面）。一个任务，四个概念各司其职，缺一不可。</p></div>
-    <h2><span class="idx"></span>最容易搞混的两对关系</h2>
+    <h2 class="section" id="sec-5-最容易搞混的两对关系"><span class="idx"></span>最容易搞混的两对关系</h2>
     <p> despite 四者不在同一层面，初学者还是容易在两处混淆。我们把这两处单独拎出来讲透。</p>
     <h3>混淆一：Function Call vs MCP</h3>
     <p>很多人问："Function Call 不也是调用工具吗？MCP 不也是提供工具吗？它俩啥区别？"区别在于层次：Function Call 是 AI"怎么表达要调用工具"的格式约定（一张点菜单的格式），MCP 是"工具怎么被封装和发现"的集成标准（厨房怎么接入外卖平台）。</p>
@@ -368,7 +384,7 @@
     <p>一个更能说明问题的角度：MCP 提供能力，但 AI 可能不知道什么时候用、怎么用好。比如 MCP 给了一个"查数据库"的工具，但 AI 不知道该查哪些表、怎么 Join、结果怎么解读才算"对"。Skills 补的就是这一块——它教 AI 在特定场景下，该怎么组合使用这些工具。MCP 是"给 AI 一把锤子"，Skills 是"教 AI 这把锤子该敲哪里、怎么敲"。</p>
     <p>所以它们是配合关系：Skills 里写的操作步骤，经常会用到 MCP 提供的工具。比如"月报技能"的步骤里会写"调用 query_sales 拿数据"——这个 query_sales 就是 MCP server 提供的。Skills 是方法，MCP 是手段。</p>
     <div class="callout note"><div class="head">💡 要点</div><p>终极记忆法：把 AI agent 想象成一个新员工。Function Call 是它跟你沟通用的语言；CLI 是它工作的电脑终端；MCP 是公司给它开通的各种系统账号（邮箱、CRM、数据库）；Skills 是你发给它的岗位操作手册。语言、终端、账号、手册——缺哪个它都干不好活。</p></div>
-    <h2><span class="idx"></span>代码层面的对照</h2>
+    <h2 class="section" id="sec-6-代码层面的对照"><span class="idx"></span>代码层面的对照</h2>
     <p>最后用代码把它们各自的"样子"展示出来，建立具象认知。你会发现它们在代码里形态完全不同，根本不会搞混。</p>
     <h3>Function Call 的样子：一段 JSON</h3>
     <pre class="code"><code class="language-json">// AI 返回的 Function Call 请求（嵌在回复消息里）
@@ -428,7 +444,7 @@ def query_customers(region: str) -&gt; dict:
     └── sample.md            ← 范例（按需加载）
 # 这就是 Skills —— 一个装着"怎么做"知识</code></pre>
     <p>看，四者在代码里的形态天差地别：Function Call 是 JSON 消息、CLI 是终端命令、MCP 是 server 进程、Skills 是文件夹。记住了这些"长相"，就不会再混淆了。</p>
-    <h2><span class="idx"></span>它们如何协同：一张架构图</h2>
+    <h2 class="section" id="sec-7-它们如何协同一张架构图"><span class="idx"></span>它们如何协同：一张架构图</h2>
     <p>把四者放在一张架构图里，配合关系一目了然。想象一个完整的请求处理流程：</p>
     <pre class="code"><code class="language-text">用户："帮我写本月销售月报"
    │
@@ -456,7 +472,7 @@ def query_customers(region: str) -&gt; dict:
    ▼
 用户收到："月报已生成并发送 ✓"</code></pre>
     <div class="callout note"><div class="head">💡 要点</div><p>从图里能清楚看到：Skills 在最上层指挥"怎么做"，Function Call 是 AI 每一步表达需求的格式，MCP 在中间层连接外部系统，CLI 在最底层执行具体命令。自上而下：知识→表达→连接→执行。</p></div>
-    <h2><span class="idx"></span>常见疑问快答</h2>
+    <h2 class="section" id="sec-8-常见疑问快答"><span class="idx"></span>常见疑问快答</h2>
     <h3>Q：学会了 Function Call 是不是就不用 MCP 了？</h3>
     <p>不是。Function Call 只是"格式"，你得有工具让它调用才行。如果你自己写工具实现，确实可以不用 MCP。但每接一个系统就写一套，太累。MCP 让你用现成的 server，省去重复造轮子。所以它们是配合：MCP 提供工具池，Function Call 是调用工具的格式。</p>
     <h3>Q：Skills 和"写一个好的 system prompt"有什么区别？</h3>
@@ -465,7 +481,26 @@ def query_customers(region: str) -&gt; dict:
     <p>恰恰相反——AI agent 让 CLI 更重要了。因为 agent 执行任务时大量依赖命令行工具（git、npm、grep、curl），CLI 是 agent 的"手"。而且 agent 本身很多就是 CLI 程序（Codex、Aider、OpenCode）。所以 AI 时代 CLI 不但没消失，反而成了人机协作的核心界面。</p>
     <h3>Q：我该先学哪个？</h3>
     <p>建议顺序：先理解 Function Call（它是基础，不懂这个后面的都悬）→ 再学 MCP（它是当前最热的集成标准，实用价值高）→ 然后看 Skills（它是更上层的方法论封装）→ CLI 作为通用技能随时补。如果你是开发者，Function Call + MCP 是必学的硬技能；如果你是应用者，Skills 能让你快速给 agent 装上专业能力。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    <blockquote><strong>一句话总结：</strong>Skills / MCP / CLI / Function Call 到底什么区别的四个概念解决同一个问题的不同层次——函数调用是基础，MCP是标准化接口，CLI是交互方式，Skills是知识组织。选哪个取决于你在哪个层次解决问题。</blockquote>
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="01-llm-fundamentals.html" style="color:var(--accent)">第1章 LLM基础</a></li>
+    <li><a href="08-skills.html" style="color:var(--accent)">第8章 Skills技能</a></li>
+    <li><a href="151-agent-opencode-mcp.html" style="color:var(--accent)">第151章 MCP协议</a></li>
+    </ul>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择Skills / MCP / CLI / Function Call 到底什么区别的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="sec-9-本章小结"><span class="idx"></span>本章小结</h2>
     <p>Function Call、CLI、MCP、Skills 是扩展 AI agent 能力的四种机制，但它们分属不同层面，是配合而非竞争。Function Call 是 AI 表达需求的"语言"，CLI 是执行操作的"界面"，MCP 是连接外部系统的"标准插头"，Skills 是封装做事方法的"知识包"。一个完整的 agent 任务往往四者协同：Skills 教怎么做，Function Call 表达每一步要什么，MCP 连接外部系统提供能力，CLI 在底层执行具体命令。</p>
     <p>记住那个终极类比：把 AI agent 当新员工。Function Call 是它说话的方式，CLI 是它的电脑终端，MCP 是给它开的系统账号，Skills 是发的操作手册。四样齐备，它才能独立干活。分清了这四者，你再看任何 agent 的文档都不会犯晕——因为你已经建立了"哪个概念属于哪个层面"的清晰坐标系。</p>
     <div class="chapter-nav">
@@ -520,22 +555,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 </div>

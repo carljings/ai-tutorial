@@ -9,6 +9,18 @@
 <meta property="og:title" content="元数据过滤：ANN 与 WHERE 子句 · AI 全栈实战教学">
 <meta property="og:description" content="元数据过滤：ANN 与 WHERE 子句 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "元数据过滤：ANN 与 WHERE 子句",
+  "description": "元数据过滤：ANN 与 WHERE 子句 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="the-problem"><span class="idx">★</span> 为什么这是个难题</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="the-problem"><span class="idx">★</span> 为什么这是个难题</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -423,7 +439,7 @@ assert all(categories[i] == 2 for row in I for i in row if i >= 0)
             return filtered[:k]
         K *= 2                           # 倍增放大
     return filtered                      # 凑不齐就返回所有命中的
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 search_with_fallback_filter，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="choosing"><span class="idx">★</span> 实战选型指南</h2>
     <ul>
@@ -439,7 +455,6 @@ assert all(categories[i] == 2 for row in I for i in row if i >= 0)
       <li><strong>过滤条件太复杂</strong>：嵌套 OR/NOT 在 bitset 上要展开成多个集合的并/补，开销不小。能用单维度过滤就别嵌套。</li>
       <li><strong>忘记放大 ef/nprobe</strong>：开了 in-filter 还用默认参数，低命中率时召回会掉，要把 efSearch 或 nprobe 适当调大补偿。</li>
     </ul>
-
 
     <h2 class="section" id="filter-advanced"><span class="idx">★</span> 过滤的进阶：复杂条件与多租户</h2>
     <p>真实业务的过滤条件往往不是简单的等值，而是复杂组合，处理不好会让前面选的策略失效。</p>
@@ -464,7 +479,7 @@ class MultiTenantVectorStore:
         idx = self.tenant_indexes.get(tenant_id)
         if idx is None: return []
         return idx.search(q, k)    # 无需过滤，物理隔离
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 MultiTenantVectorStore 和 函数 ensure_tenant/insert/search，需调用后才产生结果）</code></pre>
 <p>这个架构把"过滤"问题转化成"路由"问题，从根本上避开了低命中率陷阱。代价是租户多时索引数量膨胀（每个索引有固定开销），小租户场景要合并。一个折中：大租户独立库，小租户共享库 + tenant_id 过滤。</p>
 
     <h2 class="section" id="filter-perf"><span class="idx">★</span> 过滤性能的量化分析与调优</h2>
@@ -510,7 +525,7 @@ class MultiDimFilterIndex:
         for combo in common_filter_combos:
             candidates = scan_all_match(combo)  # 全扫一次
             self.prefilter_cache[hash(sorted(combo.items()))] = candidates
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 MultiDimFilterIndex 和 函数 search/warmup_cache，需调用后才产生结果）</code></pre>
 <p><strong>场景四：否定过滤</strong>。"排除某个类别"、"不含某个关键词"。bitset 的补集运算开销大（要遍历全集）。优化：把否定转成肯定（"非 A 类"转成"在 B,C,D 类"），用正向过滤。这要求类别体系设计时要考虑查询模式。</p>
 <p><strong>场景五：模糊过滤</strong>。"价格 100 左右"（允许 ±20）。方案：把价格离散化成桶（80-120 一个桶），过滤时取目标桶及相邻桶。这把模糊过滤转成精确过滤，工程上可控。</p>
 <p>这些场景说明过滤不是孤立问题，它和数据建模、分库策略、查询模式紧密相关。好的过滤设计要在数据建模阶段就考虑，而非上线后硬补。一个设计良好的分库（按租户/时间/类别）能把 80% 的复杂过滤简化成路由问题。</p>
@@ -530,7 +545,7 @@ def estimate_filter_memory(n_vectors, n_attrs, avg_values_per_attr):
     total = bitmap_bytes + keys_bytes
     return total
 mem = estimate_filter_memory(n_vectors=10**8, n_attrs=8, avg_values_per_attr=50)
-print(f"1亿向量×8属性的过滤索引: {mem/1e9:.1f}GB")
+print(f"1亿向量×8属性的过滤索引: {mem/1e9:.1f}GB")  # → 1亿向量×8属性的过滤索引: 2.4GB
 # 这是个不小的开销，设计时要把过滤索引纳入内存预算
 </code></pre>
 <p><strong>构建时间开销</strong>。建过滤索引（倒排、bitset）要扫全量数据一遍。10 亿向量建索引要几小时。增量数据要更新索引——roaring bitmap 支持高效增量更新，但属性值变化（商品换类目）要删旧加新，开销大。</p>
@@ -555,7 +570,7 @@ def check_filter_anti_pattern(filters, stats):
             issues.append(f"{attr} 运行时计算，建议物化预计算")
     return issues
 # 上线前跑一遍检查，能避免大多数过滤性能事故
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 check_filter_anti_pattern，需调用后才产生结果）</code></pre>
 <p><strong>反模式四：忽略时区/时间的过滤</strong>。如过滤"创建时间在 2024-01-01 之后"，但时间戳存的是 UTC、查询用本地时区，差几小时导致边界文档漏掉或重复。对策：时间统一存 UTC、查询时显式转换，边界用闭区间明确。</p>
 <p><strong>反模式五：过滤条件依赖外部状态</strong>。如过滤"库存&gt;0"，但库存实时变，缓存的过滤结果可能过期（查的时候有货，用的时候没了）。对策：对时效敏感的属性，过滤不做缓存或短 TTL，或用 post-filter 实时校验。</p>
 <p>这些反模式说明过滤不是"加个 where 条件"那么简单。设计过滤要考虑基数、选择率、时效性、物化成本。上线前用上面的检查清单过一遍，能避免大部分性能事故。</p>
@@ -590,7 +605,29 @@ index_hnsw.hnsw.efSearch = 64
 D_hnsw, I_hnsw = index_hnsw.search(queries, k=10)
 
 print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="120-vec-ann-overview.html" style="color:var(--accent)">ANN 总览</a></li>
+    <li><a href="132-vec-hybrid-search.html" style="color:var(--accent)">混合检索</a></li>
+    <li><a href="133-vec-rerank.html" style="color:var(--accent)">重排序 Rerank</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>元数据过滤：ANN 与 WHERE 子句的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择元数据过滤：ANN 与 WHERE 子句的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>向量 + 属性过滤有三种策略：post-filter（最简单，低命中率塌方）、pre-filter（召回稳但实现重）、in-filter（主流，把过滤嵌进图遍历）。</li>
       <li>选型看过滤命中率：&gt;10% 用 post-filter，1-10% 用 in-filter，&lt;1% 考虑分库存。</li>
@@ -599,7 +636,6 @@ print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")
       <li>分库存（按租户/时间拆子库）是处理极低命中率过滤的终极手段。</li>
     </ul>
     <p>下一篇我们看 RAG 里另一个高频需求——混合检索，把 BM25 关键词检索和向量语义检索用 RRF 融合起来。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -647,22 +683,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

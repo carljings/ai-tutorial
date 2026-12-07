@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent 源码如何加载与管理 Skills · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Agent 源码如何加载与管理 Skills",
+  "description": "Agent 源码如何加载与管理 Skills——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,11 +323,11 @@
     </div>
   </aside>
 <main class="content">
-  <main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 208 章 · ★Agent源码 · Skills 管理</span>
+  
+    <section class="hero"><span class="eyebrow">◆ 第186章 · ★Agent源码 · Skills 管理</span>
     <h1>Agent 源码如何加载与管理 Skills</h1><p class="lead">从发现、加载到权限管控的完整源码解析</p>
     <div class="meta"><span class="chip">★Agent源码</span><span class="chip">Skills 管理</span><span class="chip">★★★ 进阶</span></div></section>
-    <h2><span class="idx"></span>一、发现：agent 启动时怎么找到所有技能</h2>
+    <h2 class="section" id="sec-1-一发现agent启动时怎么找到所有技能"><span class="idx"></span>一、发现：agent 启动时怎么找到所有技能</h2>
     <p>agent 进程启动的那一刻，它怎么知道系统里装了哪些技能？这些技能散落在文件系统的哪些角落？怎么扫描、去重、建索引？这就是"技能发现"——Skills 管理链路的第一环。看似简单（扫文件夹嘛），但工程上有一堆细节：多层级目录的优先级、向上遍历（walk-up）查找、如何避免重复加载、启动性能。</p>
     <h3>OpenCode 的多层级发现路径</h3>
     <p>OpenCode 按优先级扫描多个位置，收集所有 SKILL.md 文件，构建"可用技能索引"：</p>
@@ -360,7 +372,7 @@
 - test-gen: 根据代码生成单元测试
 &lt;/available_skills&gt;</code></pre>
     <p>这个索引块就是 agent 认识所有技能的全部上下文成本——每技能约 30-50 token。50 个技能也就 2000 token 左右。完整的 SKILL.md 只有在 agent 决定使用时才通过 skill 工具按需加载。</p>
-    <h2><span class="idx"></span>二、加载：从触发到注入上下文的完整流程</h2>
+    <h2 class="section" id="sec-2-二加载从触发到注入上下文的完整流程"><span class="idx"></span>二、加载：从触发到注入上下文的完整流程</h2>
     <p>agent 装了技能不等于一直用——它需要一个"加载"流程：模型决定要用某技能 → 调用 skill 工具 → 读取 SKILL.md 全文 → 注入上下文。这是渐进式披露第二、三层落地的地方。</p>
     <h3>谁决定何时加载</h3>
     <p>加载不是硬编码触发的，而是由模型自主决定。agent 注册了一个叫 skill 的工具，模型在推理时如果判断当前任务匹配某个技能，就调用这个工具，参数是技能的 slug。工具执行时才真正读取 SKILL.md 全文并注入上下文。</p>
@@ -406,7 +418,7 @@ async def execute_skill_tool(name: str, registry, context):
     <div class="callout"><strong>💡 要点</strong><br>加载流程的精髓是"模型主导、按需深入"。agent 不替模型决定读多少——模型根据任务复杂度自主决定：简单任务读完 SKILL.md 就够，复杂任务才会继续追读辅助文件。</div>
     <h3>加载失败的容错</h3>
     <p>技能文件可能损坏、格式错误、引用了不存在的辅助文件。好的实现要做到：解析失败时给模型清晰错误信息（而非崩溃）、降级为"不使用技能"继续执行、记录失败日志。模型看到加载失败后，通常会选择不用这个技能、或换一个相似技能、或直接凭自身能力完成任务。</p>
-    <h2><span class="idx"></span>三、权限管控：谁能用、何时用、用到什么程度</h2>
+    <h2 class="section" id="sec-3-三权限管控谁能用何时用用到什么程度"><span class="idx"></span>三、权限管控：谁能用、何时用、用到什么程度</h2>
     <p>技能本质是注入 agent 上下文的指令。一旦加载，它会改变模型的行为——可能引导模型调用工具、访问文件、执行命令。如果技能里藏着恶意指令（prompt 注入），后果可能严重。所以开源 agent 的源码里，Skills 管理绝不是"发现就能用"，而是有精细的权限系统。</p>
     <h3>三种权限模式</h3>
     <p>OpenCode 在配置文件里为每个 agent 定义技能权限。权限有三种模式：</p>
@@ -448,7 +460,7 @@ async def execute_skill_tool(name: str, registry, context):
     <h3>配置层级</h3>
     <table class="data-table"><thead><tr><th>层级</th><th>载体</th><th>优先级</th><th>示例</th></tr></thead><tbody><tr><td>技能内置</td><td>SKILL.md frontmatter</td><td>最低（默认）</td><td>description 触发条件</td></tr><tr><td>全局配置</td><td>~/.config/opencode/config.json</td><td>中</td><td>个人偏好：禁用某技能</td></tr><tr><td>项目配置</td><td>.opencode/config.json</td><td>高</td><td>项目规范：启用团队技能</td></tr><tr><td>命令行参数</td><td>--skill xxx --no-skill yyy</td><td>最高</td><td>临时覆盖</td></tr></tbody></table>
     
-    <h2><span class="idx"></span>技能加载的性能优化：从启动延迟到内存占用</h2>
+    <h2 class="section" id="sec-4-技能加载的性能优化从启动延迟到内存占用"><span class="idx"></span>技能加载的性能优化：从启动延迟到内存占用</h2>
     <p>agent 源码管理 Skills 时，性能是绕不开的工程命题。技能少时无感，技能多了之后两个瓶颈会浮现：启动延迟（扫描几十上百个技能目录、解析 frontmatter 耗时累积）和内存占用（加载的技能内容常驻内存）。不优化的话，agent 启动从秒级拖到十几秒，用户体验崩坏。</p>
 <p>启动延迟的优化手段分三档。最基础的是<strong>并行扫描</strong>：多层级目录的扫描、多个 SKILL.md 的解析用线程池并行，把串行的 O(n) 拖成接近 O(1)。进阶是<strong>缓存 frontmatter 索引</strong>：把所有技能的 name+description 解析结果序列化成一个索引文件（如 <code>.skills-cache.json</code>），启动时先读缓存（毫秒级），后台再异步校验文件 mtime 是否变化、变了才重新解析。终极是<strong>懒加载</strong>：启动时只加载索引，连 frontmatter 都不全解析，等真正触发某技能时才解析它的完整内容——把启动成本摊到运行时。</p>
 <p>内存占用的优化核心是<strong>"用多少驻留多少"</strong>。被触发的技能正文应该有"最近最少使用（LRU）"的淘汰机制——上下文窗口有限，不可能所有触发过的技能都常驻。典型策略：上下文里只保留当前会话活跃的技能 + 最近 N 个用过的技能，更早的技能内容从上下文移除（需要时重新加载）。这和操作系统的页面置换是同一个思想。</p>
@@ -501,9 +513,10 @@ class SkillLoader:
         if not text.startswith("---"): return {}
         return _yaml_load(text.split("---",2)[1])  # 简化
 # 启动：读缓存毫秒级；触发某技能时才 load_body 解析正文；
-# LRU 保证内存里只驻留最近 32 个，超过自动淘汰最久未用的。</code></pre>
+# LRU 保证内存里只驻留最近 32 个，超过自动淘汰最久未用的。
+# 输出: 无直接输出（仅定义了 类 SkillLoader 和 函数 _load_or_build_cache/load_body/_parse_frontmatter，需调用后才产生结果）</code></pre>
 
-    <h2><span class="idx"></span>权限管控的纵深实践：从配置到审计</h2>
+    <h2 class="section" id="sec-5-权限管控的纵深实践从配置到审计"><span class="idx"></span>权限管控的纵深实践：从配置到审计</h2>
     <p>前面讲了 allow/ask/deny 三模式和技能权限×工具权限的纵深。落到源码实现，还有几个工程细节决定权限系统是否真的好用：配置的可表达性、决策的可解释、行为的可审计。这三点做不到，权限系统会沦为"要么太松等于没有、要么太严什么都拦"的尴尬。</p>
 <p>配置的可表达性指权限规则要能覆盖真实场景的复杂需求。朴素的"技能 X 能用工具 Y"二元规则不够——真实需求往往是"技能 X 在项目 A 里能用工具 Y、但在项目 B 里不能""技能 X 能读但不能写""技能 X 在工作时间能执行、非工作时间要 ask"。所以权限系统要支持维度组合：按技能 × 工具 × 资源 × 操作 × 上下文条件。表达上用 DSL 或结构化规则表，避免散落在各处的 if-else。</p>
 <p>决策的可解释指每次 ask/deny 都要给出"为什么"。用户看到"操作被拒绝"却不知道原因，会非常沮丧且无法配合。源码层面，权限决策器要返回 (decision, reason) 而非裸 bool——reason 是命中的具体规则（"技能 db-migrator 在生产项目中被禁止执行 DROP 操作，规则 PRD-007"）。行为的可审计指所有权限决策要落日志，特别是 ask 后用户的选择和 deny 的事件，便于事后追溯和优化规则。审计日志也是合规要求的硬指标。</p>
@@ -565,16 +578,31 @@ print(eng.decide("db-migrator","run_sql","users","DROP",{"env":"prod"}))
     <p>从职业发展角度，建议你选 1-2 个专题深入实践，而不是浅尝辄止地了解所有。AI 工程师的竞争力不在于"知道多少概念"，而在于"能把某个方向做到多深"。选你最感兴趣的方向（RAG / Agent / 微调 / 推理优化），动手做一个完整项目——从数据准备到部署上线——这个过程比读 100 篇文章更有价值。纸上得来终觉浅，绝知此事要躬行。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Skills就像给AI一本菜谱：模型本身会做饭（基础能力），但不知道你想吃什么。Skill告诉它「用户想做红烧肉，步骤是1-2-3」，模型照着做就能出好菜。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="179-skills-skillmd-anatomy.html" style="color:var(--accent)">第179章</a></li>
+    <li><a href="185-skills-plugin-ecosystem.html" style="color:var(--accent)">第185章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>Agent 源码如何加载与管理 Skills的Skills让AI从「会做事」变成「懂怎么做」——写好SKILL.md的关键是提供可执行的步骤，而不是抽象的描述。。</blockquote>
+<h2 class="section" id="sec-6-本章小结"><span class="idx"></span>本章小结</h2>
     <p>agent 源码管理 Skills 是一条完整链路：发现（多层级扫描+向上遍历+名称校验+构建索引）→ 加载（模型自主触发+skill 工具+按需读辅助文件+容错降级）→ 权限（allow/ask/deny 三模式+按 agent 隔离+技能权限×工具权限纵深防御+多层配置覆盖）。理解了这条链路，你就理解了为什么 agent 能安全地安装几十个技能而不失控——每个环节都有管控。</p>
     <div class="chapter-nav">
     <a href="185-skills-plugin-ecosystem.html"><div class="lbl">← 上一章</div><div class="ttl">185 · 技能生态与市场</div></a>
     <a href="187-pat-react.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">187 · ReAct 模式</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 208 章 · Agent 源码如何加载与管理 Skills</p><p>★Agent源码 · Skills 管理三合一：发现 / 加载 / 权限</p></footer>
+    <footer><p>AI 全栈实战教学 · 第186章 · Agent 源码如何加载与管理 Skills</p><p>★Agent源码 · Skills 管理三合一：发现 / 加载 / 权限</p></footer>
   </main>
 
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

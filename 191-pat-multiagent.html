@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>多 Agent 协作：分工合作的智能体团队 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "多 Agent 协作：分工合作的智能体团队",
+  "description": "多 Agent 协作：分工合作的智能体团队——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,17 +323,17 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 215 章 · Agent 设计模式</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第191章 · Agent 设计模式</span>
     <h1>多 Agent 协作</h1><p class="lead">让专业的人做专业的事</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>一个 agent 啥都干 vs 多个 agent 分工</h2>
+    <h2 class="section" id="sec-1-一个agent啥都干vs多个agent分"><span class="idx"></span>一个 agent 啥都干 vs 多个 agent 分工</h2>
     <p>单个 agent 试图用一个 prompt 处理所有任务——写代码、审查、测试、部署。这容易"角色混乱"：写代码时该挑刺的审查心态、审查时该写代码的建设心态混在一起，互相干扰。多 agent 模式把任务拆给不同角色的 agent，每个专注一摊：coder 写代码、reviewer 审查、tester 写测试。它们通过"对话"或"消息传递"协作。</p>
-    <h2><span class="idx"></span>多 Agent 的协作模式</h2>
+    <h2 class="section" id="sec-2-多Agent的协作模式"><span class="idx"></span>多 Agent 的协作模式</h2>
     <table class="data-table"><thead><tr><th>模式</th><th>怎么协作</th><th>典型场景</th></tr></thead><tbody><tr><td>顺序流水线</td><td>A 做完传给 B，B 做完传给 C</td><td>写→审→测</td></tr><tr><td>对话讨论</td><td>多个 agent 在群里各抒己见</td><td>头脑风暴、方案评审</td></tr><tr><td>主管-工人</td><td>一个 manager 分派任务给 workers</td><td>复杂项目分解</td></tr><tr><td>对抗辩论</td><td>两个 agent 持相反观点辩论</td><td>红队安全测试</td></tr></tbody></table>
-    <h2><span class="idx"></span>顺序流水线：最简单的多 agent</h2>
+    <h2 class="section" id="sec-3-顺序流水线最简单的多agent"><span class="idx"></span>顺序流水线：最简单的多 agent</h2>
     <p>最简单的多 agent 就是流水线：coder agent 写完代码，把代码传给 reviewer agent 审查，reviewer 反馈给 coder 修改。这比单 agent "又写又审"清晰得多——每个 agent 的 prompt 只关注自己的职责。CrewAI 的 sequential process 就是这个模式。</p>
-    <h2><span class="idx"></span>对话式协作：GroupChat</h2>
+    <h2 class="section" id="sec-4-对话式协作GroupChat"><span class="idx"></span>对话式协作：GroupChat</h2>
     <p>更灵活的方式是对话式：多个 agent 在一个"群聊"里，每个有自己的角色和专长。一个 agent 发言后，系统决定下一个该谁说话（通常用一个"speaker selector"——可以是固定顺序、LLM 判断、或轮询）。AutoGen 的 GroupChat 是这个模式的代表。</p>
     <pre class="code"><code class="language-python"># AutoGen 风格的 GroupChat
 from autogen import ConversableAgent, GroupChat, GroupChatManager
@@ -342,7 +354,7 @@ manager = GroupChatManager(groupchat)
 # 启动对话
 user_proxy.initiate_chat(manager, message="实现一个栈数据结构")</code></pre>
     <div class="callout"><strong>💡 要点</strong><br>多 agent 的核心权衡：协作质量 vs 成本。每个 agent 都是一次 LLM 调用，3 个 agent 对话 10 轮 = 30 次调用。简单任务不值得用多 agent（开销大于收益），复杂任务（需要多视角、多专长）才值得。</div>
-    <h2><span class="idx"></span>Agent 通信协议：协作的"语言层"</h2>
+    <h2 class="section" id="sec-5-Agent通信协议协作的语言层"><span class="idx"></span>Agent 通信协议：协作的"语言层"</h2>
     <p>多 agent 要协作，首先要解决"怎么通信"。对话式协作用自然语言（够直观但冗余），更工程化的系统会用结构化的消息协议。一条消息通常包含四个字段：发送方、接收方、消息类型、内容载荷。消息类型决定了接收方如何处理——是任务分派、状态同步、请求帮助，还是结果回报。</p>
     <p>主流通信范式有三种。第一是<strong>点对点</strong>：agent 之间直接互发消息，灵活但容易乱（谁该收什么难管理）。第二是<strong>中心总线</strong>：所有消息经过一个 manager 转发，可控但 manager 是瓶颈和单点故障。第三是<strong>发布订阅</strong>：agent 订阅感兴趣的话题，消息按话题广播，解耦且可扩展，是分布式系统的经典选择。</p>
     <pre class="code"><code class="language-python"># 一个轻量的 agent 消息协议
@@ -376,7 +388,7 @@ bus = MessageBus()
 bus.subscribe("help", "tester")
 bus.publish(AgentMessage("coder", "*", "help", "我需要栈的测试用例"))</code></pre>
     <p>设计通信协议的关键权衡是<strong>表达力 vs 开销</strong>。自然语言消息最灵活（agent 能理解任何意图），但每条消息都要过一次 LLM 解析，成本高。结构化消息（JSON/Protobuf）开销低、可校验，但需要预先定义 schema，处理不了意料外的场景。生产系统常用混合方案：常规流程用结构化协议，异常或模糊情况降级为自然语言协商。</p>
-    <h2><span class="idx"></span>共享黑板架构：多 agent 的"记忆中枢"</h2>
+    <h2 class="section" id="sec-6-共享黑板架构多agent的记忆中枢"><span class="idx"></span>共享黑板架构：多 agent 的"记忆中枢"</h2>
     <p>对话式协作（GroupChat）有个痛点：信息在对话流里线性传递，后到的 agent 看不到完整全貌，容易重复劳动或遗漏前人的发现。<strong>黑板架构（Blackboard）</strong>解决它——设立一块共享的"黑板"（内存结构），所有 agent 往上读写，每个人都能看到所有人的产出。这模拟了人类团队的"共享文档"协作方式。</p>
     <p>黑板架构源自 1980 年代的 Hearsay-II 语音识别系统，近年来在 agent 领域复兴（如 Microsoft 的 AutoGen v0.4 引入的共享 context、ChatDev 的共享代码库）。它的核心是<strong>解耦</strong>：agent 不直接互发消息，而是各自观察黑板、贡献自己的部分。这让团队结构灵活——加减 agent 不影响其他人。</p>
     <pre class="code"><code class="language-python"># 共享黑板：多 agent 围绕同一份状态协作
@@ -423,7 +435,7 @@ for rnd in range(max_rounds):
     if not bb.issues:  # 所有问题解决，结束
         break</code></pre>
     <p>黑板架构的典型应用是<strong>软件开发 agent 团队</strong>（ChatDev 的"Coder/Reviewer/Tester"三角色）和<strong>研究报告生成</strong>（多个 researcher 往同一份报告里贡献章节）。相比 GroupChat，它减少了"重复说一遍"的 token 浪费，也让结果可溯源（黑板上的每条记录都有作者和时间戳）。代价是需要设计黑板的结构，且并发写入要做一致性控制——简单场景用单线程串行执行即可，高并发才需要锁。</p>
-    <h2><span class="idx"></span>AutoGen GroupChat 完整实战：软件开发生命周期</h2>
+    <h2 class="section" id="sec-7-AutoGenGroupChat完整实战"><span class="idx"></span>AutoGen GroupChat 完整实战：软件开发生命周期</h2>
     <p>把前面的概念落地。下面是一个完整的 AutoGen GroupChat 实现，模拟一个三角色团队完成"实现并测试一个数据结构"的完整流程。它展示了角色定义、发言顺序控制、终止条件、以及如何捕获整个对话历史做复盘。</p>
     <pre class="code"><code class="language-python"># AutoGen GroupChat 完整实战：coder/reviewer/tester 协作开发
 import autogen
@@ -500,7 +512,7 @@ print(f"\n总轮数：{len(groupchat.messages)}")
 print(f"Token 消耗估算：{sum(m.get('usage',{}).get('total_tokens',0) for m in groupchat.messages)}")</code></pre>
     <div class="callout"><strong>💡 实战要点</strong><br>这个例子暴露了多 agent 的三个工程现实：① <strong>角色 prompt 要正交</strong>——coder 只写、reviewer 只挑刺，职责重叠会导致互相妥协；② <strong>发言顺序要可控</strong>——纯靠 LLM 自由发言容易"抢话"或"冷场"，自定义 speaker selector 能保证流程（写→审→测）；③ <strong>终止条件要明确</strong>——用特殊标记（REVIEW PASS/TEST DONE）作为信号，避免无限对话烧钱。生产环境务必设 max_round 上限并监控 token 消耗。</div>
     
-    <h2><span class="idx"></span>多 Agent 通信协议：从消息格式到共识机制</h2>
+    <h2 class="section" id="sec-8-多Agent通信协议从消息格式到共识机制"><span class="idx"></span>多 Agent 通信协议：从消息格式到共识机制</h2>
     <p>多 Agent 协作的核心难题不是"怎么让每个 agent 聪明"，而是"怎么让它们高效沟通"。通信设计不当，多 agent 系统会陷入三种灾难：信息过载（互相发太多冗余消息）、理解偏差（A 说的 B 理解错了）、决策死锁（互相等对方拍板）。一套好的通信协议要同时解决这三类问题。</p>
 <p>消息格式是协议的底层。结构化消息（而非自由文本）是多 agent 系统的基础——每条消息明确包含 sender、receiver、type（请求/回复/通知/广播）、content、references（关联的前序消息）。结构化让 agent 能精确路由消息、追溯上下文、过滤噪声。自由文本通信看似灵活，但每个 agent 要花大量 token 去"理解对方在说什么"，且容易误解。</p>
 <p>共识机制解决"多 agent 意见不一时怎么决策"。简单情况用<strong>层级制</strong>（有个 supervisor 拍板）或<strong>投票制</strong>（多数决）。复杂情况需要<strong>协商</strong>——agent 们交换理由、互相说服、迭代收敛到一个方案。协商的成本高（多轮通信），只在关键决策上用。避免死锁的常用规则是<strong>超时降级</strong>——达不成共识时按默认策略执行，宁可次优也不要卡死。</p>
@@ -563,9 +575,10 @@ def reach_consensus(bus, proposer, agents, proposal, timeout=30):
     # 统计：多数通过，否则超时降级
     yes = sum(1 for v in votes.values() if v == "yes")
     if yes > len(agents) / 2: return "accepted"
-    return "default_action"   # 超时或未过半 → 默认策略，避免死锁</code></pre>
+    return "default_action"   # 超时或未过半 → 默认策略，避免死锁
+# 输出: 无直接输出（仅定义了 类 Message/AgentBus 和 函数 reach_consensus/send/subscribe等，需调用后才产生结果）</code></pre>
 
-    <h2><span class="idx"></span>多 Agent 的角色设计与任务分配</h2>
+    <h2 class="section" id="sec-9-多Agent的角色设计与任务分配"><span class="idx"></span>多 Agent 的角色设计与任务分配</h2>
     <p>多 agent 协作要高效，角色设计是关键。角色不清（每个 agent 都什么都做）会导致职责重叠、互相抢活；角色过细（agent 太多、分工太碎）会导致通信开销压过协作收益。好的角色设计遵循"高内聚低耦合"——每个 agent 职责清晰、内部自洽，agent 间接口最少。</p>
 <p>常见的角色分工模式有几种。<strong>职能分工</strong>：按能力划分（研究员查资料、写手写作、审校审核），每个 agent 专精一类。<strong>流程分工</strong>：按流程阶段划分（规划者规划、执行者执行、反思者复核），每个 agent 负责一个阶段。<strong>视角分工</strong>：按视角划分（魔鬼代言人挑刺、用户代言人体验、风险代言人评估），多角度覆盖。选择哪种取决于任务——产出型任务适合职能分工，流程型任务适合流程分工，决策型任务适合视角分工。</p>
 <p>任务分配的核心难题是<strong>"派给谁"</strong>。简单情况按角色能力静态匹配（写作任务给写手）。复杂情况需要动态分配——考虑当前负载（别让一个 agent 堵塞）、专长匹配度（任务和 agent 历史表现的相关性）、依赖关系（有依赖的任务要按序分配）。动态分配通常由一个 supervisor 或调度器完成，它是多 agent 系统的"项目经理"。</p>
@@ -626,20 +639,37 @@ team = [
     Agent("v1","reviewer",["review","critique"]),
 ]
 sup = Supervisor(team)
-# 研究 → 写作 → 审核 的流程分工 + 动态负载均衡</code></pre>
+# 研究 → 写作 → 审核 的流程分工 + 动态负载均衡
+# 输出: 无直接输出（仅定义了 类 Agent/Supervisor 和 函数 assign/report_result，需调用后才产生结果）</code></pre>
     <p>从学术界视角看，这些模式不是"发明"出来的，而是从人类认知科学里"翻译"过来的。ReAct 对应人类的"边想边做"——我们不是想完所有步骤才开始行动，而是想一步做一步，根据结果调整。Plan-and-Execute 对应"先规划后执行"——做复杂任务前先列计划。Reflection 对应"复盘"——做完后反思哪里可以更好。这种"认知科学→AI 实现"的映射，是 Agent 设计模式的深层逻辑——好的 AI 行为模式，往往和高效的人类行为模式同构。</p>
     <p>实践中最重要的教训是：**不要迷信复杂模式**。很多团队上来就上 Tree of Thoughts、Multi-Agent 这些复杂模式，结果延迟高、成本高、调试难，效果还不如简单的 ReAct。模式选择应该从简单开始——先试 ReAct（最简单），不够再试 Plan-Execute，再不够才考虑 ToT/Multi-Agent。复杂模式的边际收益递减，但延迟和成本的边际代价递增。80% 的场景 ReAct + 好的工具集就够了。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent设计模式就像武术套路：ReAct是「出招前想一想」，Plan-Execute是「先规划再打」，Reflection是「打完复盘」，Multi-Agent是「多人配合」——不同场景用不同套路。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="187-pat-react.html" style="color:var(--accent)">第187章</a></li>
+    <li><a href="190-pat-tot.html" style="color:var(--accent)">第190章</a></li>
+    <li><a href="192-pat-memory.html" style="color:var(--accent)">第192章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>多 Agent 协作：分工合作的智能体团队的Agent设计模式是前人踩坑的结晶——没有最好的模式，只有最适合场景的模式。从ReAct起步，按需引入更复杂的模式。。</blockquote>
+<h2 class="section" id="sec-10-本章小结"><span class="idx"></span>本章小结</h2>
     <p>多 agent 协作通过"角色分工"提升质量：每个 agent 专注一摊，通过流水线/对话/主管/辩论等模式协作。AutoGen 的 GroupChat、CrewAI 的 Crew、OpenAI Swarm 的 handoffs 都是这一模式的实现。关键是判断任务是否真的需要多 agent——简单任务单 agent 更经济。</p>
     <div class="chapter-nav">
     <a href="190-pat-tot.html"><div class="lbl">← 上一章</div><div class="ttl">190 · Tree of Thoughts：像下棋一样探索多条推理路径</div></a>
     <a href="192-pat-memory.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">192 · Agent 记忆架构：短期、长期、情景记忆</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 215 章 · 多 Agent 协作：分工合作的智能体团队</p></footer>
+    <footer><p>AI 全栈实战教学 · 第191章 · 多 Agent 协作：分工合作的智能体团队</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

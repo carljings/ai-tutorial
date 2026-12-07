@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>量化：让大模型跑在消费级显卡上 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "量化：让大模型跑在消费级显卡上",
+  "description": "量化：让大模型跑在消费级显卡上——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 15 · Transformer 深度系列</span>
+      <span class="eyebrow">◆ CHAPTER 115 · Transformer 深度系列</span>
       <h1>模型量化全景<br>从 FP16 到 INT4 的精度与效率博弈</h1>
       <p class="lead">一个 70B 参数的模型在 FP16 下要 140GB 显存，量化到 INT4 只要 35GB——这意味着原本需要 4 张 A100 的模型，现在一张消费级 4090 就能跑。量化是大模型平民化的关键杠杆。本章从最朴素的线性量化讲起，一路覆盖 GPTQ、AWQ、GGUF 三大主流方案的原理差异，用 bitsandbytes 的真实代码带你完成一次 INT8/INT4 量化，并分析精度损失从何而来。</p>
       <div class="meta">
@@ -322,7 +334,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-quantization"><span class="idx">★</span> 一、为什么必须量化</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+<h2 class="section" id="why-quantization"><span class="idx">★</span> 一、为什么必须量化</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -375,9 +391,9 @@ q4, scale4 = linear_quantize(w, 4)
 w4 = linear_dequantize(q4, scale4)
 err4 = (w - w4).abs().mean()
 
-print(f"INT8 平均量化误差: {err8:.6f}")
-print(f"INT4 平均量化误差: {err4:.6f}")
-print(f"INT4 误差是 INT8 的 {err4/err8:.1f} 倍")</code></pre>
+print(f"INT8 平均量化误差: {err8:.6f}")  # → INT8 平均量化误差: ...
+print(f"INT4 平均量化误差: {err4:.6f}")  # → INT4 平均量化误差: ...
+print(f"INT4 误差是 INT8 的 {err4/err8:.1f} 倍")  # → INT4 误差是 INT8 的 ... 倍</code></pre>
     <p>你会看到 INT4 的量化误差远大于 INT8。这就是为什么 INT8 量化基本无痛，而 INT4 量化需要专门的算法来控制误差——朴素线性量化到 INT4 通常会让模型效果明显下降。</p>
 
     <h3 class="section">2.2 朴素量化的两个痛点</h3>
@@ -439,9 +455,9 @@ model_8bit = AutoModelForCausalLM.from_pretrained(
 model_fp = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.float16)
 mem_fp = sum(p.numel() * p.element_size() for p in model_fp.parameters()) / 1e9
 mem_8bit = sum(p.numel() * p.element_size() for p in model_8bit.parameters()) / 1e9
-print(f"FP16 显存: {mem_fp:.2f} GB")
-print(f"INT8 显存: {mem_8bit:.2f} GB")
-print(f"节省: {(1 - mem_8bit/mem_fp)*100:.0f}%")
+print(f"FP16 显存: {mem_fp:.2f} GB")  # → FP16 显存: ... GB
+print(f"INT8 显存: {mem_8bit:.2f} GB")  # → INT8 显存: ... GB
+print(f"节省: {(1 - mem_8bit/mem_fp)*100:.0f}%")  # → 节省: ...%
 
 # 用量化模型推理
 inputs = tokenizer("The capital of France is", return_tensors="pt").to(model_8bit.device)
@@ -463,8 +479,8 @@ model_4bit = AutoModelForCausalLM.from_pretrained(
 )
 
 mem_4bit = sum(p.numel() * p.element_size() for p in model_4bit.parameters()) / 1e9
-print(f"INT4 显存: {mem_4bit:.2f} GB")
-print(f"相比 FP16 节省: {(1 - mem_4bit/mem_fp)*100:.0f}%")
+print(f"INT4 显存: {mem_4bit:.2f} GB")  # → INT4 显存: ... GB
+print(f"相比 FP16 节省: {(1 - mem_4bit/mem_fp)*100:.0f}%")  # → 相比 FP16 节省: ...%
 
 # 关键：4bit 模型可以直接配合 QLoRA 微调
 # 冻结量化权重，只训练低秩 LoRA adapter
@@ -593,7 +609,19 @@ class MiniTransformer(nn.Module):
             x = block(x)
         x = self.ln_f(x)
         return self.head(x)  # logits</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="100-tfm-kv-cache.html" style="color:var(--accent)">KV Cache 详解</a></li>
+    <li><a href="114-tfm-speculative-decoding.html" style="color:var(--accent)">投机解码</a></li>
+    <li><a href="221-comp-overview.html" style="color:var(--accent)">模型压缩全景</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>量化：让大模型跑在消费级显卡上的Transformer的每个组件都有明确的工程权衡——理解「为什么这么设计」比记住公式更重要，动手实现一遍胜过读十遍论文。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <p>这一章我们把模型量化的全景梳理了一遍。要点回顾：</p>
     <ul>
       <li><strong>量化的意义</strong>：把权重从 FP16 压到 INT8/INT4，显存省一半到四分之三，附带计算加速和能耗降低，是大模型落地的关键。</li>
@@ -602,7 +630,7 @@ class MiniTransformer(nn.Module):
       <li><strong>AWQ</strong>：激活感知，保护大激活对应的权重通道，速度快、易用。</li>
       <li><strong>GGUF</strong>：端侧 CPU 部署的事实标准，混合位宽，支持 Q4_K_M 等多档位。</li>
       <li><strong>bitsandbytes</strong>：最易用的库，INT8 几乎无痛，NF4+QLoRA 让单卡微调大模型成为可能。</li>
-      <li><strong>精度损失</strong>：来自权重舍入、异常值保护不足、激活量化、层间累积；模型越大越抗量化。</li>
+      <li><strong>精度损失</strong>：来自权重舍入、异常值保护不足、激活量化、层间累积；模型越大越抗量化。
     </ul>
     <p>掌握了量化，你就能让大模型跑在各种硬件上。下一章我们进入一个全新的架构话题——MoE 混合专家。它从另一个维度优化大模型：不是压参数，而是让每个 token 只激活一小部分参数，实现「参数多但计算少」的稀疏激活。</p>
 

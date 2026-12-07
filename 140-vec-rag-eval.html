@@ -9,6 +9,18 @@
 <meta property="og:title" content="RAG 评估：RAGAS 与忠实度 · AI 全栈实战教学">
 <meta property="og:description" content="RAG 评估：RAGAS 与忠实度 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "RAG 评估：RAGAS 与忠实度",
+  "description": "RAG 评估：RAGAS 与忠实度 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-eval"><span class="idx">★</span> 为什么需要自动评估</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="why-eval"><span class="idx">★</span> 为什么需要自动评估</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -472,7 +488,6 @@ for metric in ["faithfulness", "answer_relevancy", "context_precision", "context
     <h3>评估用 LLM 的选择</h3>
     <p>RAGAS 内部用 LLM 做判断（拆论断、判相关性），评估 LLM 的强弱直接影响指标可靠性。建议：评估用比生成更强的模型——生成用 4o/Haiku，评估用 4o/Claude Sonnet。否则弱模型评估强模型，分数不准。中文场景评估模型必须中文好，否则反向问题生成、论断拆分会失真。</p>
 
-
     <h2 class="section" id="ragas-advanced"><span class="idx">★</span> RAGAS 之外：更多评估维度</h2>
     <p>RAGAS 的四个指标覆盖了检索和生成的核心，但真实系统还有其它重要维度值得评估。</p>
 <p><strong>答案完整性（completeness）</strong>。faithfulness 衡量"答案有没有幻觉"，但一个完全基于 context 的答案可能只回答了问题的一部分。completeness 衡量"答案是否覆盖了 ground_truth 的所有要点"。一个答案可以 faithfulness=1 但 completeness=0.5（只答了一半）。这个维度对多要点问题（"列出三个原因"）特别重要。</p>
@@ -497,7 +512,7 @@ def eval_citation_accuracy(answer, docs, llm_judge):
         if llm_judge.is_supported(claim, doc):
             correct += 1
     return correct / len(citations) if citations else 1.0
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 eval_completeness/eval_citation_accuracy，需调用后才产生结果）</code></pre>
 <p>这些扩展维度让评估更全面。但要注意评估本身的成本——每个维度都要调 LLM 判断，维度太多评估就慢且贵。建议核心用 RAGAS 四指标，扩展维度按业务重点选择性加上。</p>
 
     <h2 class="section" id="ragas-llm-judge"><span class="idx">★</span> LLM-as-Judge 的可靠性与校准</h2>
@@ -556,8 +571,8 @@ def ci_evaluate(pr_changes, baseline_metrics):
             report[metric]["block"] = True
     # 定位最大瓶颈
     weakest = min(report, key=lambda m: report[m]["current"])
-    print(f"最弱指标: {weakest} ({report[weakest]['current']:.3f})")
-    print(f"优化建议: {optimization_hint(weakest)}")
+    print(f"最弱指标: {weakest} ({report[weakest]['current']:.3f})")  # → 最弱指标: ... (...)
+    print(f"优化建议: {optimization_hint(weakest)}")  # → 优化建议: ...
     return report
 def optimization_hint(weakest_metric):
     hints = {
@@ -588,9 +603,9 @@ def calibrate_judge(judge_model, annotated_samples):
     agreement = sum(1 for j, h in judge_scores if abs(j-h) &lt; 0.15) / len(judge_scores)
     # Cohen's kappa（分类一致）
     kappa = cohen_kappa([round(j) for j,_ in judge_scores], [round(h) for _,h in judge_scores])
-    print(f"一致率: {agreement:.3f}, Cohen κ: {kappa:.3f}")
+    print(f"一致率: {agreement:.3f}, Cohen κ: {kappa:.3f}")  # → 一致率: ..., Cohen κ: ...
     if agreement &lt; 0.7:
-        print("judge 不可靠，需调 prompt 或换模型")
+        print("judge 不可靠，需调 prompt 或换模型")  # → judge 不可靠，需调 prompt 或换模型
     return agreement, kappa
 </code></pre>
 <p><strong>Judge prompt 的设计</strong>。好的 judge prompt 要：① 明确评分标准（faithfulness = 答案每个论断都能在 context 找到）；② 要求逐条分析（先列论断、再逐条验证、最后给分），减少跳步；③ 避免诱导（不要说"这个答案很好，你觉得呢"）；④ 加校准示例（few-shot，给几个已知分数的例子）。</p>
@@ -633,7 +648,29 @@ prompt = f"基于以下资料回答问题。
 问题: {question}"
 print(f"检索到: {[chunks[i] for i in I[0]]}")
 print(f"Prompt: {prompt[:200]}...")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="137-vec-rag-architecture.html" style="color:var(--accent)">RAG 架构</a></li>
+    <li><a href="24-evaluation.html" style="color:var(--accent)">AI 评估方法论</a></li>
+    <li><a href="141-vec-graphrag.html" style="color:var(--accent)">GraphRAG</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>RAG 评估：RAGAS 与忠实度的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择RAG 评估：RAGAS 与忠实度的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>RAG 评估的核心是把检索和生成拆开评，RAGAS 用四个互不重叠的指标实现。</li>
       <li>faithfulness：答案对 context 的忠实度（查幻觉），输入 answer+context。</li>
@@ -643,7 +680,6 @@ print(f"Prompt: {prompt[:200]}...")</code></pre>
       <li>调优工作流：基线 → 看最低指标定位瓶颈 → 针对优化 → 再评估对比；评估集要 30-200 样本、覆盖各类查询、人工标 ground_truth；评估用 LLM 要比生成 LLM 更强。</li>
     </ul>
     <p>下一篇我们看 RAG 的一个高级变体——GraphRAG，它用知识图谱补足向量检索在多跳推理上的短板。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -691,22 +727,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

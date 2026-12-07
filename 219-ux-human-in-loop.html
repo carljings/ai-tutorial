@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>人在回路（HITL）：让用户掌控 Agent · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "人在回路（HITL）：让用户掌控 Agent",
+  "description": "人在回路（HITL）：让用户掌控 Agent——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -320,7 +332,11 @@
         <span class="chip">难度 ★★★★</span>
       </div>
     </section>
-    <h2 class="section" id="why-hitl"><span class="idx">★</span> 为什么需要人在回路</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent交互设计就像设计餐厅服务：流式输出是「边做边端上菜」，多轮对话是「服务员记住你的口味」，HITL是「重要决定问顾客」，错误处理是「菜品有问题怎么办」。</p>
+
+<h2 class="section" id="why-hitl"><span class="idx">★</span> 为什么需要人在回路</h2>
     <p>设想一个客户运营 Agent，它每天给 1000 个高价值客户发个性化邮件。如果模型某次幻觉把"王先生"错写成"王女士"，或把"折扣 5%"写成"折扣 50%"，损失可能远超这 1000 封邮件带来的收益。问题不在于模型不够强——再强的模型也无法保证零错误——而在于"错误代价"和"自动化收益"之间的不平衡。这种不平衡在以下场景尤其突出：金融交易、医疗建议、法律文书生成、对外公关、数据删除、付费 API 调用、权限授予。</p>
     <p>HITL 的核心思想是"分级信任"：把决策按风险分级，低风险的交给 Agent 全自动，高风险的引入人工把关。这本质上是把"全人工"和"全自动"两极之间的大片灰色地带，用一套机制填补起来。一套好的 HITL 系统不是简单地"什么都让人确认"，那样会让人变成瓶颈；而是只在真正需要人判断的节点暂停，让人发挥不可替代的价值——比如对模糊意图的判断、对伦理风险的权衡、对创意的最终拍板。</p>
     <p>HITL 还有一个常被低估的价值：它产生高质量的标注数据。每一次人工审批、修正、反馈，都是一条带上下文的训练样本。把这些样本沉淀下来，可以用来微调模型、优化 prompt、训练分类器来自动判断"哪些决策可以放宽人工"。换句话说，HITL 不是"永久的成本"，而是"通向更高自动化水平的阶梯"。</p>
@@ -379,9 +395,9 @@ def human_approve(state: State) -> State:
 
 def send_email(state: State) -> State:
     if state["approved"]:
-        print(f"[发送] {state['draft_email']}")
+        print(f"[发送] {state['draft_email']}")  # → [发送] ...
     else:
-        print("[取消] 用户拒绝发送")
+        print("[取消] 用户拒绝发送")  # → [取消] 用户拒绝发送
     return state
 
 # 构建状态图：写草稿 → 人审 → 发送
@@ -508,7 +524,8 @@ class HITLDecider:
         if action.type in ("read","query","test"): return 0.1
         if action.type in ("write","deploy"): return 0.6
         if action.type in ("delete","pay","send"): return 0.9
-        return 0.3</code></pre>
+        return 0.3
+# 输出: 无直接输出（仅定义了 类 HITLDecider 和 函数 decide/_intervene/_assess_risk，需调用后才产生结果）</code></pre>
 
     <h2 class="section"><span class="idx"></span>HITL 的反馈收集与学习闭环</h2>
     <p>HITL 不只是"让人做决定"，更是<strong>"收集人的反馈来改进 agent"</strong>的宝贵机会。每次人工介入都产生高质量反馈数据（人对这个 case 的判断、为什么这么决定），这些数据是 agent 学习的黄金素材。把 HITL 从"成本中心"变成"数据金矿"，是成熟 HITL 系统的标志。</p>
@@ -578,8 +595,21 @@ class HITLFeedbackLoop:
                                   "source":f"从{count}次人工拒绝提取"})
         return new_rules
 # 闭环效果：随着反馈积累，越来越多 case 被自动规则覆盖，
-# 人工介入频率下降，agent 越来越自主</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
+# 人工介入频率下降，agent 越来越自主
+# 输出: 无直接输出（仅定义了 类 HITLFeedbackLoop 和 函数 collect_intervention/_learn_in_session/should_intervene_now等，需调用后才产生结果）</code></pre>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="216-ux-chat-interface.html" style="color:var(--accent)">第216章</a></li>
+    <li><a href="218-ux-multi-turn.html" style="color:var(--accent)">第218章</a></li>
+    <li><a href="220-ux-error-states.html" style="color:var(--accent)">第220章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>人在回路（HITL）：让用户掌控 Agent的Agent的交互设计决定了用户信任——流式输出给反馈，HITL给控制感，优雅降级给安全感。技术再强，体验差用户就走。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
     <pre class="code"><code class="language-python"># LLMOps 监控脚本示例
 import time, json
 from datetime import datetime

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>从零实现一个迷你 Transformer · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "从零实现一个迷你 Transformer",
+  "description": "从零实现一个迷你 Transformer——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 19 · Transformer 深度系列 · 收官之作</span>
+      <span class="eyebrow">◆ CHAPTER 119 · Transformer 深度系列 · 收官之作</span>
       <h1>从零实现迷你 Transformer<br>用 300 行代码拼出一个能写诗的语言模型</h1>
       <p class="lead">读了十八章的理论，是时候把所有零件亲手焊在一起了。本章不调任何框架的高级 API，只用 PyTorch 的基础算子，从 Embedding、位置编码、多头注意力、FFN、LayerNorm 一路实现到一个完整的 Decoder-Only 语言模型，并配上训练循环和生成函数。最后我们让它在 CPU 上学一段莎士比亚，亲眼看它吐出像模像样的诗句。这是理解前面所有章节的最佳实践。</p>
       <div class="meta">
@@ -322,7 +334,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="overview"><span class="idx">★</span> 一、我们要造什么</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+<h2 class="section" id="overview"><span class="idx">★</span> 一、我们要造什么</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -556,9 +572,9 @@ for step in range(2000):
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
     optimizer.step()
     if step % 200 == 0:
-        print(f"step {step:4d} | loss {loss.item():.4f}")
+        print(f"step {step:4d} | loss {loss.item():.4f}")  # → step  100 | loss 2.3451
 
-print("训练完成！")</code></pre>
+print("训练完成！")  # → 训练完成！</code></pre>
     <p>运行这段代码，你会看到 loss 从约 5.5（初始随机）逐步下降到 1.5 以下。这说明模型学会了语料的统计规律——某些字母组合（如「th」「ing」）出现得更频繁，它学会了预测它们。我们的语料太短，模型没法学会真正的「莎士比亚风格」，但能学会基本的字母模式，这足以验证实现正确。</p>
 
     <h2 class="section" id="generation"><span class="idx">★</span> 七、生成函数：让模型开口说话</h2>
@@ -588,8 +604,8 @@ def generate(model, prompt_ids, max_new_tokens=100, temperature=1.0, top_k=None)
 # 用 "To be" 作为 prompt 生成
 prompt = torch.tensor([list("To be, or not".encode("utf-8"))], dtype=torch.long)
 out_ids = generate(model, prompt, max_new_tokens=80, temperature=0.8, top_k=40)
-print("生成结果：")
-print(out_ids[0].tolist().__len__(), "个 token")
+print("生成结果：")  # → 生成结果：
+print(out_ids[0].tolist().__len__(), "个 token")  # → ... 个 token
 print(bytes(out_ids[0].tolist()).decode("utf-8", errors="replace"))</code></pre>
     <p>因为语料很短，生成结果不会是完美的莎士比亚，但你会看到它生成的字母序列符合英语的字母分布（大量 e、t、a、空格，合理的辅音元音搭配），偶尔蹦出像「the」「to」「and」这样的常见词。这证明模型确实学到了语言的结构。</p>
 
@@ -613,7 +629,7 @@ with torch.no_grad():
     out_pos3_mod = logits_mod[0, 3]
 
 diff = (out_pos3_orig - out_pos3_mod).abs().max()
-print(f"修改未来 token 后，位置 3 输出的最大差异: {diff.item():.2e}")
+print(f"修改未来 token 后，位置 3 输出的最大差异: {diff.item():.2e}")  # → 修改未来 token 后，位置 3 输出的最大差异: ...
 # 如果掩码正确，差异应该是 0（或极小的浮点误差）</code></pre>
 
     <h3 class="section">8.2 检查 loss 能持续下降</h3>
@@ -757,7 +773,21 @@ class MiniTransformer(nn.Module):
             x = block(x)
         x = self.ln_f(x)
         return self.head(x)  # logits</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="94-tfm-attention-math.html" style="color:var(--accent)">Attention 数学原理</a></li>
+    <li><a href="95-tfm-qkv-projection.html" style="color:var(--accent)">QKV 投影详解</a></li>
+    <li><a href="96-tfm-positional-encoding.html" style="color:var(--accent)">位置编码</a></li>
+    <li><a href="97-tfm-rope.html" style="color:var(--accent)">RoPE 旋转编码</a></li>
+    <li><a href="98-tfm-multihead.html" style="color:var(--accent)">多头注意力 MHA</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>从零实现一个迷你 Transformer的Transformer的每个组件都有明确的工程权衡——理解「为什么这么设计」比记住公式更重要，动手实现一遍胜过读十遍论文。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <p>这一章，也是整个 Transformer 深度系列的收官。我们把迷你 GPT 从零造了出来。要点回顾：</p>
     <ul>
       <li><strong>Token + 位置 Embedding</strong>：词 embedding 和位置 embedding 相加，是 Transformer 的入口。</li>

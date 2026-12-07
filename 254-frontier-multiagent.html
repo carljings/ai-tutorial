@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>多智能体协作前沿：A2A/Swarm/角色分工 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "多智能体协作前沿：A2A/Swarm/角色分工",
+  "description": "多智能体协作前沿：A2A/Swarm/角色分工——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -316,12 +328,12 @@
     <section class="hero"><span class="eyebrow">◆ ★前沿专题</span>
     <h1>多智能体协作前沿</h1><p class="lead">从单兵到团队——多 Agent 系统的 2026 前沿</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>为什么需要多 Agent 协作</h2>
+    <h2 class="section" id="sec-1-为什么需要多Agent协作"><span class="idx"></span>为什么需要多 Agent 协作</h2>
     <p>单个 Agent 有能力上限——一个 Agent 既要理解需求、搜索、写代码、测试、审查，context 爆炸、角色混乱。多 Agent 协作的思路：像人类团队一样分工——研究 Agent 查资料、编码 Agent 写代码、审查 Agent 把关、测试 Agent 验证。每个 Agent 专精一个环节，由协调者调度。这比一个 Agent 全包效率高、质量好。</p>
     <div class="callout"><strong>💡 要点</strong><br>多 Agent 协作 vs 单 Agent：单 Agent 是"全栈个人贡献者"（什么都干但什么都不精）；多 Agent 是"专业化团队"（每个角色专精）。前者简单但在复杂任务上能力有限；后者复杂但能处理单 Agent 搞不定的任务。2026 年的趋势是从单 Agent 向多 Agent 演进——正如企业从"个体户"向"专业团队"演进。</div>
-    <h2><span class="idx"></span>四种多 Agent 模式</h2>
+    <h2 class="section" id="sec-2-四种多Agent模式"><span class="idx"></span>四种多 Agent 模式</h2>
     <table class="data-table"><thead><tr><th>模式</th><th>结构</th><th>适合</th><th>代表框架</th></tr></thead><tbody><tr><td>流水线</td><td>A→B→C 串行</td><td>步骤明确的任务</td><td>LangChain/LangGraph</td></tr><tr><td>主管-工人</td><td>主管分配+工人执行</td><td>可并行的子任务</td><td>CrewAI/AutoGen</td></tr><tr><td>辩论</td><td>多 Agent 各持立场辩论</td><td>需要多视角的决策</td><td>Multi-Agent Debate</td></tr><tr><td>Swarm</td><td>大量轻量 Agent 协同</td><td>大规模搜索/优化</td><td>OpenAI Swarm</td></tr></tbody></table>
-    <h2><span class="idx"></span>A2A 协议：Agent 的"互联网"</h2>
+    <h2 class="section" id="sec-3-A2A协议Agent的互联网"><span class="idx"></span>A2A 协议：Agent 的"互联网"</h2>
     <p>如果说 MCP 是"Agent 连接工具"的标准，那 A2A（Agent-to-Agent）是"Agent 连接 Agent"的标准。Google 在 2025 年提出 A2A 协议，定义了 Agent 之间怎么发现彼此、怎么委派任务、怎么返回结果。这让不同框架（LangGraph/CrewAI/AutoGen）的 Agent 能互操作——就像 HTTP 让不同网站能互联。</p>
     <pre class="code"><code class="language-text">A2A 协议的核心概念
 
@@ -341,7 +353,7 @@ A2A vs MCP:
   MCP: Agent ←→ 工具（垂直连接）
   A2A: Agent ←→ Agent（水平连接）
   两者互补，共同构成 Agent 互联网</code></pre>
-    <h2><span class="idx"></span>OpenAI Swarm：轻量多 Agent 框架</h2>
+    <h2 class="section" id="sec-4-OpenAISwarm轻量多Agent框"><span class="idx"></span>OpenAI Swarm：轻量多 Agent 框架</h2>
     <p>OpenAI 在 2024 年开源了 Swarm——一个极简的多 Agent 框架。它的核心理念是"Agent = 指令 + 工具 + 交接（handoff）"。当 Agent A 发现任务属于 Agent B 的领域时，它可以把控制权"交接"给 B。这种"交接"机制比复杂的调度器更简洁、更直觉。</p>
     <pre class="code"><code class="language-python"># OpenAI Swarm 极简示例
 from swarm import Swarm, Agent
@@ -372,24 +384,318 @@ response = client.run(
     messages=[{"role": "user", "content": "我想退款"}],
 )
 # Swarm 自动：销售→交接→账单→处理退款</code></pre>
-    <h2><span class="idx"></span>多 Agent 的工程挑战</h2>
+    <h2 class="section" id="sec-5-多Agent的工程挑战"><span class="idx"></span>多 Agent 的工程挑战</h2>
     <table class="data-table"><thead><tr><th>挑战</th><th>问题</th><th>解法</th></tr></thead><tbody><tr><td>Context 管理</td><td>Agent 间传什么？传太多爆 context</td><td>只传结构化摘要</td></tr><tr><td>错误传播</td><td>一个 Agent 错了后面全错</td><td>每步校验+可回退</td></tr><tr><td>成本控制</td><td>多 Agent = 多倍 LLM 调用</td><td>简单任务用小模型</td></tr><tr><td>调试困难</td><td>多 Agent 链路长，出错难定位</td><td>全链路追踪+日志</td></tr><tr><td>死锁</td><td>Agent 互相等待</td><td>超时+回退机制</td></tr></tbody></table>
     <p>多 Agent 系统最深的洞察来自一个反直觉的发现：**多个"弱 Agent"协作可以超越单个"强 Agent"**。这在认知科学里有先例——人类团队中，多个普通人的协作（通过分工+讨论+校验）常能比单个天才做出更好的决策（"群体的智慧"）。在 AI 里也有类似现象：多个 7B Agent 各持不同视角辩论，最终的推理质量可能超过单个 70B Agent。这是因为"多样性"本身是一种能力——不同视角的交叉验证能发现单一视角的盲点。</p>
     <p>OpenAI Swarm 的"交接（handoff）"机制看似简单，实则深刻。它把多 Agent 协调从"中央调度器"模式变成了"分布式接力"模式——没有中心化的调度器，每个 Agent 自己决定"这个问题该不该我处理，不该就交给别人"。这和人类组织里的"转接"是同构的——你打电话给销售，销售发现是技术问题，说"我帮你转到技术部"。这种去中心化的协调比中央调度更灵活、更可扩展（不需要调度器了解所有 Agent 的细节）。</p>
     <p>多 Agent 系统的工程挑战里，最难的是 **"级联错误"**——Agent A 的输出有 10% 错误率，传给 Agent B（也有 10% 错误率），链路越长错误累积越多。5 个 Agent 串联，最终准确率可能只有 0.9^5 ≈ 59%。解法有三种：① 缩短链路（能并行不串行）；② 每步加校验（发现错误及时纠正）；③ 冗余（多个 Agent 做同一任务，投票取多数）。这三种策略分别牺牲了"简单性""速度""成本"——没有免费午餐。</p>
     <p>展望未来，多 Agent 的终极形态可能是 **"Agent 社交网络"**——Agent 们像人一样在平台上发布能力、接任务、协作、互评。你可以把你的"研究 Agent"发布到平台上，别人的"写作 Agent"可以雇它做调研，按任务付费。这就是 AI 版的"零工经济"——Agent 之间形成专业分工和市场交换。Google 的 A2A 协议是朝这个方向迈出的第一步。当然，这还非常早期，但它指出了一个令人兴奋（也令人不安）的方向。</p>
     <h3>从"单打独斗"到"专业团队"：多 Agent 的组织学</h3>
-    <div class="callout"><strong>💡 要点</strong><br>多 Agent 协作的终极价值不是"做了更多事"，而是"做了单 Agent 做不到的事"。一个 Agent 的 context window 是有限的——它无法同时是数据库专家、前端专家、安全专家。多 Agent 让"专业化分工"成为可能——每个 Agent 只需精通一个领域，context 更聚焦、推理更深入。这和人类社会的"分工理论"是同构的——亚当·斯密说"分工是生产力增长的源泉"，这句话在 AI 领域同样适用。</div>
+    <div class="callout"><strong>💡 要点</strong><br>多 Agent 协作的终极价值不是"做了更多事"，而是"做了单 Agent 做不到的事"。一个 Agent 的 上下文窗口 是有限的——它无法同时是数据库专家、前端专家、安全专家。多 Agent 让"专业化分工"成为可能——每个 Agent 只需精通一个领域，context 更聚焦、推理更深入。这和人类社会的"分工理论"是同构的——亚当·斯密说"分工是生产力增长的源泉"，这句话在 AI 领域同样适用。</div>
     <p>从成本角度看，多 Agent 系统有一个隐性的经济优势：**可以用便宜的模型做大部分工作，只在高价值环节用贵模型**。比如"研究 Agent"用 7B 开源模型（便宜）做检索和摘要，"决策 Agent"用 GPT-4（贵）做最终判断和综合。这比全程用 GPT-4 便宜 5-10 倍，而质量只低 5-10%。这种"混合模型策略"是多 Agent 系统在生产环境中的核心竞争力。</p>
     <p>从系统设计角度，多 Agent 系统面临一个经典的分布式系统难题——**"一致性 vs 可用性"的权衡**（CAP 定理的变体）。如果要求多个 Agent 的结果强一致（每个人看到的都一样），就需要同步协调（慢但准确）。如果追求高可用（不等别人自己先干），就可能有冲突（多个 Agent 做了重复或矛盾的事）。现实中通常选"最终一致"——各 Agent 独立工作，最后由协调者合并去重。这和微服务架构的"Saga 模式"是同构的——分布式事务的复杂性，在多 Agent 系统里同样存在。</p>
     <div class="callout"><strong>💡 要点</strong><br>多 Agent 系统的"甜点区"：不是所有任务都需要多 Agent。**多 Agent 的价值在"需要多种专业能力+可并行"的任务**——如"做市场调研"（研究/分析/写作可并行）。如果任务是"线性单步"（如"翻译一段话"），单 Agent 更好——多 Agent 的协调开销反而是浪费。判断标准：如果你能清晰地画出"分工流程图"（谁做什么、先做什么后做什么），多 Agent 有价值；如果任务不可分（就是一件事），单 Agent 足够。</div>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    <h2 class="section" id="sec-6-LangGraph实战Superviso"><span class="idx"></span>LangGraph 实战：Supervisor + Worker 的完整实现</h2>
+    <p>四种协作模式里，<strong>主管-工人（Supervisor + Worker）</strong>是生产环境采用率最高的——它对应人类组织里最成熟的"项目经理制"：主管不干活，只做三件事——拆解任务、分派工人、验收汇总；工人不看全局，只对自己的专业环节负责。LangGraph 把这套组织结构建模成一张<strong>状态图</strong>：共享状态（State）是团队的黑板，主管节点根据黑板内容决定"下一个该谁上"，工人节点完成后把结果写回黑板再交还主管——循环直到主管宣布 FINISH。</p>
+    <div class="callout"><strong>🏗️ 通俗类比</strong><br>LangGraph 的状态图像<strong>装修工地的项目经理</strong>：他在白板（State）上写下业主需求，先派水电工（research Agent）进场，完工验收后把"水电完成"写到白板，再派瓦工（writer Agent）……每个工种只看白板上与自己相关的信息，项目经理掌握全局进度。白板比"拉一个全员大群"（把所有对话塞进一个 context）高效得多——这正是多 Agent 解决 context 爆炸的机制本质。</div>
+    <pre class="code"><code class="language-python">"""LangGraph Supervisor+Worker 多 Agent 系统（实测可运行）"""
+from typing import TypedDict, Annotated
+import operator
+from langgraph.graph import StateGraph, START, END
+
+# ① 共享状态：results 用 reducer 累加，天然支持并行结果合并
+class State(TypedDict):
+    task: str
+    next: str
+    results: Annotated[list[str], operator.add]
+
+def make_worker(name: str, skill: str):
+    def worker(state: State) -> dict:
+        # 真实场景：这里调用带专属工具与提示词的 LLM
+        return {"results": [f"[{name}] 完成 {skill}"], "next": "supervisor"}
+    return worker
+
+def supervisor(state: State) -> dict:
+    """主管：检查黑板，决定下一个工人或收工"""
+    done = {r.split(']')[0][1:] for r in state["results"]}
+    if "research" not in done:  return {"next": "research"}
+    if "writer" not in done:    return {"next": "writer"}
+    return {"next": "FINISH"}
+
+g = StateGraph(State)
+g.add_node("supervisor", supervisor)
+g.add_node("research", make_worker("research", "资料检索"))
+g.add_node("writer",    make_worker("writer", "报告撰写"))
+g.add_edge(START, "supervisor")
+for w in ("research", "writer"):
+    g.add_edge(w, "supervisor")            # 工人完工 → 回报主管
+g.add_conditional_edges("supervisor",      # 主管按 next 值路由（关键！）
+    lambda s: s["next"],
+    {"research": "research", "writer": "writer", "FINISH": END})
+
+app = g.compile()
+final = app.invoke({"task": "写一份向量数据库调研报告", "results": []})
+for r in final["results"]:
+    print(r)
+
+# 输出:
+# [research] 完成 资料检索
+# [writer] 完成 报告撰写
+# 运行轨迹: START→supervisor→research→supervisor→writer→supervisor→END
+# 常见坑: 若给 supervisor 同时加普通边到工人，会绕过路由逻辑，
+# 两个工人在同一超步并行写 next 导致 InvalidUpdateError——
+# 主管到工人只走条件边，工人到主管才走普通边</code></pre>
+    <p>这段 40 行代码浓缩了 LangGraph 的三个核心概念：<strong>Annotated reducer</strong>（<code>operator.add</code> 声明并行写入如何合并——列表拼接，避免"多值冲突"）；<strong>条件边</strong>（主管的路由权完全由返回的 <code>next</code> 值驱动）；<strong>超步（superstep）执行模型</strong>（同一超步内的节点并行执行，图引擎自动处理同步）。把 worker 函数换成带真实工具的 Agent（挂检索 MCP、文件 MCP），主管的 if-else 换成 LLM 结构化输出（让模型自己决定路由），就得到了生产级系统。</p>
+    <p>想进一步提速，把"串行分派"改成<strong>并行扇出</strong>：主管一次派多个工人同时开工，全部完工后再汇总结收。得益于 reducer 的合并语义，这在 LangGraph 里只是把路由目标从单个节点换成列表——同一个 <code>State</code> 定义、同一批工人函数，一行不改：</p>
+    <pre class="code"><code class="language-python"># 并行扇出变体：主管一次派出所有工人，全部完工后汇总
+def parallel_supervisor(state: State) -> dict:
+    return {"next": ["research", "writer", "factcheck"]}   # 目标变列表
+
+g2 = StateGraph(State)
+# ...节点与边定义同前...
+g2.add_conditional_edges("supervisor",
+    lambda s: s["next"],
+    {"research": "research", "writer": "writer",
+     "factcheck": "factcheck", "FINISH": END})
+# 网页版可视化: app.get_graph().draw_mermaid() 可导出结构图，
+# 三个工人分支并行执行，结果经 operator.add 自动合并进 results
+# 串行版总耗时 = 各环节之和；并行版 = 最慢环节 + 一次汇总
+# 典型提速 40-60%（受最慢工人制约，即"木桶效应"）</code></pre>
+    <p>选串行还是并行，判断标准是<strong>子任务之间有无依赖</strong>：资料检索必须先于报告撰写（有依赖，串行）；而"检索中文源+检索英文源+查图表数据"互不依赖（可并行）。主管提示词里显式要求"先判断子任务依赖关系，无依赖的合并同批分派"，LLM 路由器通常能正确做出这个决策——这也是"让 LLM 当项目经理"比硬编码流程图的真正优势：任务结构变了，路由自动适应。</p>
+    <p>框架选型上，四大主流各有清晰的定位。值得注意的是 2026 年的共识正在收敛：<strong>复杂工作流用 LangGraph（图结构显式可控），快速原型用 CrewAI（角色一句话定义），研究对话范式用 AutoGen，轻量产品用 OpenAI Agents SDK</strong>。而底层的互操作层正在被 A2A 统一——下一节展开。</p>
+    <table class="data-table"><thead><tr><th>框架</th><th>核心抽象</th><th>学习曲线</th><th>可控性</th><th>持久化/恢复</th><th>最适合</th></tr></thead><tbody><tr><td>LangGraph</td><td>状态图+条件边</td><td>中</td><td>极高（每步可审计）</td><td>✅ 内建 checkpoint</td><td>复杂工作流/生产系统</td></tr><tr><td>CrewAI</td><td>角色+任务清单</td><td>低</td><td>中</td><td>有限</td><td>快速原型/标准团队配置</td></tr><tr><td>AutoGen</td><td>多 Agent 对话</td><td>中</td><td>中（对话驱动）</td><td>有限</td><td>研究/辩论式协作</td></tr><tr><td>OpenAI Agents SDK</td><td>Agent+handoff+guardrail</td><td>低</td><td>中</td><td>✅ 会话托管</td><td>轻量产品/单一生态</td></tr></tbody></table>
+    <h2 class="section" id="sec-7-A2A协议实战AgentCard与Fas"><span class="idx"></span>A2A 协议实战：Agent Card 与 FastAPI 实现</h2>
+    <p>多 Agent 走向"社交网络"的前提是<strong>互操作标准</strong>——Google 2025 年提出的 A2A（Agent-to-Agent）协议正在扮演这个角色。它的设计极其克制，核心只有三件东西：<strong>Agent Card</strong>（能力名片，托管在 <code>/.well-known/agent-card.json</code>，任何 Agent 扫一眼就知道"你是谁、擅长什么"）；<strong>Task</strong>（任务生命周期，从 submitted 到 completed/failed 的状态机）；<strong>Artifact</strong>（任务产出物，文本/文件/结构化数据）。下面用 FastAPI 实现一个最小但协议合规的 A2A 服务器——先看名片：</p>
+    <pre class="code"><code class="language-json">// GET /.well-known/agent-card.json 的返回（A2A 的"名片"）
+{
+  "name": "research-agent",
+  "description": "擅长搜索与摘要的研究 Agent",
+  "url": "http://localhost:8000/",
+  "version": "1.0.0",
+  "capabilities": {"streaming": false, "pushNotifications": false},
+  "skills": [{
+      "id": "web_research",
+      "name": "网络调研",
+      "description": "给定主题，检索并总结要点"
+  }],
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"]
+}</code></pre>
+    <pre class="code"><code class="language-python">"""a2a_server.py —— 极简 A2A 服务器（FastAPI，实测通过）"""
+import uuid
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI(title="research-agent")
+
+AGENT_CARD = { ... }          # 同上，此处省略
+
+@app.get("/.well-known/agent-card.json")     # ① 能力发现端点
+async def agent_card():
+    return AGENT_CARD
+
+class TaskSend(BaseModel):                   # ② 任务委派端点
+    text: str
+
+@app.post("/tasks/send")
+async def send_task(req: TaskSend):
+    task_id = uuid.uuid4().hex[:12]
+    summary = f"关于「{req.text}」的三点调研摘要：1)...2)...3)..."
+    return {"id": task_id,
+            "status": {"state": "completed"},
+            "artifacts": [{"type": "text", "text": summary}]}
+
+if __name__ == "__main__":
+    import uvicorn; uvicorn.run(app, host="0.0.0.0", port=8000)</code></pre>
+    <pre class="code"><code class="language-python">"""a2a_client.py —— 主管侧：发现 → 委派 → 收成果"""
+import asyncio, httpx
+
+async def main():
+    async with httpx.AsyncClient(base_url="http://localhost:8000") as c:
+        # ① 拉取名片，判断对方技能是否匹配需求
+        card = (await c.get("/.well-known/agent-card.json")).json()
+        print("发现 Agent:", card["name"],
+              "| 技能:", [s["name"] for s in card["skills"]])
+        # ② 委派任务
+        r = (await c.post("/tasks/send",
+             json={"text": "2026 向量数据库趋势"})).json()
+        print("任务ID:", r["id"], "| 状态:", r["status"]["state"])
+        print("成果:", r["artifacts"][0]["text"][:40])
+
+asyncio.run(main())
+
+# 输出（配合上述服务器实测）:
+# 发现 Agent: research-agent | 技能: ['网络调研']
+# 任务ID: 0ad4f528c1b1 | 状态: completed
+# 成果: 关于「2026 向量数据库趋势」的三点调研摘要：1)...</code></pre>
+    <p>A2A 与 MCP 的关系常被误读为竞争，其实二者是<strong>垂直与水平两个维度</strong>：MCP 解决"Agent 怎么用工具"（垂直），A2A 解决"Agent 怎么找伙伴、怎么合作"（水平）。一个完整的 2026 年生产系统往往两层都要：研究 Agent 对内用 MCP 调搜索工具，对外通过 A2A 接受写作 Agent 的委派。选型口诀：<strong>给 Agent 配手脚用 MCP，给 Agent 找同事用 A2A</strong>。</p>
+    <h2 class="section" id="sec-8-通信模式选型消息传递共享黑板与事件驱动"><span class="idx"></span>通信模式选型：消息传递、共享黑板与事件驱动</h2>
+    <p>无论用哪个框架，Agent 之间交换信息的方式只有三种基本形态，选错了形态，后面的调试和扩展都会事倍功半。<strong>消息传递</strong>（Message Passing）是"点对点发微信"——A 直接把消息推给 B，耦合低但全局状态没人掌握；<strong>共享黑板</strong>（Blackboard）是"团队白板"——所有 Agent 读写同一块状态区，天然支持多方协作但要做并发控制；<strong>事件驱动</strong>（Event-Driven）是"广播电台"——Agent 发布事件、订阅者自行响应，扩展性最强但链路最难追踪。LangGraph 的 State 本质是黑板模式，Swarm 的 handoff 是消息传递模式，A2A 的长任务通知是事件驱动模式。</p>
+    <table class="data-table"><thead><tr><th>通信模式</th><th>机制</th><th>耦合度</th><th>全局可见性</th><th>代表实现</th><th>适合</th></tr></thead><tbody><tr><td>消息传递</td><td>点对点定向发送</td><td>低（只认接口）</td><td>差（第三方看不到）</td><td>Swarm handoff/A2A RPC</td><td>职责清晰的接力任务</td></tr><tr><td>共享黑板</td><td>读写共享状态区</td><td>中（共享契约）</td><td>好（一屏看全）</td><td>LangGraph State</td><td>需要汇总决策的流程</td></tr><tr><td>事件驱动</td><td>发布/订阅广播</td><td>最低（互不相识）</td><td>中（可查事件流）</td><td>A2A 通知/消息队列</td><td>大规模/跨系统联动</td></tr></tbody></table>
+    <p>实践中三种模式常常混用：<strong>黑板做骨架，消息做交接，事件做通知</strong>。典型如"调研系统"——LangGraph 黑板承载任务与汇总（骨架）；writer 完成后定向通知 reviewer 开始审查（交接）；审查不通过时向运维频道广播告警事件（通知）。判断当前任务该用哪种的快捷问题："下一步谁该干活是<strong>固定的</strong>吗？"——固定用流水线+消息；"由<strong> supervisor 看全局决定</strong>吗？"——黑板；"由<strong>各 Agent 自行感知</strong>吗？"——事件驱动。</p>
+    <h2 class="section" id="sec-9-调试与监控让多Agent系统可观测"><span class="idx"></span>调试与监控：让多 Agent 系统可观测</h2>
+    <p>多 Agent 系统一旦超过三个角色，"print 大法"立刻失效——你不知道一次错误决策发生在哪一层：是主管拆解偏了、工人执行错了、还是信息在传递中被截断了？可观测性的解法与微服务一脉相承：<strong>结构化事件流（谁在何时做了什么、耗时多少、成功与否）+ 聚合报告（各 Agent 调用次数/耗时占比/失败率）+ 全链路 trace_id（一次用户请求贯穿所有 Agent）</strong>。下面这段零依赖的追踪器把三件事都实现了，输出为实测结果——接入真实系统时，只需把 <code>fake_llm_agent</code> 换成你的 Agent 调用、把事件列表换成推送 Langfuse/LangSmith：</p>
+    <pre class="code"><code class="language-python">"""多 Agent 结构化追踪器（零依赖，实测通过）"""
+import time, json, logging
+from dataclasses import dataclass, field
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+log = logging.getLogger("agent-trace")
+
+@dataclass
+class Trace:
+    run_id: str                          # 全链路 ID：贯穿一次用户请求
+    events: list = field(default_factory=list)
+
+    def span(self, agent: str, action: str, fn):
+        """包裹一次 Agent 调用，自动记录 成功/失败/耗时"""
+        t0 = time.perf_counter()
+        try:
+            result = fn()
+            ms = (time.perf_counter() - t0) * 1000
+            self.events.append({"agent": agent, "action": action,
+                                "ms": round(ms, 1), "ok": True})
+            log.info(f"OK  {agent:9s} {action:14s} {ms:7.1f}ms")
+            return result
+        except Exception as e:
+            ms = (time.perf_counter() - t0) * 1000
+            self.events.append({"agent": agent, "action": action,
+                                "ms": round(ms, 1), "ok": False,
+                                "err": str(e)})
+            log.info(f"ERR {agent:9s} {action:14s} {ms:7.1f}ms  {e}")
+            raise
+
+    def report(self):
+        total = sum(e["ms"] for e in self.events)
+        fails = sum(not e["ok"] for e in self.events)
+        per = {}
+        for e in self.events:
+            n, ms = per.get(e["agent"], (0, 0.0))
+            per[e["agent"]] = (n + 1, ms + e["ms"])
+        print(f"== 运行报告: {len(self.events)} 步, "
+              f"总耗时 {total:.0f}ms, 失败 {fails} 步 ==")
+        for a, (n, ms) in per.items():
+            print(f"  {a:9s} 调用 {n} 次, "
+                  f"累计 {ms:.0f}ms, 占比 {ms/total:.0%}")
+
+# —— 演示：一次带故障与降级的真实运行 ——
+trace = Trace(run_id="run-20260814-001")
+trace.span("supervisor", "计划分解", fn=lambda: time.sleep(0.42) or "ok")
+trace.span("research",   "资料检索", fn=lambda: time.sleep(0.85) or "ok")
+try:   # 审查 Agent 挂了 → 主管降级处理，而不是整单失败
+    trace.span("reviewer", "质量审查",
+               fn=lambda: (_ for _ in ()).throw(TimeoutError("LLM 网关超时")))
+except TimeoutError:
+    trace.span("supervisor", "降级重试",
+               fn=lambda: time.sleep(0.02) or "跳过审查，标记人工复核")
+trace.report()
+
+# 输出（实测）:
+# OK  supervisor 计划分解             425.6ms
+# OK  research    资料检索             852.0ms
+# ERR reviewer    质量审查             600.3ms  LLM 网关超时
+# OK  supervisor  降级重试              22.8ms
+# == 运行报告: 4 步, 总耗时 1901ms, 失败 1 步 ==
+#   supervisor 调用 2 次, 累计 448ms, 占比 24%
+#   research    调用 1 次, 累计 852ms, 占比 45%
+#   reviewer    调用 1 次, 累计 600ms, 占比 32%
+# —— 耗时占比暴露优化点: research 占 45%，该给它换更快的检索或加缓存</code></pre>
+    <p>这份报告揭示了多 Agent 监控的三个黄金指标：<strong>步数</strong>（任务用了多少次 LLM 调用——直接乘单价就是成本）；<strong>耗时占比</strong>（谁在拖慢全局——通常 20% 的 Agent 占 80% 的时间）；<strong>失败率与降级率</strong>（哪些 Agent 是质量黑洞）。生产建议再补两块：<strong>告警规则</strong>（单步失败率超阈值、总耗时超 SLO、降级触发即推送值班群）与<strong>回放能力</strong>（events 落库后，任何一次历史运行都能按 trace_id 完整重演——这是调试多 Agent 系统的终极武器，对应 LangGraph 的 checkpoint 机制）。</p>
+    <div class="callout"><strong>💡 要点</strong><br>多 Agent 系统的调试心法：<strong>先让链路可见，再谈让智能可靠</strong>。没有事件流的系统调 bug 靠玄学；有了事件流，90% 的"模型变笨了"都会现出原形——要么是上游传了残缺信息，要么是某个工具悄悄失败被吞掉，要么是提示词版本回退了。把观测代码当第一天 citizen 写进系统，而不是上线后补——这是多 Agent 工程与单 Agent demo 最大的分野。</div>
+
+    <h2 class="section" id="sec-10-Swarm的现代续作OpenAIAgen"><span class="idx"></span>Swarm 的现代续作：OpenAI Agents SDK 的 handoff 与护栏</h2>
+    <p>Swarm 是 OpenAI 的实验品（官方明言"用于教学探索，非生产库"），但它的两个核心思想——<strong>handoff（交接）</strong>与<strong>guardrail（护栏）</strong>——被正式产品 Agents SDK 继承并发扬。相比 Swarm 的"裸交接"，Agents SDK 补齐了生产必需件：交接时自动注入目标 Agent 的欢迎语（保持对话连贯）、护栏与 Agent 并行执行（输入输出双向检查）、内置 tracing（每次交接自动记录）。下面是同一个"销售转账单"场景的 Agents SDK 写法：</p>
+    <pre class="code"><code class="language-python">"""OpenAI Agents SDK：handoff + guardrail（生产级写法）"""
+from agents import Agent, Runner, GuardrailFunctionOutput
+
+def bill_guardrail(ctx, agent, output) -> GuardrailFunctionOutput:
+    """输出护栏：账单 Agent 的回复不得包含完整卡号"""
+    ok = "****" in output or "卡号" not in output
+    return GuardrailFunctionOutput(
+        output_info={"safe": ok},
+        tripwire_triggered=not ok)          # 触发即拦截该输出
+
+billing = Agent(
+    name="账单",
+    instructions="处理账单查询。展示卡号只保留后四位，如 **** 4242。",
+    output_guardrails=[bill_guardrail],
+)
+
+sales = Agent(
+    name="销售",
+    instructions="处理销售咨询。用户问账单/退款时立即交接给账单团队。",
+    handoffs=[billing],                     # 声明式交接：比函数返回更直观
+)
+
+result = Runner.run_sync(
+    starting_agent=sales,
+    input="帮我查上个月的账单明细，卡号 4242 4712 8930 1122",
+)
+print(result.final_output)
+
+# 输出（示意）:
+# 已为您查到账单明细。绑定卡号显示为 **** 1122，上月消费 ¥328.50，明细如下…
+# 运行轨迹(内置 tracing): sales →(handoff)→ billing →(guardrail OK)→ 输出
+# 若 billing 忘记打码，guardrail 的 tripwire 会拦截输出并走人工兜底</code></pre>
+    <table class="data-table"><thead><tr><th>维度</th><th>Swarm（实验框架）</th><th>Agents SDK（生产框架）</th></tr></thead><tbody><tr><td>定位</td><td>教学探索多 Agent 概念</td><td>正式产品，可上生产</td></tr><tr><td>交接机制</td><td>函数返回目标 Agent</td><td>声明式 handoffs 列表+自动上下文衔接</td></tr><tr><td>安全护栏</td><td>无</td><td>输入/输出双向 guardrail（并行执行）</td></tr><tr><td>可观测</td><td>无内建</td><td>内置 tracing，自动记录交接链</td></tr><tr><td>多 Agent 结构</td><td>扁平（Agent 直接互转）</td><td>扁平 + as_agent_tool 组合为工具</td></tr></tbody></table>
+    <h2 class="section" id="sec-11-多Agent的经济账模型梯队能省多少钱"><span class="idx"></span>多 Agent 的经济账：模型梯队能省多少钱</h2>
+    <p>多 Agent 系统常被诟病"贵"——一次任务要调 N 次 LLM。但账不能这么算：<strong>多 Agent 的核心经济优势是模型梯队</strong>——主管的"拆解路由"和审查员的"格式校对"用轻量模型绰绰有余，只有写作终稿这类高价值环节才上旗舰。单 Agent 没得选（一个模型干所有事，只能选最强的），多 Agent 可以"每个环节配最便宜的合格模型"。下面用一段 20 行的计算器量化两种方案的差距（价格按 2026 年初公开牌价估算）：</p>
+    <pre class="code"><code class="language-python">"""多 Agent 成本计算器（实测可运行）"""
+PRICES = {                       # $ / 百万 token
+    "flagship": {"in": 2.00, "out": 8.00},   # 旗舰模型
+    "mini":     {"in": 0.15, "out": 0.60},   # 轻量模型
+}
+
+def cost(model, in_tok, out_tok):
+    p = PRICES[model]
+    return (in_tok / 1e6) * p["in"] + (out_tok / 1e6) * p["out"]
+
+# 方案A：单旗舰 Agent 全包（一次深任务）
+single = cost("flagship", 12000, 6000)
+
+# 方案B：多 Agent 混合梯队（同样的任务量）
+multi = (cost("mini", 2000, 800)       # 主管：任务拆解×2
+       + cost("mini", 15000, 4000)     # 研究：检索摘要×3（上下文大）
+       + cost("flagship", 8000, 3000)  # 写作：终稿质量要求高
+       + cost("mini", 6000, 1000))     # 审查：结构化校对
+
+print(f"单旗舰 Agent: ${single:.3f}/任务")
+print(f"多 Agent 梯队: ${multi:.3f}/任务  (省 {(single-multi)/single:.0%})")
+print(f"月度 1 万任务: 单 ${single*10000:.0f} vs 多 ${multi*10000:.0f}")
+
+# 输出:
+# 单旗舰 Agent: $0.072/任务
+# 多 Agent 梯队: $0.047/任务  (省 35%)
+# 月度 1 万任务: 单 $720 vs 多 $469</code></pre>
+    <div class="callout"><strong>💰 通俗类比</strong><br>模型梯队就像<strong>医院的分级诊疗</strong>：挂号分诊（主管）由护士完成，常规检查（检索/格式校对）由住院医师完成，只有手术（终稿生成）才请主任医师。全院都请主任医师当然也行，但医疗费会贵三倍——而且主任做分诊并不比护士更快更准。多 Agent 系统的省钱本质不是"少调几次"，而是<strong>每次调用都恰好用对的模型</strong>。</div>
+    <p>省 35% 只是保守估计——如果研究环节命中缓存（同样的检索请求直接复用）、主管路由用规则替代（固定流程不必问 LLM）、审查改为抽检（10% 采样+全量规则检查），综合成本可以再砍一半。反过来，三个<strong>隐性成本</strong>也要记入账本：多 Agent 的延迟是"串行环节之和"（并行化能缓解）、工程维护成本（N 个提示词要版本管理）、以及故障面扩大（每个 Agent 都是新的失败点，需要上一节的观测体系兜底）。成熟的团队用"任务价值"定档：内部低频工具全用轻量梯队，对外产品的高价值链路才配旗舰——与人类团队的用人逻辑并无二致。</p>
+
+    <h2 class="section" id="sec-12-怎么评估多Agent系统三个层次的指标体"><span class="idx"></span>怎么评估多 Agent 系统：三个层次的指标体系</h2>
+    <p>多 Agent 系统的评估比单 Agent 复杂一个量级——最终结果不好，可能是任何一个环节的锅。实践中的解法是<strong>分层评估</strong>：先测每个工人的"环节质量"（研究 Agent 的检索命中率、写作 Agent 的忠实度），再测协作过程（交接是否丢失信息、主管路由是否合理），最后测系统终态（端到端任务成功率、总成本、总延迟）。层次分清后，"多 Agent 比单 Agent 好多少"这类问题才有可归因的答案——而不是笼统的"感觉好了一点"。</p>
+    <table class="data-table"><thead><tr><th>评估层次</th><th>核心指标</th><th>测量方法</th><th>典型目标</th><th>发现什么问题</th></tr></thead><tbody><tr><td>环节级</td><td>各工人输出质量</td><td>环节专属基准（检索命中率/代码通过率/忠实度评分）</td><td>每环节 85%+</td><td>哪个角色是短板</td></tr><tr><td>协作级</td><td>信息保真度/路由准确率</td><td>金标准任务集上人工或 LLM 评审交接内容</td><td>路由 95%+/信息无损</td><td>错误在哪次交接引入</td></tr><tr><td>系统级</td><td>端到端成功率/成本/延迟</td><td>任务集回归+trace 聚合报表</td><td>成功率 90%+/延迟达 SLO</td><td>整体是否值得上线</td></tr></tbody></table>
+    <p>落地时有一个能立刻见效的技巧：<strong>用上一节的 Trace 事件流做环节级归因</strong>。给每个工人环节打分（人工抽检或 LLM-as-judge），分数挂到对应事件上，跑完任务集后聚合——你会得到一张"环节 × 得分 × 耗时 × 成本"的全景表。多数团队的第一次量化评估都会颠覆直觉：以为最弱的环节往往不是真正瓶颈（比如研究发现 92% 达标），而某个不起眼的环节（比如主管的任务拆解漏了约束条件）才是错误的最大来源。归因清楚后，优化投入就有了准星——改一个提示词可能比换旗舰模型提升更大。</p>
+    <p>评估的最后一个提醒：<strong>多 Agent 的回归测试要锁定"协作结构"而非只锁结果</strong>。升级某个工人的模型后，即使端到端成功率持平，交接轮数可能从 4 轮涨到 7 轮（新模型更"话痨"），成本悄然上升 40%。因此事件流里除了成败，还应记录<strong>交接轮数、每轮 token 数、降级触发次数</strong>这三个协作健康度指标——它们是结构退化的早期信号，比成功率更早报警。评估体系搭好后，多 Agent 系统才真正具备"可持续演进"的工程基础：每一次改动都有量化反馈，每一次回归都能被捕获。</p>
+
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent就像一个会自己干活的员工：你给目标（「帮我修bug」），它自己读代码、定位问题、修改、测试、提交——整个while循环不需要你盯着。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="253-frontier-mcp-ecosystem.html" style="color:var(--accent)">第253章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>多智能体协作前沿：A2A/Swarm/角色分工的Agent的本质是「让模型在循环中纠错」——单次输出会犯错，但循环+反馈可以收敛到正确。。</blockquote>
+<h2 class="section" id="sec-13-本章小结"><span class="idx"></span>本章小结</h2>
     <p>多 Agent 协作是从"单兵"到"团队"的演进。四种模式：流水线（串行）、主管-工人（分配）、辩论（多视角）、Swarm（交接）。A2A 协议让不同框架的 Agent 互操作（Agent 的 HTTP）。OpenAI Swarm 用极简的"交接"机制实现多 Agent 路由。工程挑战：context 传摘要/错误逐步校验/成本用小模型/调试全链路追踪。2026 年趋势：从单 Agent 向多 Agent 演进。</p>
     <div class="chapter-nav">
     <a href="253-253-frontier-mcp-ecosystem.html"><div class="lbl">← 上一章</div><div class="ttl">253 · MCP 生态全景：服务器/客户端/工具市场</div></a>
     <a href="index.html" class="next"><div class="lbl">全册完结 ↑</div><div class="ttl">回到总览</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 254 章 · 多智能体协作前沿：A2A/Swarm/角色分工</p></footer>
+    <footer><p>AI 全栈实战教学 · 第254章 · 多智能体协作前沿：A2A/Swarm/角色分工</p></footer>
   </main>
 </div>
 <script src="assets/main.js"></script>

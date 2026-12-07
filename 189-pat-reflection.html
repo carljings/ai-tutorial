@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Reflection 自我反思：让 agent 批判并改进自己 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Reflection 自我反思：让 agent 批判并改进自己",
+  "description": "Reflection 自我反思：让 agent 批判并改进自己——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,17 +323,17 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 213 章 · Agent 设计模式</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第189章 · Agent 设计模式</span>
     <h1>Reflection 自我反思</h1><p class="lead">从错误中学习的 agent</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>人类会反思，agent 也需要</h2>
+    <h2 class="section" id="sec-1-人类会反思agent也需要"><span class="idx"></span>人类会反思，agent 也需要</h2>
     <p>人做完一件事后会复盘："哪里做得好、哪里可以改进、下次怎么做得更好"。Reflection 模式让 agent 也具备这个能力——它生成一个答案后，不是直接返回，而是先自我批判，发现问题就修正，直到质量达标或达到上限。这就是 Reflexion 论文的核心思想。</p>
-    <h2><span class="idx"></span>Reflection 的循环</h2>
+    <h2 class="section" id="sec-2-Reflection的循环"><span class="idx"></span>Reflection 的循环</h2>
     <p>Reflection 在 ReAct/Plan-Execute 的基础上增加了一个"反思"环节：</p>
     <table class="data-table"><thead><tr><th>阶段</th><th>做什么</th><th>产出</th></tr></thead><tbody><tr><td>Act</td><td>执行任务，生成初版结果</td><td>初版答案/代码/方案</td></tr><tr><td>Evaluate</td><td>评估结果：对不对、好不好</td><td>评分 + 问题列表</td></tr><tr><td>Reflect</td><td>反思：为什么有问题、怎么改</td><td>反思笔记（verbal feedback）</td></tr><tr><td>Retry</td><td>根据反思重新生成</td><td>改进版结果</td></tr></tbody></table>
     <p>关键在 Reflect 阶段：agent 不只是说"这个不对"，而是生成具体的、可操作的改进建议——"函数 X 没处理空输入导致崩溃，应该加个 guard"。这个反思笔记会加入下一轮的上下文，指导改进。多轮之后，结果质量显著提升。</p>
-    <h2><span class="idx"></span>Reflection 的代码骨架</h2>
+    <h2 class="section" id="sec-3-Reflection的代码骨架"><span class="idx"></span>Reflection 的代码骨架</h2>
     <pre class="code"><code class="language-python">def reflection_agent(task, llm, max_trials=3):
     """带自我反思的 agent。"""
     reflections = []  # 累积的反思笔记
@@ -344,9 +356,9 @@
 
     return result  # 达到上限，返回最好的版本</code></pre>
     <div class="callout"><strong>💡 要点</strong><br>Reflection 的威力在于"累积学习"——每轮的反思都进入上下文，agent 不会犯同样的错。Reflexion 论文（Shinn et al. NeurIPS 2023）的数据：在 HumanEval 编程基准上，Reflexion + GPT-4 达到约 91% 通过率，而单次 GPT-4 基线约 80%——零权重更新、纯靠"口头反思"就提升了 11 个百分点。代价是多次 LLM 调用带来的延迟和成本。</div>
-    <h2><span class="idx"></span>Reflection 的两种评估方式</h2>
+    <h2 class="section" id="sec-4-Reflection的两种评估方式"><span class="idx"></span>Reflection 的两种评估方式</h2>
     <p>Reflection 的 Evaluate 阶段有两种实现。第一种是"自评"——让 LLM 自己判断结果好不好（适合没有客观标准的任务，如写作）。第二种是"外部反馈"——用测试用例、编译器、linter 等客观信号判断（适合编程等有明确对错的任务）。外部反馈比自评更可靠，因为 LLM 自评有时会"自我感觉良好"。</p>
-    <h2><span class="idx"></span>自我批评 prompt 模板：让反思更犀利</h2>
+    <h2 class="section" id="sec-5-自我批评prompt模板让反思更犀利"><span class="idx"></span>自我批评 prompt 模板：让反思更犀利</h2>
     <p>Reflection 的质量很大程度上取决于 Reflect 阶段的 prompt——你让 LLM 怎么反思，它就反思出什么。模糊的反思指令（"看看哪里有问题"）只会得到套话（"整体不错，可以更详细"）；精确的反思模板能逼出具体的、可操作的批评。下面是经过验证的自我批评 prompt 模板，按任务类型分类。</p>
     <pre class="code"><code class="language-text">自我批评 prompt 模板（按任务分类）
 
@@ -381,7 +393,7 @@
 4. 结论：结论真的从前提推出吗？有过度概括吗？
 5. 反例：能构造一个反例推翻这个结论吗？</code></pre>
     <p>这些模板的共同设计原则：① <strong>明确角色</strong>（审查员/编辑/找茬者）——给 LLM 一个"挑剔"的人格，它才会真的挑刺而不是客气；② <strong>分维度检查</strong>（正确性/效率/可读性...）——把模糊的"好不好"拆成具体的检查项，避免笼统评价；③ <strong>要求分级输出</strong>（严重/建议/已好）——区分"必须改"和"可选改"，避免把精力浪费在细枝末节上；④ <strong>要求具体而非套话</strong>——"第 12 行的 for 循环没处理空列表"远好过"有些地方考虑不周"。</p>
-    <h2><span class="idx"></span>Reflexion 框架实战：让 agent 从失败中累积学习</h2>
+    <h2 class="section" id="sec-6-Reflexion框架实战让agent从"><span class="idx"></span>Reflexion 框架实战：让 agent 从失败中累积学习</h2>
     <p>Reflexion 论文（Shinn et al.）的核心创新是"用语言反馈代替梯度更新"——agent 不更新权重，而是把每次失败的反思写成"语言强化笔记"，累积进上下文，下次执行时避开同样的坑。下面用 Python 实现一个完整的 Reflexion 循环，展示自我反思如何逐步提升代码质量。</p>
     <pre class="code"><code class="language-python"># Reflexion 框架：通过语言反思累积改进（无权重更新）
 from dataclasses import dataclass, field
@@ -456,7 +468,7 @@ tests = [
 ]
 result = agent.solve(task, tests)
 print(f"\n最终通过率：{result['score']:.0%}（{result['trials']} 次迭代）")</code></pre>
-    <h2><span class="idx"></span>迭代改进示例：看反思如何逐轮提升质量</h2>
+    <h2 class="section" id="sec-7-迭代改进示例看反思如何逐轮提升质量"><span class="idx"></span>迭代改进示例：看反思如何逐轮提升质量</h2>
     <p>上面的 Reflexion agent 实际跑起来会是什么样？下面模拟一个典型的迭代过程，展示每一轮的代码、失败原因和反思——你能直观看到"累积的反思记忆"如何引导 agent 避开之前的坑。</p>
     <pre class="code"><code class="language-text">迭代改进全过程（MinStack 任务）
 
@@ -522,7 +534,7 @@ print(f"\n最终通过率：{result['score']:.0%}（{result['trials']} 次迭代
       对关键代码（如库的核心函数）很值——一次写对比反复调试更省时间。</code></pre>
     <div class="callout"><strong>💡 关键洞察</strong><br>Reflexion 的威力来自<strong>反思的累积性</strong>：第 N 轮的 agent 带着前 N-1 轮所有反思的"教训"，相当于一个越来越有经验的工程师。这和人类"做错一次就记住"的学习机制一致。但要注意它的局限：① 反思是"语言级"的，无法修正模型本身的能力天花板（如果模型根本不会某算法，反思也救不了）；② 成本是线性的（N 轮 = N 倍调用）；③ 反思有时会"钻牛角尖"（在错误方向上越反思越偏），所以要有客观的外部评估（测试用例）作为锚点，不能纯靠自评。</div>
     
-    <h2><span class="idx"></span>Reflection 的代价控制：何时反思、反思多深</h2>
+    <h2 class="section" id="sec-8-Reflection的代价控制何时反思反"><span class="idx"></span>Reflection 的代价控制：何时反思、反思多深</h2>
     <p>Reflection（自我反思）能显著提升 agent 输出质量，但它有成本——每次反思都要额外调一次模型、额外消耗 token、额外增加延迟。无脑反思（每步都反思、反思到满意为止）会让成本和延迟翻几倍，性价比反而下降。工程上必须回答两个问题：什么时候该反思？反思到什么深度停下来？</p>
 <p>何时反思的核心是<strong>"只在值得的地方反思"</strong>。三类场景值得反思：高风险步骤（错了代价大，如发钱、删数据）、低置信度输出（模型自己都不确定）、用户明确要求复核。不值得反思的场景：低风险步骤（错了无伤大雅）、高置信度输出（反思多半也是浪费）、时间敏感场景（反思的延迟不可接受）。可以用一个简单的"反思预算"——每个会话最多反思 N 次，把额度花在最值的地方。</p>
 <p>反思深度指"反思发现问题后，是简单修补还是推倒重来"。简单问题（错别字、格式）只需浅反思+小修补。复杂问题（逻辑错误、方向偏差）需要深反思+大改甚至重做。判断深度的信号是"问题的影响范围"——只影响当前步骤就浅修，影响后续多步就深改。关键是避免"反思嵌套"（反思自己的反思），这会指数级增加成本且收益递减，硬性限制反思只做一层。</p>
@@ -574,7 +586,7 @@ for step in plan:
         elif depth == "shallow": patch(result, issues)
         budget.used[session] = budget.used.get(session,0) + 1</code></pre>
 
-    <h2><span class="idx"></span>反思的偏差：自我评估的可靠性边界</h2>
+    <h2 class="section" id="sec-9-反思的偏差自我评估的可靠性边界"><span class="idx"></span>反思的偏差：自我评估的可靠性边界</h2>
     <p>Reflection 的隐含假设是"模型的自我评估是可信的"。但这个假设并不总成立——模型评估自己的输出时存在系统性偏差，盲目信任反思会引入新的错误来源。理解这些偏差，才能设计出更可靠的反思机制。</p>
 <p>最常见的偏差是<strong>"确认偏差"</strong>。模型倾向于认为自己刚产出的内容是对的，反思时往往只发现表面问题（错别字、格式）而漏掉深层问题（逻辑错误）。表现是反思后说"看起来没问题"，但其实有大 bug。缓解方法是让反思换个视角——不是问"这有什么问题"，而是问"假设这有问题，最可能错在哪""一个严格的审查者会怎么批评"。视角转换能打破确认偏差。</p>
 <p>第二个偏差是<strong>"过度自信"</strong>。模型对低质量输出也常给出高置信度，反思时倾向于"我觉得没问题"而非"我不确定"。缓解是用外部信号校准——如果有测试用例、有规则检查、有历史对照，用这些客观信号辅助判断，而非只信模型的主观评估。第三个偏差是<strong>"反思一致性"</strong>——同一份输出，不同时间反思可能得到不同结论。缓解是多次反思取共识（多次都指出的问题才信），降低随机噪声。</p>
@@ -621,20 +633,37 @@ class RobustReflector:
         # 模型自信但外部检查不过 → 降置信度
         if model_conf > 0.8 and not external_pass:
             return 0.4, "外部检查未通过，置信度下调"
-        return model_conf, "model+external 一致"</code></pre>
+        return model_conf, "model+external 一致"
+# 输出: 无直接输出（仅定义了 类 RobustReflector 和 函数 reflect/calibrated_confidence，需调用后才产生结果）</code></pre>
     <p>从学术界视角看，这些模式不是"发明"出来的，而是从人类认知科学里"翻译"过来的。ReAct 对应人类的"边想边做"——我们不是想完所有步骤才开始行动，而是想一步做一步，根据结果调整。Plan-and-Execute 对应"先规划后执行"——做复杂任务前先列计划。Reflection 对应"复盘"——做完后反思哪里可以更好。这种"认知科学→AI 实现"的映射，是 Agent 设计模式的深层逻辑——好的 AI 行为模式，往往和高效的人类行为模式同构。</p>
     <p>实践中最重要的教训是：**不要迷信复杂模式**。很多团队上来就上 Tree of Thoughts、Multi-Agent 这些复杂模式，结果延迟高、成本高、调试难，效果还不如简单的 ReAct。模式选择应该从简单开始——先试 ReAct（最简单），不够再试 Plan-Execute，再不够才考虑 ToT/Multi-Agent。复杂模式的边际收益递减，但延迟和成本的边际代价递增。80% 的场景 ReAct + 好的工具集就够了。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent设计模式就像武术套路：ReAct是「出招前想一想」，Plan-Execute是「先规划再打」，Reflection是「打完复盘」，Multi-Agent是「多人配合」——不同场景用不同套路。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="187-pat-react.html" style="color:var(--accent)">第187章</a></li>
+    <li><a href="188-pat-plan-execute.html" style="color:var(--accent)">第188章</a></li>
+    <li><a href="190-pat-tot.html" style="color:var(--accent)">第190章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>Reflection 自我反思：让 agent 批判并改进自己的Agent设计模式是前人踩坑的结晶——没有最好的模式，只有最适合场景的模式。从ReAct起步，按需引入更复杂的模式。。</blockquote>
+<h2 class="section" id="sec-10-本章小结"><span class="idx"></span>本章小结</h2>
     <p>Reflection 让 agent 从"一次性输出"进化为"迭代改进"。Act → Evaluate → Reflect → Retry 的循环，让 agent 像人一样从错误中学习。这是提升 agent 可靠性的关键模式——尤其在编程、数学等有明确对错的领域，反思 + 外部反馈（测试/编译）能把成功率提升一个台阶。</p>
     <div class="chapter-nav">
     <a href="188-pat-plan-execute.html"><div class="lbl">← 上一章</div><div class="ttl">188 · Plan-and-Execute：先规划再执行的两段式</div></a>
     <a href="190-pat-tot.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">190 · Tree of Thoughts：像下棋一样探索多条推理路径</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 213 章 · Reflection 自我反思：让 agent 批判并改进自己</p></footer>
+    <footer><p>AI 全栈实战教学 · 第189章 · Reflection 自我反思：让 agent 批判并改进自己</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

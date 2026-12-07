@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OpenCode 与 MCP 协议 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "OpenCode 与 MCP 协议",
+  "description": "OpenCode 与 MCP 协议——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 36 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 151 · Agent 源码深挖系列</span>
       <h1>OpenCode 的 MCP 集成<br>stdio / SSE 传输与三类能力接入</h1>
       <p class="lead">MCP（Model Context Protocol）是 Anthropic 在 2024 年底提出的开放协议，目标是让 Agent 以统一方式接入外部能力——数据库、浏览器、Slack、GitHub……OpenCode 是最早一批深度集成 MCP 的开源 Agent。本章我们拆解 OpenCode 是如何管理 MCP server 配置、如何处理 stdio 与 SSE 两种传输、又是如何把 MCP 的 tool / resource / prompt 三类能力映射进自己的 Agent 循环的。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="what-is-mcp"><span class="idx">★</span> 一、MCP 到底解决了什么问题</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>OpenCode 与 MCP 协议的读Agent源码的价值不在于学API，而在于学「别人怎么解决工程问题」——错误恢复、上下文管理、权限控制的思路可以直接复用到你的项目。。</blockquote>
+<h2 class="section" id="what-is-mcp"><span class="idx">★</span> 一、MCP 到底解决了什么问题</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -363,7 +384,7 @@
     }
   }
 }</code></pre>
-    <p>每个 MCP server 用一个 key（如 "filesystem"）作为标识，OpenCode 内部用它给工具加前缀（<code>mcp__filesystem__read_file</code>），避免和内置工具或其他 MCP server 的同名工具冲突。配置项里 <code>type</code> 决定传输方式，<code>env</code> 用于把环境变量传给子进程（比如 GitHub token），<code>headers</code> 用于 SSE 的鉴权。</p>
+    <p>每个 MCP server 用一个 key（如 "filesystem"）作为标识，OpenCode 内部用它给工具加前缀（<code>mcp__filesystem__read_file</code></pre>），避免和内置工具或其他 MCP server 的同名工具冲突。配置项里 <code>type</code> 决定传输方式，<code>env</code> 用于把环境变量传给子进程（比如 GitHub token），<code>headers</code> 用于 SSE 的鉴权。</p>
 
     <h2 class="section" id="transports"><span class="idx">★</span> 三、stdio vs SSE：两种传输的本质差异</h2>
     <p>MCP 目前定义了两种传输：stdio 和 SSE（实际上 2025 年后的规范也引入了 streamable HTTP，但核心思想类似）。OpenCode 两者都支持，但它们的运行模型截然不同。</p>
@@ -547,7 +568,7 @@ async def call_tool(name: str, arguments: dict):
 if __name__ == "__main__":
     import asyncio
     asyncio.run(server.run_stdio())
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 list_tools/call_tool，需调用后才产生结果）</code></pre>
 
     <p>MCP 的核心价值是<strong>解耦工具实现与 Agent 宿主</strong>。一个 MCP server 可以被任何支持 MCP 的客户端（OpenCode、Claude Desktop、Cursor）复用，工具逻辑只写一次。这比每个 Agent 各自实现一套工具插件扩展性强得多——这也是 MCP 成为事实标准的原因。</p>
 
@@ -621,7 +642,14 @@ class AgentLoop:
     </ul>
     <p>下一章（152 章）是 OpenCode 系列的最后一篇——会话管理。我们会看到 OpenCode 如何用 JSONL 日志把整个会话持久化下来，让你关掉终端、第二天回来还能从断点继续。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="150-agent-opencode-context.html" style="color:var(--accent)">第150章</a></li>
+    <li><a href="152-agent-opencode-session.html" style="color:var(--accent)">第152章</a></li>
+    
+    </ul>
 </main>
 
 </div>

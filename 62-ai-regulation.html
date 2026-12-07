@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 法规与合规 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 法规与合规",
+  "description": "AI 法规与合规——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-compliance"><span class="idx">★</span> 一、为什么技术人必须懂合规</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="why-compliance"><span class="idx">★</span> 一、为什么技术人必须懂合规</h2>
     <p>很多工程师对法规有天然的抵触，觉得「这是限制创新」。但在 AI 领域，合规无知是致命的。举几个真实案例：</p>
     <ul>
       <li>2024 年，意大利数据保护局率先封禁 ChatGPT，原因是隐私合规问题，OpenAI 不得不紧急整改才解封。</li>
@@ -409,7 +425,8 @@ compliance_checklist_china = {
 }
 
 # 每一项都有对应的违规后果：警告、罚款、下架整改
-# 实际操作中，算法备案通常需要 2-6 个月，要提前规划</code></pre>
+# 实际操作中，算法备案通常需要 2-6 个月，要提前规划
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h3 class="section">3.2 实操要点</h3>
     <p>在国内做生成式 AI，最耗时的是算法备案和安全评估。建议产品立项时就启动备案流程，因为审核周期长。内容安全是技术重点——必须在模型输出前加一层安全过滤，拦截违法有害内容。这块有成熟的开源方案（如敏感词库、内容分类模型），但必须结合业务场景定制。</p>
@@ -453,7 +470,8 @@ scenarios = {
         "美国": "各州不同（CCPA/CPRA 在加州最严）",
         "工程对策": "首屏提示 + 颗粒度授权 + 数据删除接口",
     },
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="checklist"><span class="idx">★</span> 六、通用合规 Checklist</h2>
     <p>不管在哪个法域，AI 应用上线前都应该过一遍这份通用 checklist：</p>
@@ -491,7 +509,8 @@ checklist = {
 
 # 使用建议：产品立项时就把这份 checklist 跑一遍
 # 把合规要求转化为技术任务，进入开发 backlog
-# 上线前再做一次完整审查，签字确认</code></pre>
+# 上线前再做一次完整审查，签字确认
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="privacy-by-design"><span class="idx">★</span> 七、Privacy by Design：把合规写进代码</h2>
     <p>最高级的合规不是事后审查，而是从设计阶段就把合规要求嵌入系统。这叫 Privacy by Design（隐私保护设计）。几个工程实践：</p>
@@ -525,7 +544,8 @@ class PrivacyAwareLLMService:
         """响应用户的数据删除请求（GDPR/PIPL 要求）。"""
         self.log_db.delete_by_user(user_id)
         self.cache.invalidate_user(user_id)
-        return {"status": "deleted", "user_id": user_id}</code></pre>
+        return {"status": "deleted", "user_id": user_id}
+# 输出: 无直接输出（仅定义了 类 PrivacyAwareLLMService 和 函数 process_request/delete_user_data，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="deep62"><span class="idx">深</span> 全球 AI 法规对照与合规落地</h2>
 
@@ -534,7 +554,7 @@ class PrivacyAwareLLMService:
     <h3>按风险分级的合规自查</h3>
     <p>多数法规按风险分级监管。先判断你的产品属于哪一级，再对应履行义务。下面是一个风险分级自查脚本。</p>
 
-    <pre><code>def classify_risk(features):
+    <pre><code class="language-python">def classify_risk(features):
     """按 EU AI Act 思路做风险分级自查。"""
     if features.get("管控关键基础设施") or features.get("影响基本权利"):
         return "不可接受风险", "禁止或极严格监管"
@@ -569,7 +589,7 @@ print(f"风险等级: {level}\n合规义务: {duty}")
     <p>合规落地的工程化，这些问题最实际。</p>
     <h3>Q1：我的 AI 产品需要做「安全评估」吗？</h3>
     <p><strong>中国法规下，具有舆论属性或社会动员能力的生成式 AI 需做安全评估并备案</strong>。判断标准：是否面向公众、是否影响公共意见、是否涉及新闻/教育/医疗等敏感领域。即便不强制，做安全评估也是<strong>降低合规风险的自保</strong>：记录评估过程、内容过滤机制、风险应对预案。工程上要建立<strong>内容安全审核能力</strong>（敏感词库+语义过滤+人工审核流程）和<strong>用户反馈/举报处理机制</strong>。建议<strong>早期咨询专业法务</strong>，别上线后才发现需要补做，那时改造成本高。</p>
-    <pre><code># 合规自查清单
+    <pre><code class="language-python"># 合规自查清单
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -612,7 +632,17 @@ demo()</code></pre>
          
     </section>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="61-redteam-handbook.html" style="color:var(--accent)">第61章</a></li>
+    <li><a href="63-ai-investment.html" style="color:var(--accent)">第63章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>AI 法规与合规的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

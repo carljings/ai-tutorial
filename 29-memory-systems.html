@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>29 · LLM 记忆系统深度 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "29",
+  "description": "29——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,7 +323,7 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero">
       <span class="eyebrow">◆ CHAPTER 29 · 专题深度</span>
       <h1>LLM 记忆系统深度<br>让 AI 拥有持久记忆</h1>
@@ -319,7 +331,11 @@
       <div class="meta"><span class="chip">阅读约 30 分钟</span><span class="chip">难度 ★★★★</span><span class="chip">前置：第 05、07 章</span></div>
     </section>
 
-    <h2 class="section" id="cognitive-model"><span class="idx">★</span> 借鉴人脑：记忆的认知模型</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="cognitive-model"><span class="idx">★</span> 借鉴人脑：记忆的认知模型</h2>
     <p>AI 记忆系统的设计大量借鉴认知科学，把人脑的记忆机制映射到工程：</p>
     <table>
       <thead><tr><th>认知科学</th><th>AI 工程对应</th><th>特征</th></tr></thead>
@@ -349,7 +365,7 @@
 
     <h2 class="section" id="read-write"><span class="idx">02</span> 记忆的读写循环</h2>
     <div class="code-title">memory_system.py —— 完整的读写记忆循环</div>
-    <pre><code><span class="c">"""
+    <pre><code class="language-python"><span class="c">"""
 memory_system.py —— 带重要性判断、去重、检索的记忆系统
 """</span>
 <span class="k">class</span> <span class="t">SmartMemory</span>:
@@ -390,7 +406,7 @@ memory_system.py —— 带重要性判断、去重、检索的记忆系统
 
     <h2 class="section" id="challenges"><span class="idx">03</span> 记忆的四大挑战</h2>
     <div class="grid cols-2">
-      <div class="card"><span class="ic">📦</span><h4>记忆爆炸</h4><p>记太多 → 检索慢、噪音多。解法：重要性过滤、定期压缩、遗忘。</p></div>
+      <div class="card"><span class="ic">📦</span><h3>记忆爆炸</h4><p>记太多 → 检索慢、噪音多。解法：重要性过滤、定期压缩、遗忘。</p></div>
       <div class="card"><span class="ic">⚔️</span><h4>记忆冲突</h4><p>「用户喜欢简洁」vs「用户要详细」。解法：置信度、时间戳、冲突检测。</p></div>
       <div class="card"><span class="ic">🕐</span><h4>时效性</h4><p>旧记忆可能过时。解法：时效衰减、主动更新、TTL 过期。</p></div>
       <div class="card"><span class="ic">🔒</span><h4>隐私</h4><p>不该记的（敏感/临时）被记住。解法：选择性记忆、用户可删、遗忘权。</p></div>
@@ -417,7 +433,7 @@ memory_system.py —— 带重要性判断、去重、检索的记忆系统
     </table>
     <p>下面给出一份基于 <strong>pgvector</strong> 的可落地的长期记忆存储抽象，把上一节的「相关性×重要性×时效」直接写进 SQL 检索，由数据库一次性算分。</p>
     <div class="code-title">long_term_memory.py —— 基于 pgvector 的持久化记忆</div>
-    <pre><code><span class="k">import</span> time, json, asyncio
+    <pre><code class="language-python"><span class="k">import</span> time, json, asyncio
 <span class="k">import</span> asyncpg            <span class="c"># pip install asyncpg</span>
 
 CREATE_SQL = <span class="s">"""
@@ -503,7 +519,7 @@ CREATE INDEX ON memory (user_id, importance DESC);
     </table>
     <p>下面是分层检索的一个典型陷阱：用户问「上次提到的那个项目怎么样了」，<strong>事实层（语义记忆）查不到，必须去情景层找历史事件</strong>。把两类记忆混在一个表里、用同一套 embedding 检索，恰恰是新手最常踩的坑。</p>
     <div class="code-title">hybrid_retrieval.py —— 语义 + 情景双通道</div>
-    <pre><code><span class="k">async</span> <span class="k">def</span> <span class="f">hybrid_recall</span>(memory, user_id, query, llm, top_k=<span class="n">5</span>):
+    <pre><code class="language-python"><span class="k">async</span> <span class="k">def</span> <span class="f">hybrid_recall</span>(memory, user_id, query, llm, top_k=<span class="n">5</span>):
     <span class="s">"""先做意图分类，决定从哪个通道召回，再合并"""</span>
     intent = llm(<span class="s">"判断查询属于 fact（问事实/偏好）还是 event（问上次/那次发生的事），"</span>
                  <span class="s">"只回 fact 或 event："</span> + query).strip().lower()
@@ -529,7 +545,7 @@ CREATE INDEX ON memory (user_id, importance DESC);
     <h2 class="section" id="forget-mechanism"><span class="idx">08</span> 主动遗忘机制</h2>
     <p>第 04 节讲了「为什么要遗忘」，这里讲「<strong>怎么具体实现</strong>」。生产系统通常同时跑三种遗忘：被动衰减、定期压缩、显式 TTL。压缩这一步尤其关键——它不是简单删除，而是把 N 条旧记忆用 LLM 摘成 1 条，把信息密度提上去。</p>
     <div class="code-title">forget.py —— 衰减 + 压缩 + TTL 三重遗忘</div>
-    <pre><code><span class="k">async</span> <span class="k">def</span> <span class="f">passive_decay</span>(memory):
+    <pre><code class="language-python"><span class="k">async</span> <span class="k">def</span> <span class="f">passive_decay</span>(memory):
     <span class="s">"""每周跑一次：长期未命中的记忆 importance 衰减"""</span>
     <span class="k">await</span> memory.pool.execute(<span class="s">"""
         UPDATE memory SET importance = importance * 0.85
@@ -575,7 +591,7 @@ CREATE INDEX ON memory (user_id, importance DESC);
     <h3>记忆的写入策略：不是什么都该记</h3>
     <p>最差的记忆系统是把每轮对话都存进向量库——检索时全是噪声，有用信息被淹没。正确做法是<strong>写入前先判断“是否值得记”</strong>：只提取事实、偏好、决策这类稳定信息，过滤掉寒暄、临时查询。</p>
 
-    <pre><code>import json
+    <pre><code class="language-python">import json
 from openai import OpenAI
 client = OpenAI(base_url="https://api.z.ai/api/paas/v4", api_key="YOUR_KEY")
 
@@ -624,7 +640,7 @@ new = extract_memories("我叫张三，我对花生过敏，最近在减肥。")
     <p>给 Agent 加记忆听着美好，落地全是这些坑。</p>
     <h3>Q1：记忆越积越多，检索反而变差了，怎么办？</h3>
     <p>典型的<strong>记忆膨胀导致噪声淹没信号</strong>。解法是<strong>主动遗忘</strong>：TTL 过期（临时信息短命）、访问频次衰减（长期未命中的降权归档）、重要度评分（低价值记忆淘汰）。还要<strong>定期整理</strong>（合并重复、更新过时、提炼摘要）。关键认知：<strong>好的记忆系统会忘</strong>，像人一样——把不重要的淡忘，重要的才凸显。无脑全存的记忆库，不如精心管理的少量高质量记忆。</p>
-    <pre><code># 记忆重要度衰减与遗忘
+    <pre><code class="language-python"># 记忆重要度衰减与遗忘
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -649,7 +665,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">05</span> <h3>原理验证实验</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="28-coding-paradigm.html" style="color:var(--accent)">第28章</a></li>
+    <li><a href="30-product-design.html" style="color:var(--accent)">第30章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>29的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">05</span> <h3>原理验证实验</h3>
     <pre class="code"><code class="language-python"># 用代码验证本章的核心概念
 import torch
 import torch.nn.functional as F
@@ -695,9 +721,9 @@ for step in range(20):
       <a href="28-coding-paradigm.html"><div class="lbl">← 上一章</div><div class="ttl">28 · AI 编程范式</div></a>
       <a href="30-product-design.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">30 · AI 产品设计</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 29 章 · LLM 记忆系统深度</p><p>参考：MemGPT / Letta · Generative Agents · 认知科学</p></footer>
+    <footer><p>AI 全栈实战教学 · 第29章 · LLM 记忆系统深度</p><p>参考：MemGPT / Letta · Generative Agents · 认知科学</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

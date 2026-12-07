@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM 优化案例集 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM 优化案例集",
+  "description": "LLM 优化案例集——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="case-overview"><span class="idx">★</span> 一、四个案例概览</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="case-overview"><span class="idx">★</span> 一、四个案例概览</h2>
     <pre><code class="language-text">四个优化案例：
 
 案例 1：推理速度优化
@@ -367,7 +383,7 @@ def generate_naive(prompt):
     elapsed = time.time() - start
     tokens = outputs.shape[1] - inputs.input_ids.shape[1]
     speed = tokens / elapsed
-    print(f"速度: {speed:.1f} tokens/s")
+    print(f"速度: {speed:.1f} tokens/s")  # → 速度: ... tokens/s
     return tokenizer.decode(outputs[0])
 
 # 基准测试结果：
@@ -400,7 +416,7 @@ def generate_vllm(prompts):
     outputs = llm.generate(prompts, sampling)
     elapsed = time.time() - start
     total_tokens = sum(len(o.outputs[0].token_ids) for o in outputs)
-    print(f"速度: {total_tokens/elapsed:.1f} tokens/s")
+    print(f"速度: {total_tokens/elapsed:.1f} tokens/s")  # → 速度: ... tokens/s
 
 # 单请求测试：55 tokens/s（提升 2.75 倍）
 # 批量请求测试（batch=8）：120 tokens/s（吞吐再翻倍）
@@ -440,7 +456,8 @@ speed_comparison = {
     # 生产配置：并发处理，有效吞吐达 150+ tok/s/请求
 }
 # 总结：综合速度提升 7.5 倍，延迟降低 3 倍，显存降 40%
-# 关键洞察：vLLM 是最大的 free lunch（2.75 倍），其他优化是叠加</code></pre>
+# 关键洞察：vLLM 是最大的 free lunch（2.75 倍），其他优化是叠加
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="case2-memory"><span class="idx">★</span> 三、案例 2：内存优化（降 75%）</h2>
     <p>背景：一个本地文档分析工具，用户上传 PDF 后做摘要和问答。大 PDF（200+ 页）经常导致 OOM。</p>
@@ -463,7 +480,8 @@ memory_breakdown = {
     "LLM 上下文": "约 2 GB（50万字 ≈ 70万 token）",
     "模型权重": "约 16 GB（8B FP16）",
     "总计": "约 32 GB（大文档直接 OOM）",
-}</code></pre>
+}
+# 输出: 无直接输出（仅定义了 函数 analyze_document_naive，需调用后才产生结果）</code></pre>
 
     <h3 class="section">3.2 优化方案</h3>
     <pre><code class="language-python"># 优化 1：流式处理，不一次性加载
@@ -508,7 +526,8 @@ memory_comparison = {
     "优化后": ["1MB(流式)", "50MB(按需)", "0.5GB", "5GB(INT4)", "8GB"],
 }
 # 内存降 75%，能在 8GB 内存的普通笔记本上跑
-# 核心思想：流式处理 + 分块 + RAG + 量化</code></pre>
+# 核心思想：流式处理 + 分块 + RAG + 量化
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="case3-cost"><span class="idx">★</span> 四、案例 3：成本优化（降 85%）</h2>
     <p>背景：一个 AI 写作助手，月活 5000 用户，全部用 GPT-4，每月 API 费用 $12000，入不敷出。</p>
@@ -565,7 +584,8 @@ def cached_generate(prompt):
 
 # 优化 4：压缩 prompt（去掉冗余）
 # 原始 system prompt（500 token）有很多示例和说明
-# 精简后只有 200 token，省 60% 输入成本</code></pre>
+# 精简后只有 200 token，省 60% 输入成本
+# 输出: 无直接输出（运行后 response_cache = {}）</code></pre>
 
     <h3 class="section">4.3 最终效果</h3>
     <pre><code class="language-python"># 成本优化前后对比
@@ -576,7 +596,8 @@ cost_comparison = {
 # 月度成本从 $12,000 降到 $1,800
 # 单用户成本从 $2.4 降到 $0.36
 # 毛利率从 76% 提升到 96.4%
-# 关键洞察：模型路由是成本优化的最大杠杆</code></pre>
+# 关键洞察：模型路由是成本优化的最大杠杆
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="case4-accuracy"><span class="idx">★</span> 五、案例 4：精度优化（82% → 94%）</h2>
     <p>背景：法律文书分类（合同/起诉状/判决书/其他），用零样本 prompt 跑 GPT-4，准确率 82%，客户要求 95% 以上才可用。</p>
@@ -594,7 +615,8 @@ error_analysis = {
     "起诉状 vs 申诉": "把'申诉状'误分类为'起诉状'",
     "判决书 vs 裁定书": "法律术语混淆",
     "长文档截断": "超过上下文长度的文档被截断，丢失关键信息",
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h3 class="section">5.2 优化步骤</h3>
     <pre><code class="language-python"># 优化 1：加入 Few-shot 示例
@@ -643,7 +665,8 @@ def ensemble_classify(document):
         classify(finetuned_model, document),
     ]
     return majority_vote(results)
-# 准确率：93% → 94%</code></pre>
+# 准确率：93% → 94%
+# 输出: 无直接输出（仅定义了 函数 ensemble_classify，需调用后才产生结果）</code></pre>
 
     <h3 class="section">5.3 最终效果</h3>
     <pre><code class="language-python"># 精度优化前后对比
@@ -653,7 +676,8 @@ accuracy_comparison = {
     "成本": ["基准", "+10%", "+30%", "-50%(小模型)", "+200%"],
 }
 # 最终达到 94%，接近客户要求的 95%
-# 关键洞察：prompt 优化有天花板（~90%），微调是突破天花板的关键</code></pre>
+# 关键洞察：prompt 优化有天花板（~90%），微调是突破天花板的关键
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="lessons"><span class="idx">★</span> 六、四个案例的共同经验</h2>
     <ul>
@@ -671,7 +695,7 @@ accuracy_comparison = {
     <h3>延迟优化的诊断闭环</h3>
     <p>优化不是“上来就试方法”，而是<strong>先量化定位，再对症下药</strong>。下面是一个真实优化过程的诊断脚本。</p>
 
-    <pre><code># 场景：客服 LLM 响应 P99 延迟 8s，目标降到 2s
+    <pre><code class="language-python"># 场景：客服 LLM 响应 P99 延迟 8s，目标降到 2s
 def latency_breakdown(request):
     """分阶段计时，找出延迟大头。"""
     t = {}
@@ -712,7 +736,7 @@ def latency_breakdown(request):
     <p>优化案例最有学习价值，这些问题展示推导过程。</p>
     <h3>Q1：优化做了一堆，怎么向上证明价值？</h3>
     <p><strong>量化对比+讲清因果</strong>。优化前后基线对比（如「P99 从 8s 降到 1.8s，成本降 40%，质量不变」），用数字说话。讲清<strong>因果链</strong>：诊断发现 decode 占 69%→攻生成速度→量化+路由组合→达目标。<strong>记录每步优化的贡献</strong>，既证明价值也防后续倒退。<strong>算 ROI</strong>：投入 N 人天，省 M 元/月，X 个月回本。<strong>避免「优化了但没度量」</strong>——没基线对比的优化无法证明价值，老板不认。养成「优化前先建基线」的习惯，是工程专业的体现。</p>
-    <pre><code># 优化 ROI 量化报告
+    <pre><code class="language-python"># 优化 ROI 量化报告
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -737,7 +761,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="83-best-practices.html" style="color:var(--accent)">第83章</a></li>
+    <li><a href="85-product-ux-patterns.html" style="color:var(--accent)">第85章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>LLM 优化案例集的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
     <pre class="code"><code class="language-bash"># AI 项目上线检查清单
 
 # 1. 模型推理服务健康检查

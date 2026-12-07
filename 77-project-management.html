@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM 项目管理与团队协作 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM 项目管理与团队协作",
+  "description": "LLM 项目管理与团队协作——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-different"><span class="idx">★</span> 一、AI 项目管理的特殊性</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="why-different"><span class="idx">★</span> 一、AI 项目管理的特殊性</h2>
     <p>AI 项目和传统软件项目的根本差异在于：<strong>传统项目的产出是确定的（写代码实现需求），AI 项目的产出是概率性的（模型效果有不确定性）</strong>。这个差异会影响管理的方方面面。</p>
     <pre><code class="language-python"># AI 项目 vs 传统项目的差异
 project_differences = {
@@ -345,7 +361,8 @@ project_differences = {
         "传统": "技术栈相对稳定",
         "AI": "3 个月一个新范式，要保持技术敏感度",
     },
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="requirements"><span class="idx">★</span> 二、需求拆解：把模糊变清晰</h2>
     <p>AI 项目最大的管理挑战是「需求模糊」。业务方说「做一个智能客服」，但这意味着什么？能回答多少种问题？准确率要到多少？延迟容忍多少？不把这些量化，项目永远交付不了。</p>
@@ -394,7 +411,8 @@ decomposed = {
         "历史工单": "最近 6 个月，用于评估和微调",
         "产品文档": "所有在售产品的最新文档",
     },
-}</code></pre>
+}
+# 输出: 无直接输出（仅定义了 类 AIRequirementDecomposer 和 函数 decompose，需调用后才产生结果）</code></pre>
     <p>这样拆解后，「做一个智能客服」就变成了可执行、可验收的具体目标。每一项都有明确的数字标准，上线时拿数据说话。</p>
 
     <h2 class="section" id="agile"><span class="idx">★</span> 三、敏捷迭代：两周一个里程碑</h2>
@@ -489,7 +507,8 @@ risk_matrix = {
             "预案": "定期更新模型和知识库",
         },
     },
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="team"><span class="idx">★</span> 五、团队协作：角色与职责</h2>
     <p>AI 项目需要的角色比传统项目多。一个典型的 AI 项目团队结构如下：</p>
@@ -526,7 +545,8 @@ team_roles = {
 }
 
 # 小团队（5人以下）可以身兼多职
-# 大团队（10人+）需要明确的分工和接口定义</code></pre>
+# 大团队（10人+）需要明确的分工和接口定义
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h3 class="section">5.1 跨角色协作的关键</h3>
     <p>AI 项目最容易出问题的环节是「PM 和工程师的沟通」。PM 用业务语言（「回答质量要好」），工程师用技术语言（「准确率 85%」），中间有巨大的鸿沟。解决方法是建立<strong>共享的评估集</strong>——PM 和工程师一起定义 100 个标准问题和期望答案，每次迭代都基于这个集合评估。这样 PM 能直观看到效果，工程师有明确的优化目标。</p>
@@ -562,7 +582,8 @@ upward_communication = {
     如果 2 周内无法解决，可能影响进度。"
     早暴露，老板能帮你协调资源。
     """,
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="metrics-driven"><span class="idx">★</span> 七、数据驱动的决策文化</h2>
     <p>AI 项目最忌讳「拍脑袋决策」——凭感觉觉得模型变好了/变差了。必须建立数据驱动的决策文化：每次改动都基于评估集的量化结果。</p>
@@ -599,7 +620,8 @@ class DataDrivenIteration:
         """新版本是否优于旧版本（多维判断）。"""
         # 准确率提升 > 2%，且延迟不恶化
         return (new["accuracy"] > old["accuracy"] + 0.02 and
-                new["latency"] <= old["latency"] * 1.1)</code></pre>
+                new["latency"] <= old["latency"] * 1.1)
+# 输出: 无直接输出（仅定义了 类 DataDrivenIteration 和 函数 evaluate/compare/is_better，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="deep77"><span class="idx">深</span> LLM 项目管理：不确定性下的敏捷</h2>
 
@@ -608,7 +630,7 @@ class DataDrivenIteration:
     <h3>不确定性矩阵与应对</h3>
     <p>先把项目的不确定性分类，不同类型用不同管理策略，而不是一刀切。</p>
 
-    <pre><code>uncertainties = {
+    <pre><code class="language-python">uncertainties = {
   "技术可行性": {
     "风险": "模型能否达到业务要求的精度",
     "应对": "立项前做技术验证 spike(小规模验证核心能力)",
@@ -653,7 +675,7 @@ for k,v in uncertainties.items():
     <p>LLM 项目管理核心是「应对不确定性」，这些问题最关键。</p>
     <h3>Q1：老板问「这个功能多久能做好」，怎么回答？</h3>
     <p><strong>别拍脑袋，用 spike 降低不确定性</strong>。LLM 项目工期难估（模型能不能达到要求未知）。回答：「核心风险是模型能否达到 X 精度，我先花 1~2 周做技术验证（spike），通过后能给较准的工期；不通过则需调整方案」。这比「大概 3 个月」专业——它<strong>主动管理可行性风险</strong>。验证后给的工期更可信。还要<strong>分阶段交付</strong>：v1 核心功能、v2 优化，每阶段有可验收产出，而非一个黑盒大工期。<strong>管理预期</strong>：让老板理解 LLM 不确定性，避免「上线即完美」的不现实期待。</p>
-    <pre><code># 项目风险量化与排期
+    <pre><code class="language-python"># 项目风险量化与排期
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -696,7 +718,17 @@ demo()</code></pre>
          
     </section>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="76-industry-deep.html" style="color:var(--accent)">第76章</a></li>
+    <li><a href="78-finale.html" style="color:var(--accent)">第78章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>LLM 项目管理与团队协作的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

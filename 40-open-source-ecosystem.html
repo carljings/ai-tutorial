@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>开源大模型生态全景 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "开源大模型生态全景",
+  "description": "开源大模型生态全景——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,17 +323,17 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero"><span class="eyebrow">◆ 专题深度</span><h1>开源大模型生态全景</h1><p class="lead">Llama/Qwen/GLM/Mistral——开源大模型的版图与选择</p><div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>开源 vs 闭源：不是对立，是互补</h2>
+    <h2 class="section" id="sec-1-开源vs闭源不是对立是互补"><span class="idx"></span>开源 vs 闭源：不是对立，是互补</h2>
     <p>2026 年的大模型格局已经清晰：闭源（GPT-4/Claude/Gemini）在通用能力和生态上领先，但贵、不可控、数据出域；开源（Llama/Qwen/GLM/Mistral/DeepSeek）能力快速追赶，可私有部署、可微调、零 API 成本。两者不是非此即彼——成熟的 AI 策略是"闭源做原型+开源做生产"，用闭源模型验证可行性，用开源模型降成本。</p>
     <div class="callout"><strong>💡 要点</strong><br>选型法则：需要最强能力 → 闭源 GPT-4/Claude；需要隐私/可控/低成本 → 开源；中文场景 → Qwen/GLM/DeepSeek；端侧/嵌入式 → 小尺寸开源量化模型。开源模型的能力每 6 个月追近闭源一个身位，2026 年的开源 70B 已接近 GPT-4 的 85%。</div>
-    <h2><span class="idx"></span>开源大模型四大梯队</h2>
+    <h2 class="section" id="sec-2-开源大模型四大梯队"><span class="idx"></span>开源大模型四大梯队</h2>
     <table class="data-table"><thead><tr><th>梯队</th><th>代表</th><th>参数规模</th><th>强项</th></tr></thead><tbody><tr><td>顶级开源</td><td>Llama 3/4, Qwen 2.5/3, DeepSeek V3</td><td>70B-671B</td><td>通用能力接近闭源</td></tr><tr><td>中坚力量</td><td>GLM-5, Mistral Large, Yi</td><td>7B-70B</td><td>特定语言/领域强</td></tr><tr><td>小模型</td><td>Phi-3, Gemma-2, Qwen-0.5B</td><td>0.5B-7B</td><td>端侧/低延迟</td></tr><tr><td>专用模型</td><td>CodeLlama, DeepSeek-Coder, Math</td><td>7B-33B</td><td>代码/数学专精</td></tr></tbody></table>
-    <h2><span class="idx"></span>开源模型的许可证陷阱</h2>
+    <h2 class="section" id="sec-3-开源模型的许可证陷阱"><span class="idx"></span>开源模型的许可证陷阱</h2>
     <p>不是所有"开源"都能随便用。Llama 系列有商业限制（&gt;7 亿月活需授权）；Qwen/GLM/Mistral 多为 Apache 2.0（真正自由商用）；有些模型禁止"用其输出来训练竞争模型"。商用前务必读许可证。</p>
     <table class="data-table"><thead><tr><th>许可证</th><th>限制</th><th>代表模型</th></tr></thead><tbody><tr><td>Apache 2.0</td><td>几乎无限制（保留版权声明即可）</td><td>Qwen/GLM/Mistral/DeepSeek</td></tr><tr><td>Llama License</td><td>&lt;7亿月活免费用；需声明来源</td><td>Llama 3/4</td></tr><tr><td>非商业(NC)</td><td>禁止商用</td><td>部分学术模型</td></tr><tr><td>定制许可</td><td>各有特殊条款</td><td>需逐条读</td></tr></tbody></table>
-    <h2><span class="idx"></span>Hugging Face：开源模型的"GitHub"</h2>
+    <h2 class="section" id="sec-4-HuggingFace开源模型的GitH"><span class="idx"></span>Hugging Face：开源模型的"GitHub"</h2>
     <p>Hugging Face（HF）是开源模型生态的中心——几乎所有开源模型都发布在 HF Hub。它不只是下载站，还有：模型卡（能力/局限/用法）、transformers 库（一行代码加载）、Spaces（在线 demo）、数据集仓库。做 AI 工程必须熟练用 HF。</p>
     <pre class="code"><code class="language-python"># Hugging Face 基本用法
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -335,13 +347,13 @@ tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-7B-Instruct")
 inputs = tokenizer("解释量子纠缠", return_tensors="pt").to(model.device)
 output = model.generate(**inputs, max_new_tokens=200)
 print(tokenizer.decode(output[0]))</code></pre>
-    <h2><span class="idx"></span>微调生态：把开源模型变成"你的"</h2>
+    <h2 class="section" id="sec-5-微调生态把开源模型变成你的"><span class="idx"></span>微调生态：把开源模型变成"你的"</h2>
     <p>开源模型最大的价值是可微调——用你的领域数据 SFT/DPO，让通用模型变成行业专家。这比调闭源 API 强：① 数据不出域（隐私）；② 一次微调永久受益（不像 API 每次付费）；③ 可针对特定任务极致优化。微调工具链：Axolotl（一站式）、LLaMA-Factory（UI 友好）、PEFT/LoRA（高效微调）。</p>
-    <h2><span class="idx"></span>主流开源模型横向对比：2026 年的版图</h2>
+    <h2 class="section" id="sec-6-主流开源模型横向对比2026年的版图"><span class="idx"></span>主流开源模型横向对比：2026 年的版图</h2>
     <p>前面按梯队划分了开源模型，但落地选型需要更细的对比——同样是 70B 级模型，Llama、Qwen、DeepSeek、GLM 在中文能力、代码能力、推理能力、许可证上各有差异。下面的对比表把当前（2026 年）最主流的开源模型放在同一维度下衡量，帮你快速找到适合自己场景的模型。</p>
     <table class="data-table"><thead><tr><th>模型</th><th>参数</th><th>中文</th><th>代码</th><th>推理</th><th>上下文</th><th>许可证</th><th>强项</th></tr></thead><tbody><tr><td>Llama 4</td><td>70B-400B</td><td>中</td><td>强</td><td>强</td><td>128K</td><td>Llama License</td><td>生态最全，英文综合最强</td></tr><tr><td>Qwen 3</td><td>0.5B-110B</td><td>极强</td><td>强</td><td>强</td><td>128K</td><td>Apache 2.0</td><td>中文第一梯队，尺寸最全</td></tr><tr><td>DeepSeek V3</td><td>671B(MoE)</td><td>极强</td><td>极强</td><td>极强</td><td>128K</td><td>MIT</td><td>推理/数学顶尖，性价比极高</td></tr><tr><td>GLM-5</td><td>9B-100B</td><td>极强</td><td>强</td><td>强</td><td>128K</td><td>Apache 2.0</td><td>中文/Agent 能力强，工具调用稳</td></tr><tr><td>Mistral Large</td><td>123B</td><td>中</td><td>强</td><td>强</td><td>128K</td><td>Apache 2.0</td><td>欧洲代表，多语言好</td></tr><tr><td>Gemma 3</td><td>2B-27B</td><td>中</td><td>中</td><td>中</td><td>128K</td><td>Gemma License</td><td>Google 出品，小尺寸质量高</td></tr><tr><td>Phi-4</td><td>14B</td><td>弱</td><td>强</td><td>强</td><td>128K</td><td>MIT</td><td>小而精，合成数据训练</td></tr></tbody></table>
     <p>从这张表能得出几个选型结论：① <strong>中文场景首选 Qwen3 或 GLM-5</strong>——中文能力极强且 Apache 2.0 自由商用；② <strong>推理/数学任务选 DeepSeek V3</strong>——MoE 架构让它在推理上接近闭源顶级，且激活参数少推理快；③ <strong>要尺寸灵活选 Qwen</strong>——从 0.5B 到 110B 全覆盖，端侧到云端一套搞定；④ <strong>英文综合生态选 Llama</strong>——社区微调/工具支持最多，但要留意商业限制（7 亿月活阈值）。</p>
-    <h2><span class="idx"></span>选型矩阵：场景 × 约束 的决策表</h2>
+    <h2 class="section" id="sec-7-选型矩阵场景约束的决策表"><span class="idx"></span>选型矩阵：场景 × 约束 的决策表</h2>
     <p>对比表给了模型能力，但实际选型还要结合你的约束（硬件、预算、隐私要求、语言）。下面用一个"场景 × 约束"的决策矩阵，针对常见落地场景直接给出推荐模型——无需自己再做对比。</p>
     <pre class="code"><code class="language-text">开源模型选型矩阵（场景 × 约束 → 推荐）
 
@@ -375,7 +387,7 @@ print(tokenizer.decode(output[0]))</code></pre>
   ② 商用优先 Apache 2.0（避开 Llama 的限制）
   ③ 不确定就先试 Qwen3（综合最均衡，尺寸最全）
   ④ 一定要在【自己的评测集】上实测，别只信榜单</code></pre>
-    <h2><span class="idx"></span>本地部署 Quick Start：5 分钟跑起来</h2>
+    <h2 class="section" id="sec-8-本地部署QuickStart5分钟跑起来"><span class="idx"></span>本地部署 Quick Start：5 分钟跑起来</h2>
     <p>选好模型后，最快的本地部署方式是用 Ollama 或 vLLM。Ollama 适合个人/开发（一键拉模型、CPU 也能跑），vLLM 适合生产（高吞吐、GPU 利用率高）。下面是两种方式的 Quick Start，让你 5 分钟内把一个开源模型跑起来并测试。</p>
     <pre class="code"><code class="language-bash"># 方式一：Ollama（最简单，个人开发首选）
 # 1. 安装 Ollama（一行命令）
@@ -440,14 +452,18 @@ def eval_on_my_tasks(model_endpoint):
 # 公开榜单测的是通用能力，你的任务可能有特殊要求
 # （领域术语、输出格式、特定风格）</code></pre>
     <div class="callout"><strong>💡 部署建议</strong><br>本地部署的三阶段策略：① <strong>开发阶段用 Ollama</strong>——一键拉模型，CPU 都能跑，快速验证可行性；② <strong>测试阶段上 vLLM</strong>——GPU 部署，测真实并发和延迟；③ <strong>生产阶段优化 vLLM 配置</strong>——加量化、prefix cache、监控。无论哪个阶段，<strong>务必在自己的评测集上测</strong>——开源模型的能力参差很大，公开榜单（MMLU/C-Eval）反映的是通用水平，不等于在你特定任务上的表现。花一周建一个 100-500 条的领域评测集，是选型最值得的投资。</div>
-    <h2 class="section" id="deep40"><span class="idx">深</span> 开源模型选型：能力、许可与生态三维评估</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="deep40"><span class="idx">深</span> 开源模型选型：能力、许可与生态三维评估</h2>
 
     <p>选开源模型，只看榜单分数是不够的。一个能在生产用住的模型，要过<strong>能力、许可、生态</strong>三道关。下面给出一套结构化的选型评估表和决策方法。</p>
 
     <h3>结构化选型评估</h3>
     <p>把主观印象变成可对比的打分表，是避免“凭感觉选型”的关键。下面是一个最小可用的评估框架。</p>
 
-    <pre><code># 用结构化打分对比候选模型，避免拍脑袋
+    <pre><code class="language-python"># 用结构化打分对比候选模型，避免拍脑袋
 candidates = [
   {"name":"GLM-4-9B-Chat", "size":9,  "license":"Apache-2.0",
    "ctx":128, "zh":0.92, "code":0.85, "math":0.78, "mmlu":0.75},
@@ -488,7 +504,7 @@ for m in sorted(candidates, key=lambda x:-score(x,w)):
     <p>选开源模型，这些是上线前必须搞清的问题。</p>
     <h3>Q1：开源模型能直接商用吗？</h3>
     <p><strong>看许可</strong>。Apache-2.0/MIT 最自由，可随意商用；Llama 系列有「月活超 7 亿需授权」等限制；部分模型禁止「用输出训练竞品」。还要看<strong>训练数据来源</strong>——若用了受版权数据，你的商用输出也可能侵权。上线前必查许可全文，别只看「开源」就以为能用。建议<strong>优先选 Apache-2.0 的国产模型</strong>（GLM、Qwen），中文强且许可和合规贴合国内法规。留退路：推理接口抽象一层，模型可热切换，避免被单一模型绑定。</p>
-    <pre><code># 许可合规自查
+    <pre><code class="language-python"># 许可合规自查
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -518,7 +534,7 @@ demo()</code></pre>
     <p>选开源模型不能只看榜单，要用<strong>自己的评估集</strong>实测。下面给出可跑的选型评估代码。</p>
 
     <h3>多模型能力对比</h3>
-    <pre><code>from openai import OpenAI
+    <pre><code class="language-python">from openai import OpenAI
 import json, time
 client = OpenAI(base_url="https://api.z.ai/api/paas/v4", api_key="YOUR_KEY")
 
@@ -541,7 +557,7 @@ for m in ["glm-4-plus", "glm-4-flash", "glm-4-9b-chat"]:
     print(f"{m}: {eval_model(m):.1%}")</code></pre>
 
     <h3>成本与延迟实测</h3>
-    <pre><code>def bench_cost_latency(model_name, prompt, n=10):
+    <pre><code class="language-python">def bench_cost_latency(model_name, prompt, n=10):
     """实测平均延迟与 token 成本。"""
     latencies, total_tokens = [], 0
     for _ in range(n):
@@ -563,14 +579,24 @@ bench_cost_latency("glm-4-plus", "总结 RAG 的原理")
     <p>从职业发展角度，建议你选 1-2 个专题深入实践，而不是浅尝辄止地了解所有。AI 工程师的竞争力不在于"知道多少概念"，而在于"能把某个方向做到多深"。选你最感兴趣的方向（RAG / Agent / 微调 / 推理优化），动手做一个完整项目——从数据准备到部署上线——这个过程比读 100 篇文章更有价值。纸上得来终觉浅，绝知此事要躬行。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="39-security-cases.html" style="color:var(--accent)">第39章</a></li>
+    <li><a href="41-app-architecture.html" style="color:var(--accent)">第41章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>开源大模型生态全景的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="sec-9-本章小结"><span class="idx"></span>本章小结</h2>
     <p>开源大模型分四梯队：顶级（Llama/Qwen/DeepSeek）、中坚（GLM/Mistral）、小模型（Phi/Gemma）、专用（CodeLlama）。许可证要注意——Apache 2.0 最自由（Qwen/GLM），Llama 有商业限制。Hugging Face 是生态中心（transformers 一行加载）。开源最大价值是可微调——把通用模型变成行业专家，数据不出域。</p>
     <div class="chapter-nav">
       <a href="39-security-cases.html"><div class="lbl">← 上一章</div>
-    <footer><p>AI 全栈实战教学 · 第 40 章 · 开源大模型生态全景</p></footer>  </main>
-</main>
+    <footer><p>AI 全栈实战教学 · 第40章 · 开源大模型生态全景</p></footer>  </main>
+
 
 </div>
 <script src="assets/main.js"></script>
-</body>
+</div></body>
 </html>

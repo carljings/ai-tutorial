@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Roo Code 的多模式 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Roo Code 的多模式",
+  "description": "Roo Code 的多模式——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 54 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 171 · Agent 源码深挖系列</span>
       <h1>Roo Code 多模式<br>architect / code / debug / ask 的场景化切换</h1>
       <p class="lead">Roo Code 是 Cline 的一个 fork（原叫 Roo Cline），它在 Cline 的基础上发展出了一套独特的 <strong>多模式系统</strong>：architect（只规划不改）、code（完整开发）、debug（专注排查 bug）、ask（纯问答）。用户可以根据当前任务切换模式，每种模式有定制的 system prompt 和工具集。本章我们看这套模式系统的设计，以及它相比 Cline 的 plan/act 双模式的进化。</p>
       <div class="meta">
@@ -323,7 +335,11 @@
     </section>
 
     
-    <h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+<h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
     
     <h3>Q1: 这个工具的核心设计决策是什么？为什么这么选？</h3>
     <p>每个Agent工具都有一个"灵魂设计决策"。OpenCode的灵魂是"配置即代码"——所有行为（权限、工具、技能）都通过声明式配置定义。Codex的灵魂是"安全第一"——Rust内核+双层沙箱+Guardian审批。Aider的灵魂是"Git原生"——每次修改自动commit，diff格式编辑。Continue的灵魂是"双模式"——autocomplete和chat共享同一套模型配置但走不同的推理路径。理解灵魂决策，就理解了整个工具的架构方向。</p>
@@ -357,7 +373,8 @@ class BudgetGuard:
 
 guard = BudgetGuard(daily_limit=500_000)
 model, tokens = guard.check_and_deduct(8000, "glm-5")
-    </code></pre>
+    
+# 输出: 无直接输出（仅定义了 类 BudgetGuard 和 函数 check_and_deduct，需调用后才产生结果）</code></pre>
     
     <h3>Q3: 与竞品相比，优势和劣势分别是什么？</h3>
     <p>客观对比是选型的关键。以Agent工具为例：Claude Code在推理深度上最强但只支持Anthropic模型；Cursor在IDE集成上最好但是闭源且价格高；OpenCode在开放性和可定制性上最优但文档不如商业产品；Codex在安全性上最严格但配置复杂。选型时先确定你的第一优先级（安全/体验/开放/成本），再匹配工具。</p>
@@ -372,7 +389,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
     </table>
     
     <h3>Q4: 有哪些常见的错误用法和踩坑经验？</h3>
-    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进context window，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
+    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进上下文窗口，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
     
     <h3>Q5: 未来的演进方向是什么？</h3>
     <p>Agent工具的三个演进趋势：(1)<strong>多模态Agent</strong>——不只处理文本，还能理解截图、UI布局、视频流（如Computer Use）。(2)<strong>长时自治Agent</strong>——从"完成单轮任务"到"持续运行、自我管理、定期报告"（如 Devin 的自主开发模式）。(3)<strong>Agent协作网络</strong>——多个专业化Agent通过A2A协议协作，每个Agent负责自己擅长的领域（前端/后端/测试/部署），像人类团队一样分工。</p>
@@ -588,7 +605,7 @@ function suggestMode(userInput: string, currentMode: Mode): Mode | null {
     }
   ]
 }</code></pre>
-    <p>注意 doc-writer 模式的 <code>filePatternRestriction</code>——它限制了 write_file 只能写 .md 文件。这是比纯工具列表更细粒度的控制。这种「自定义模式 + 文件模式限制」的组合，让团队能为各种专项工作流建立安全护栏。</p>
+    <p>注意 doc-writer 模式的 <code>filePatternRestriction</code></pre>——它限制了 write_file 只能写 .md 文件。这是比纯工具列表更细粒度的控制。这种「自定义模式 + 文件模式限制」的组合，让团队能为各种专项工作流建立安全护栏。</p>
 
     <h2 class="section" id="compare-cline"><span class="idx">★</span> 七、与 Cline 双模式的对比</h2>
     <p>把 Roo Code 的四模式和 Cline 的双模式放在一起，能看出场景化程度的差异：</p>
@@ -652,7 +669,7 @@ function switchMode(agent, mode: string) {
         <tr><td>Ask</td><td>无工具</td><td>无需</td><td>问答、解释</td><td>极低</td></tr>
         <tr><td>Debug（扩展）</td><td>读+受限执行</td><td>执行审批</td><td>调试、测试</td><td>中</td></tr>
       </tbody>
-    </table>
+    
 
     <h2 class="section" id="deep-roo-pitfall"><span class="idx">D2</span> 生产避坑：多模式切换的体验设计</h2>
     <div class="callout warn">
@@ -700,7 +717,17 @@ class AgentLoop:
 
 # OpenCode/Claude Code/Codex 的核心都是这个循环
 # 区别在于：工具集、权限模型、上下文管理、错误恢复
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="170-agent-cursor-agent.html" style="color:var(--accent)">第170章</a></li>
+    <li><a href="172-agent-sourcecode-prompt.html" style="color:var(--accent)">第172章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <p>Roo Code 的多模式系统是「场景化 Agent」的典范。要点回顾：</p>
     <ul>
       <li><strong>四模式</strong>：architect（规划不改）、code（完整开发）、debug（诊断谨慎写）、ask（纯问答），每种有独立 prompt 和工具集。</li>

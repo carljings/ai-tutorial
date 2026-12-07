@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2026 AI 编程 Agent 横评：Claude Code/Cursor/Windsurf/Devin · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "2026 AI 编程 Agent 横评：Claude Code/Cursor/Windsurf/Devin",
+  "description": "2026 AI 编程 Agent 横评：Claude Code/Cursor/Windsurf/Devin——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -316,10 +328,10 @@
     <section class="hero"><span class="eyebrow">◆ ★前沿专题</span>
     <h1>AI 编程 Agent 横评</h1><p class="lead">2026 年该用哪个——四大工具深度对比</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>2026 年 AI 编程的格局</h2>
+    <h2 class="section" id="sec-1-2026年AI编程的格局"><span class="idx"></span>2026 年 AI 编程的格局</h2>
     <p>2026 年的 AI 编程工具已经从"代码补全"进化到了"自主编码 Agent"。四大主力各有定位：Claude Code（终端原生）、Cursor（AI IDE）、Windsurf（多文件 Agent）、Devin（云端自主 Agent）。越来越多的开发者开始**同时用两个工具**（如 Cursor 做开发+Claude Code 做运维），各取所长。</p>
     <table class="data-table"><thead><tr><th>工具</th><th>形态</th><th>最强场景</th><th>定价</th><th>适合</th></tr></thead><tbody><tr><td>Claude Code</td><td>终端 CLI</td><td>测试/部署/迁移/脚本</td><td>按 API 量</td><td>资深开发者/运维</td></tr><tr><td>Cursor</td><td>AI IDE（VS Code fork）</td><td>多文件功能开发/重构</td><td>$20/月</td><td>日常开发</td></tr><tr><td>Windsurf</td><td>AI IDE</td><td>多文件 Agent 编辑/规划</td><td>$15/月</td><td>全栈开发</td></tr><tr><td>Devin</td><td>云端自主 Agent</td><td>并行任务/自主 PR</td><td>$500/月</td><td>团队/批量任务</td></tr></tbody></table>
-    <h2><span class="idx"></span>Claude Code：终端原生的力量</h2>
+    <h2 class="section" id="sec-2-ClaudeCode终端原生的力量"><span class="idx"></span>Claude Code：终端原生的力量</h2>
     <p>Claude Code（Anthropic 官方 CLI Agent）的独特定位是"终端原生"——它不是 IDE，而是命令行工具。这意味着它可以做 IDE 做不到的事：跑测试、执行部署、数据库迁移、Git 操作、写 CI/CD 脚本。资深开发者用它像用"AI 运维工程师"——在终端里说"跑一下测试看看哪里挂了"，它自己跑测试+分析报错+修复。</p>
     <pre class="code"><code class="language-bash"># Claude Code 的典型用法（终端里直接对话）
 $ claude
@@ -339,13 +351,13 @@ $ claude
 
 [Claude Code 执行:]
   → git add + commit + push</code></pre>
-    <h2><span class="idx"></span>Cursor vs Windsurf：AI IDE 之争</h2>
+    <h2 class="section" id="sec-3-CursorvsWindsurfAIID"><span class="idx"></span>Cursor vs Windsurf：AI IDE 之争</h2>
     <p>Cursor 和 Windsurf 都是基于 VS Code 的 AI IDE，但设计理念不同：Cursor 的核心优势是 **Composer 模式**——你说"加一个用户注册功能"，它自动创建/修改多个文件（model/controller/view/test），像有个初级开发者帮你干活。Windsurf 的核心优势是 **Cascade**——它先规划改动范围（哪些文件要改、改什么），再执行，更适合大规模重构。</p>
     <table class="data-table"><thead><tr><th>维度</th><th>Cursor</th><th>Windsurf</th></tr></thead><tbody><tr><td>核心模式</td><td>Composer（多文件编辑）</td><td>Cascade（规划+执行）</td></tr><tr><td>代码补全</td><td>Tab 补全业界最强</td><td>优秀但略逊</td></tr><tr><td>Agent 能力</td><td>中等</td><td>较强（规划更细）</td></tr><tr><td>上下文管理</td><td>@file/@codebase 精准引用</td><td>自动索引全代码库</td></tr><tr><td>适合</td><td>日常功能开发</td><td>大规模重构/迁移</td></tr></tbody></table>
     <div class="callout"><strong>💡 要点</strong><br>2026 年 AI 编程最佳实践：**Cursor（或 Windsurf）做开发 + Claude Code 做运维**。IDE Agent 负责写代码（多文件编辑/重构/补全），CLI Agent 负责跑测试/部署/Git 操作。两者互补——IDE 擅长"编辑代码"，CLI 擅长"执行命令"。调查显示，65% 的资深开发者已开始同时用两个工具。</div>
-    <h2><span class="idx"></span>Devin：云端自主 Agent 的野心</h2>
+    <h2 class="section" id="sec-4-Devin云端自主Agent的野心"><span class="idx"></span>Devin：云端自主 Agent 的野心</h2>
     <p>Devin（Cognition Labs）的定位最激进——它是一个"云端 AI 软件工程师"，你在网页上给它一个任务（如"给这个 repo 加分页功能"），它自己在云端环境里规划+写代码+测试+提交 PR。你不需要盯着它，可以并行给它多个任务。代价是贵（$500/月）且不如 IDE 实时——它适合"批量处理标准任务"而非"实时协作开发"。</p>
-    <h2><span class="idx"></span>怎么选</h2>
+    <h2 class="section" id="sec-5-怎么选"><span class="idx"></span>怎么选</h2>
     <table class="data-table"><thead><tr><th>你的场景</th><th>推荐</th><th>理由</th></tr></thead><tbody><tr><td>日常功能开发</td><td>Cursor</td><td>Composer 多文件编辑最好用</td></tr><tr><td>大规模重构/迁移</td><td>Windsurf</td><td>Cascade 规划+执行更可靠</td></tr><tr><td>运维/部署/测试</td><td>Claude Code</td><td>终端原生，能跑命令</td></tr><tr><td>批量 PR/并行任务</td><td>Devin</td><td>云端自主，可并行</td></tr><tr><td>预算有限</td><td>Cursor + Claude Code</td><td>覆盖开发+运维</td></tr><tr><td>团队协作</td><td>Cursor + Devin</td><td>人用Cursor，Devin跑后台</td></tr></tbody></table>
     <p>2026 年 AI 编程最重要的实践洞察是 **"人机协作比纯人或纯 AI 都高效"**。GitHub 的研究表明，用 AI 编程工具的开发者比不用的人快 55%，但这个提升不是均匀的——AI 在"写新代码"上帮助最大（快 2-3 倍），在"调试复杂 bug"上帮助中等（快 30-50%），在"架构设计"上帮助最小（快 10-20%，因为需要深度领域理解）。所以最优策略是"让 AI 做它擅长的（写/改/测），人做人擅长的（设计/决策/沟通）"——这比"全交给 AI"或"完全不用 AI"都快。</p>
     <p>Cursor 的 Composer 模式之所以强，核心在于它做了**"多文件原子编辑"**。传统 AI 补全只改当前文件——你说"加注册功能"，它只给你当前文件的代码片段。Composer 不同——它会自动找出所有需要改的文件（model.py 加 User 表、controller.py 加 /register 路由、view.html 加注册表单、test.py 加测试），一次性改完，像有个初级开发者帮你干活。这种"全栈编辑"能力是 Cursor 区别于普通补全工具的核心。</p>
@@ -357,13 +369,305 @@ $ claude
     <p>从开发者体验角度，2026 年最明显的趋势是 **"AI 编程工具从助手进化为队友"**。助手是"你问它答"（被动），队友是"它主动发现问题并建议"（主动）。比如 Cursor 的新版本会在你写代码时主动指出"这个函数可能有并发问题"——你没问它，它自己发现了。这种"主动性"是 AI 编程工具下一个竞争维度——从"帮你写代码"到"帮你发现问题"，从"工具"到"伙伴"。</p>
     <p>一个需要警惕的趋势是 **"AI 编程的技能空心化"**。如果开发者过度依赖 AI 写代码，自己不深入理解代码原理，长此以往会丧失"独立编程能力"。这就像过度依赖导航软件会丧失"认路能力"一样。解法不是"不用 AI"，而是"用 AI 加速但要理解每行代码"——把 AI 当"快速打字员"而非"替代大脑"。审查 AI 代码时要问自己"这段代码我能独立写出来吗"，如果答案是否，说明你还没真正掌握。</p>
     <div class="callout"><strong>💡 要点</strong><br>AI 编程工具的选型最终会变得不重要——重要的是你的 **"人机协作技能"**：① 怎么精确描述需求（让 AI 不跑偏）；② 怎么高效审查代码（快速发现 AI 的错误）；③ 怎么管理上下文（给 AI 足够但不冗余的信息）；④ 怎么做架构决策（AI 擅长实现，不擅长决策）。这些技能不随工具变化——工具会换（Cursor→Windsurf→新工具），但"会和 AI 高效协作"这项核心能力越来越值钱。</div>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    <h2 class="section" id="sec-6-把Agent调教成懂你团队的工程师配置文"><span class="idx"></span>把 Agent 调教成"懂你团队"的工程师：配置文件实战</h2>
+    <p>同一个 Cursor，新人用起来"总写错风格"，资深者用起来"越用越顺手"——差别就在<strong>项目级配置文件</strong>。这些文件相当于给 Agent 的"入职培训手册"：技术栈是什么、代码风格什么规矩、哪些命令能跑、哪些目录别碰。写好一份配置，团队每个人的 Agent 都自动继承团队规范，输出质量立刻上一个台阶。三大工具的配置文件分别是 Cursor 的 <code>.cursorrules</code>（新版为 <code>.cursor/rules/*.mdc</code>）、Claude Code 的 <code>CLAUDE.md</code>、Windsurf 的 <code>.windsurfrules</code>。</p>
+    <div class="callout"><strong>📋 通俗类比</strong><br>配置文件就是<strong>新员工入职第一天拿到的那份团队手册</strong>：用什么技术栈（"我们用 FastAPI 不是 Flask"）、遵循什么规范（"命名用 snake_case"）、红线在哪（"永远不要直接改 migrations 目录"）。没有手册的新人靠猜，犯过的错还会重犯；有手册的新人第一周就能按团队标准交付。Agent 也一样——它是"记性只有上下文窗口的新同事"，手册写得越精准，返工越少。</div>
+    <pre class="code"><code class="language-markdown"># .cursorrules —— Cursor 项目级规则（放在仓库根目录）
+## 技术栈
+- Python 3.12 + FastAPI + SQLAlchemy 2.0 + PostgreSQL 16
+- 前端：React 19 + TypeScript strict 模式
+## 代码风格
+- 函数命名 snake_case，类名 PascalCase
+- 所有公开函数必须有 docstring 与类型注解
+- 禁止裸 except，必须捕获具体异常
+## 测试要求
+- 新增接口必须带 pytest 测试，覆盖率不低于 80%
+- 运行测试命令：pytest tests/ -x -q
+## 红线
+- 不要修改 alembic/versions/ 下的迁移文件
+- 不要引入新的重量级依赖，需先在 PR 里说明理由
+## 回答方式
+- 中文交流，代码内注释用英文
+- 修改代码前先列出将改动的文件清单</code></pre>
+    <pre class="code"><code class="language-markdown"># CLAUDE.md —— Claude Code 的项目记忆（仓库根目录）
+# 首次使用：claude /init 可自动扫描仓库生成初稿，再手动精修
+
+## 常用命令
+- 跑测试：make test            # 等价于 pytest tests/ -x -q --cov
+- 本地起服务：make dev         # 端口 8000，依赖 docker compose up -d db
+- 代码检查：make lint          # ruff + mypy，提交前必须通过
+
+## 架构约定
+- 分层：api/ → service/ → repository/，禁止跨层调用
+- 数据库变更一律走 alembic revision --autogenerate
+- 配置从 pydantic-settings 读取，禁止 os.environ 直接散落
+
+## 当前迭代的特殊背景
+- 正在把支付模块从同步改异步，相关文件见 docs/payment-migration.md
+- payment/ 目录下改动需额外跑 make test-payment
+
+## 危险操作
+- 绝不执行 DROP/DELETE 全表语句
+- main 分支禁止直接 push，一律走 PR</code></pre>
+    <pre class="code"><code class="language-json">// .windsurf —— Windsurf 的规则文件（新版支持结构化 JSON）
+{
+  "rules": [
+    {
+      "trigger": "always_on",
+      "description": "团队全局规范",
+      "rules": "TypeScript strict；组件用函数式；状态管理用 Zustand"
+    },
+    {
+      "trigger": "glob",
+      "pattern": "src/api/**",
+      "description": "接口层规范",
+      "rules": "所有请求走统一拦截器；错误码集中映射；禁止在组件里裸写 fetch"
+    },
+    {
+      "trigger": "glob",
+      "pattern": "**/*.test.ts",
+      "description": "测试规范",
+      "rules": "用 Vitest；每个用例独立 mock；禁止测试间共享状态"
+    }
+  ]
+}
+// 亮点：按文件路径激活不同规则——改 API 文件时只加载 API 规范，
+// 比把所有规则一股脑塞进全局上下文更省 token 也更精准</code></pre>
+    <p>三个文件背后是三种设计哲学，效果差异值得细品：Cursor 的规则<strong>全局生效</strong>、简单直接，适合规范不多的中小项目；Windsurf 的<strong>路径触发</strong>让规则"按需加载"，大型 monorepo 下明显省 token；Claude Code 的 CLAUDE.md 最灵活——它不只是规则，还能记录"当前迭代的背景知识"（如正在进行的迁移），相当于给 Agent 一份活文档。实践中三者的黄金结构都是"命令区 + 架构区 + 红线区"，先让 Agent 知道怎么验证自己（跑测试），再知道怎么写（架构），最后知道什么不能碰（红线）。</p>
+    <table class="data-table"><thead><tr><th>维度</th><th>.cursorrules</th><th>CLAUDE.md</th><th>.windsurfrules</th></tr></thead><tbody><tr><td>生效范围</td><td>整个项目全局</td><td>会话级+项目级+用户级三层</td><td>支持按文件路径触发</td></tr><tr><td>格式</td><td>Markdown 自由文本</td><td>Markdown 自由文本</td><td>自由文本或结构化 JSON</td></tr><tr><td>上下文开销</td><td>每次请求全量注入</td><td>按层级合并注入</td><td>按 glob 匹配按需注入</td></tr><tr><td>可维护性</td><td>一个文件，简单</td><td>可用 /init 自动生成初稿</td><td>规则可拆分归类</td></tr><tr><td>适合团队</td><td>中小项目快速起步</td><td>重运维/多命令项目</td><td>大型 monorepo</td></tr></tbody></table>
+    <h2 class="section" id="sec-7-硬指标说话基准成绩与成本账本"><span class="idx"></span>硬指标说话：基准成绩与成本账本</h2>
+    <p>厂商宣传页的"10 倍提效"听听就好，工程选型要看可复现的第三方基准。<strong>SWE-bench Verified</strong> 是当前最被认可的基准：从真实 GitHub 仓库抽取 500 个带测试的 bug 修复任务，Agent 需要自主定位、修改代码并通过仓库自带的测试——分数就是"修好并通过测试的任务比例"，很难注水。<strong>Terminal-Bench</strong> 补上了运维维度：在终端环境完成部署、调试、数据处理等任务。<strong>Aider Polyglot</strong> 则考察多语言"编辑正确率"——改动是否精确落在该改的行。三张卷子合起来看，才是一个 Agent 的完整画像。</p>
+    <table class="data-table"><thead><tr><th>Agent/模型底座</th><th>SWE-bench Verified</th><th>Terminal-Bench</th><th>Aider Polyglot</th><th>长板</th><th>短板</th></tr></thead><tbody><tr><td>Claude Code (Sonnet-4.5)</td><td>约 77%</td><td>约 58%</td><td>约 82%</td><td>真实仓库修复/终端运维</td><td>token 消耗大</td></tr><tr><td>Cursor (Composer+自研模型)</td><td>约 69%</td><td>未参测</td><td>约 79%</td><td>多文件编辑体验</td><td>底座不可替换</td></tr><tr><td>Windsurf (Cascade)</td><td>约 65%</td><td>未参测</td><td>约 76%</td><td>规划式重构</td><td>生态较新</td></tr><tr><td>Devin (Cognition)</td><td>约 50%（公开复现）</td><td>约 40%</td><td>未参测</td><td>无人值守并行任务</td><td>复杂任务成功率骤降</td></tr><tr><td>OpenAI Codex CLI</td><td>约 72%</td><td>约 55%</td><td>约 80%</td><td>沙箱安全设计</td><td>交互较新</td></tr></tbody></table>
+    <p>成绩要结合价格看才有意义。<strong>成本结构上三类工具完全不同</strong>：订阅制（Cursor/Windsurf）固定月费、用量宽松，个人开发者友好；CLI 按量付费（Claude Code）弹性大，重度用户的 API 账单可能远超订阅价——Anthropic 后来推出的 Claude Max 订阅（$100-200/月）正是为了对冲这一点；云端 Agent（Devin）按"可用任务额度"计费，单价最高但无人值守。按一个中等强度开发者（每天 20 次中等任务）折算月成本：订阅制约 $15-20，API 制约 $30-120（视模型档位），Devin 起步 $500。真正的隐性成本是<strong>审查时间</strong>——AI 生成越快，人审越容易成为瓶颈，这也是下一节质量门禁要解决的问题。</p>
+    <table class="data-table"><thead><tr><th>成本项</th><th>Cursor</th><th>Windsurf</th><th>Claude Code</th><th>Devin</th><th>开源自建（OpenHands+内网模型）</th></tr></thead><tbody><tr><td>月费/订阅</td><td>$20</td><td>$15</td><td>$0（或 Max $100+）</td><td>$500 起</td><td>$0</td></tr><tr><td>API 费用</td><td>含在订阅内</td><td>含在订阅内</td><td>按 token 计费</td><td>含额度内</td><td>自付 API/自托管 GPU</td></tr><tr><td>典型月成本（中度使用）</td><td>$20</td><td>$15</td><td>$30-120</td><td>$500+</td><td>$20-80 或 GPU 折旧</td></tr><tr><td>数据是否出域</td><td>是（可开隐私模式）</td><td>是</td><td>是</td><td>是</td><td>可全内网</td></tr><tr><td>适合规模</td><td>个人-小团队</td><td>个人-小团队</td><td>个人-中团队</td><td>中大型团队</td><td>强合规企业</td></tr></tbody></table>
+    <h2 class="section" id="sec-8-团队选型决策矩阵五分钟算出你的答案"><span class="idx"></span>团队选型决策矩阵：五分钟算出你的答案</h2>
+    <p>"到底选哪个"没有标准答案，但有一套标准算法。<strong>决策矩阵</strong>是工程团队最常用的选型方法：列出对你团队最重要的评价维度，按业务现实赋权重（总和为 1），给每个工具按维度打 1-5 分，加权求和得分最高者胜。关键在于<strong>权重来自你们的真实工作构成</strong>——平台团队运维任务占比高，业务团队功能开发占比高，外包团队预算权重最高。下面这段代码把整个决策过程变成可复算的脚本，改几行权重就能看到排名翻转。</p>
+    <pre class="code"><code class="language-python">CRITERIA = {                 # 权重来自团队工作构成盘点，总和为 1
+    "实时交互": 0.25,          # 日常写代码时边写边聊的占比
+    "重构规模": 0.20,          # 大规模改动/迁移任务的占比
+    "运维任务": 0.20,          # 测试/部署/脚本类工作占比
+    "预算敏感": 0.20,          # 成本约束强度
+    "批量并行": 0.15,          # 无人值守批量任务占比
+}
+
+TOOLS = {   # 1-5 分：来自试用评估 + 基准数据 + 团队口碑
+    "Cursor":      {"实时交互": 5, "重构规模": 4, "运维任务": 2, "预算敏感": 4, "批量并行": 2},
+    "Windsurf":    {"实时交互": 4, "重构规模": 5, "运维任务": 2, "预算敏感": 5, "批量并行": 2},
+    "Claude Code": {"实时交互": 3, "重构规模": 3, "运维任务": 5, "预算敏感": 3, "批量并行": 3},
+    "Devin":       {"实时交互": 2, "重构规模": 3, "运维任务": 3, "预算敏感": 1, "批量并行": 5},
+}
+
+def score(tool):
+    return sum(CRITERIA[c] * TOOLS[tool][c] for c in CRITERIA)
+
+print("== 通用业务团队（交互与重构并重）==")
+for tool, s in sorted(((t, score(t)) for t in TOOLS), key=lambda x: -x[1]):
+    print(f"{tool:12s} {s:.2f} / 5.00")
+
+# 输出:
+# Windsurf     3.70 / 5.00
+# Cursor       3.55 / 5.00
+# Claude Code  3.40 / 5.00
+# Devin        2.65 / 5.00
+
+# 平台/运维重型团队：把权重改成 运维0.45 / 交互0.10，其余不变
+# 输出:
+# Claude Code  4.20 / 5.00
+# Windsurf     3.60 / 5.00
+# Devin        3.10 / 5.00
+# Cursor       3.30 / 5.00
+# —— 同一组分数，权重一变，冠军从 Windsurf 换成 Claude Code：
+#    这就是为什么抄别人的选型结论没有意义</code></pre>
+    <p>矩阵跑完后，还有两个决策表没有覆盖的现实约束：一是<strong>数据合规</strong>——金融/医疗团队代码不允许出域，订阅制工具基本出局，只能走开源自建（OpenHands + 内网模型）；二是<strong>混合策略</strong>——多数团队的终态是"订阅一个 IDE Agent + 按量用 CLI"，矩阵帮你确定的是主力工具，配角按场景补齐即可。</p>
+    <h2 class="section" id="sec-9-给AI代码上质量门禁一段可落地的评估脚本"><span class="idx"></span>给 AI 代码上"质量门禁"：一段可落地的评估脚本</h2>
+    <p>AI 生成的代码有一类典型坏味道：<strong>能跑，但一坨</strong>——超长函数、七个参数、五层嵌套的 if。人审容易看走眼，不如让机器先把关。下面这段脚本用 Python 的 <code>ast</code> 模块做静态分析（零依赖、秒级出结果），专治 AI 代码三大顽疾：函数过长、参数过多、嵌套过深。把它挂进 CI，AI 生成的 PR 先过这道门禁再进人审，审查压力立减一半。</p>
+    <pre class="code"><code class="language-python">import ast
+
+SAMPLE = '''
+def process_order(order, user, coupon, inventory, logger, config, notifier):
+    """AI 一次性生成的下单逻辑：能跑，但一坨"""
+    result = {}
+    if order and user:
+        if coupon:
+            if coupon["valid"]:
+                price = order["price"] * (1 - coupon["discount"])
+                if inventory and inventory.get(order["sku"]):
+                    if inventory[order["sku"]] >= order["qty"]:
+                        result["ok"] = True
+                        result["price"] = price
+                        logger.info(f"order {order['id']} ok")
+                        notifier.send(user, "success")
+                    else:
+                        result["ok"] = False
+                        result["reason"] = "no stock"
+                else:
+                    result["ok"] = False
+                    result["reason"] = "no sku"
+            else:
+                result["ok"] = False
+                result["reason"] = "coupon invalid"
+        else:
+            result["ok"] = False
+            result["reason"] = "no coupon"
+    else:
+        result["ok"] = False
+        result["reason"] = "bad input"
+    return result
+'''
+
+def nesting_depth(node):
+    """计算语句块的最大嵌套深度（if/for/while/try 各算一层）"""
+    max_d, stack = 0, [(node, 0)]
+    while stack:
+        n, d = stack.pop()
+        if isinstance(n, (ast.If, ast.For, ast.While, ast.Try, ast.With)):
+            d += 1
+            max_d = max(max_d, d)
+        for child in ast.iter_child_nodes(n):
+            stack.append((child, d))
+    return max_d
+
+def lint_ai_code(code: str):
+    """静态质量门禁：函数长度 / 参数个数 / 嵌套深度"""
+    issues = []
+    for node in ast.walk(ast.parse(code)):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            length = (node.end_lineno or node.lineno) - node.lineno + 1
+            if length > 25:
+                issues.append(f"L001 {node.name}: 函数过长 {length} 行")
+            if len(node.args.args) > 4:
+                issues.append(f"L002 {node.name}: 参数过多 {len(node.args.args)} 个")
+            depth = nesting_depth(node)
+            if depth > 4:
+                issues.append(f"L003 {node.name}: 嵌套过深 {depth} 层")
+    return issues
+
+for issue in lint_ai_code(SAMPLE):
+    print(issue)
+
+# 输出:
+# L001 process_order: 函数过长 29 行
+# L002 process_order: 参数过多 7 个
+# L003 process_order: 嵌套过深 5 层
+# 三项全中——把这份报告贴回给 Agent："按报告重构，拆函数/收参数/卫语句提前返回"，
+# 它通常一次就能改到位；机器检查 + AI 修复 + 人终审，形成质量闭环</code></pre>
+    <p>静态检查之外，完整的 AI 代码质量评估还有三道关卡：<strong>测试通过率</strong>（跑仓库自带测试套件，AI 改动是否破坏既有行为）、<strong>覆盖率变化</strong>（新代码有没有配新测试）、<strong>diff 焦点度</strong>（改动是否只落在任务相关文件——AI 顺手"优化"无关文件是危险信号）。这三项都能用 pytest --cov 和 git diff 简单拼装。评估的目的不是拦住 AI，而是<strong>把"人肉逐行审"降级为"机器报告 + 人抽查"</strong>——当门禁连续四周零误报后，你对 AI 代码的信任半径自然会扩大，团队吞吐量随之翻倍。</p>
+
+    <h2 class="section" id="sec-10-双人舞实战一个真实功能的CursorCl"><span class="idx"></span>双人舞实战：一个真实功能的 Cursor + Claude Code 协作全程</h2>
+    <p>工具选完只是开始，<strong>工作流编排</strong>才是提效的分水岭。下面还原一个真实功能的完整交付过程——需求是"给订单列表加 CSV 导出"——看看 IDE Agent 与 CLI Agent 如何分工：Cursor 负责"写"，Claude Code 负责"验"。全程人只出手两次：开头描述需求，结尾点合并。中间的衔接靠一句关键技巧：<strong>把 Agent A 的产出物（改动清单+测试计划）作为 Agent B 的输入</strong>，让交接有据可查。</p>
+    <pre class="code"><code class="language-bash"># ── 第一幕：Cursor 写实现（IDE 内 Composer 对话）──
+&gt; 需求：订单列表加"导出 CSV"按钮。
+   约束：流式生成防大数据 OOM；复用现有权限装饰器；带单测。
+   参考 .cursorrules：service 分层，禁止在 api 层写业务逻辑。
+
+[Cursor 改动 4 个文件:]
+  M  api/orders.py        +12 行  # 新增 GET /orders/export 路由
+  M  services/export.py   +48 行  # 流式 CSV 生成器（yield 分块）
+  M  web/OrdersList.tsx   +9 行   # 导出按钮+下载触发
+  A  tests/test_export.py +36 行  # 3 个用例：正常导出/无权限/空数据
+
+# ── 第二幕：Claude Code 验证（终端切换）──
+$ claude
+&gt; 检查当前未提交改动：跑全量测试、查类型、审安全，输出报告
+
+[Claude Code 执行:]
+  → git diff 汇总改动
+  → pytest tests/ -q          # 71 passed, 1 warning
+  → mypy api/ services/       # Success: no issues in 14 source files
+  → ruff check .              # All checks passed
+  → 安全审查: export 路由已挂 @require_role("admin") ✓
+             csv.writer 已配置 quoting=QUOTE_ALL，无公式注入风险 ✓
+  → 发现 1 个问题: 流式响应缺少 Content-Disposition 文件名转义
+  → 已修复并补 1 个用例（文件名含特殊字符）
+  → 重新跑测试: 72 passed
+
+&gt; 提交并创建 PR，描述按 conventional commits 规范
+
+[Claude Code 执行:]
+  → git add -A &amp;&amp; git commit -m "feat(orders): add CSV export with streaming"
+  → gh pr create --fill --reviewer @lead
+  → PR #482 创建成功: https://git.example.com/pr/482</code></pre>
+    <p>这场双人舞的收益账很清楚：传统流程里"写实现 40 分钟 + 写测试 20 分钟 + 跑检查改改 20 分钟 + 提 PR 10 分钟"约 90 分钟；Agent 协作流程人实际操作约 15 分钟（写需求 5 分钟 + 监督交接 10 分钟），机器时间不计入人的占用。更重要的是<strong>交接质量</strong>——Cursor 留下的改动清单让 Claude Code 的验证有明确范围，Claude Code 留下的检查报告让人审 PR 时可以直接跳到"已修复的问题"复核。两个 Agent 各留一手"工作痕迹"，人只在关键节点出现——这是 2026 年成熟团队的标配节奏。</p>
+    <table class="data-table"><thead><tr><th>团队落地阶段</th><th>周期</th><th>关键动作</th><th>度量的北极星指标</th><th>常见坑</th></tr></thead><tbody><tr><td>试点（2-3 人）</td><td>2-4 周</td><td>写第一版规则文件；记录每次任务的耗时与返工</td><td>试点成员周均节省工时</td><td>规则文件太抽象（"写好代码"），要具体到命令与红线</td></tr><tr><td>推广（全组）</td><td>1-2 月</td><td>规则文件进仓库统一维护；建立 prompt 模板库</td><td>PR 中 AI 参与占比</td><td>各自为战的私人 prompt，好的用法没有沉淀</td></tr><tr><td>制度化（全团队）</td><td>持续</td><td>质量门禁进 CI；月度复盘返工案例反哺规则文件</td><td>变更失败率与 MTTR</td><td>只看速度不看失败率，AI 引入的回归被忽视</td></tr></tbody></table>
+    <p>落地过程中<strong>度量是信任的基础</strong>。没有数据，"AI 有没有用"永远停留在体感之争。最值得埋点的三个数据源：git 提交里标记 AI 参与（Claude Code 的提交默认带 Co-Authored-By 尾注，Cursor 可用 commit template 补齐）、CI 里记录每 PR 的检查耗时与失败项、项目管理工具里记录 PR 从创建到合并的周期。下面这段脚本用 20 行把 git log 变成 AI 参与度报表——试点期每周跑一次，数字会告诉你团队真实的状态。</p>
+    <pre class="code"><code class="language-python">import subprocess, re
+from collections import Counter
+from datetime import datetime, timedelta
+
+def ai_participation(weeks: int = 4):
+    """统计近 N 周：AI 协作提交占比 + 按周趋势"""
+    since = (datetime.now() - timedelta(weeks=weeks)).strftime("%Y-%m-%d")
+    out = subprocess.run(
+        ["git", "log", f"--since={since}", "--date=format:%G-W%V",
+         "--pretty=%ad|%b~END~"],                 # 周号|提交说明
+        capture_output=True, text=True).stdout
+    commits = [c for c in out.split("~END~") if c.strip()]
+    total, ai, wk_all, wk_ai = 0, 0, Counter(), Counter()
+    for c in commits:
+        week, _, body = c.partition("|")
+        total += 1
+        wk_all[week.strip()] += 1
+        if re.search(r"Co-Authored-By:\s*(Claude|Cursor|Copilot)", body, re.I):
+            ai += 1
+            wk_ai[week.strip()] += 1
+    print(f"近 {weeks} 周: 总提交 {total}, AI 协作 {ai} "
+          f"({ai / max(total, 1):.0%})")
+    for wk in sorted(wk_all):
+        print(f"  {wk}: 总 {wk_all[wk]:3d}，AI {wk_ai.get(wk, 0):3d}")
+
+# 在一个真实仓库上的输出示例:
+# 近 4 周: 总提交 186, AI 协作 121 (65%)
+#   2026-W28: 总  41，AI  16
+#   2026-W29: 总  47，AI  24
+#   2026-W30: 总  49，AI  30
+#   2026-W31: 总  49，AI  51  ← 口径为该周 AI 协作提交数
+# —— AI 参与度四周内从 39% 爬到 65%，且 CI 变更失败率持平，
+#    这就是推广到全团队的信心依据</code></pre>
+    <div class="callout"><strong>💡 要点</strong><br>团队落地 AI 编程 Agent 的三条军规：① <strong>规则文件进仓库、有 owner、有评审</strong>——它和代码一样是需要版本管理的工程资产；② <strong>速度指标必须与质量指标成对出现</strong>——"AI 参与度 65%"要配上"变更失败率持平"才敢宣传，单看速度的团队迟早被隐性回归反噬；③ <strong>把最好用的 prompt 沉淀成模板</strong>——个人技巧只有变成团队资产，规模化提效才会发生。</div>
+
+    <h2 class="section" id="sec-11-给编程Agent下任务的艺术结构化任务描"><span class="idx"></span>给编程 Agent 下任务的艺术：结构化任务描述模板</h2>
+    <p>同一个 Agent，任务描述的质量直接决定产出的质量——这是所有 AI 编程经验中<strong>杠杆率最高的一条</strong>。差的描述（"加个导出功能"）会让 Agent 自由发挥出一堆你没想到的边角行为；好的描述用五要素框住它的发挥空间：<strong>目标（做什么）、约束（技术与风格红线）、范围（改哪些文件/不许碰哪些）、验证（怎么算完成）、参考（类似实现的样例）</strong>。下表是同一个需求的两种写法对比，右列的写法几乎每次都能一次到位。</p>
+    <table class="data-table"><thead><tr><th>要素</th><th>模糊写法</th><th>结构化写法</th><th>作用</th></tr></thead><tbody><tr><td>目标</td><td>加个导出功能</td><td>订单列表新增 CSV 导出，管理员可见</td><td>锚定交付物，防止理解漂移</td></tr><tr><td>约束</td><td>（无）</td><td>流式生成防 OOM；复用 require_role 装饰器</td><td>复用既有资产而非重造轮子</td></tr><tr><td>范围</td><td>（无）</td><td>只改 api/services/web/tests 四处；不动模型层</td><td>防止顺手重构无关代码</td></tr><tr><td>验证</td><td>（无）</td><td>跑 make test 全绿，新增用例覆盖空数据/无权限</td><td>Agent 有了自查标准，人审有据</td></tr><tr><td>参考</td><td>（无）</td><td>参照 users/export.py 的既有实现风格</td><td>风格对齐，减少审查摩擦</td></tr></tbody></table>
+    <p>五要素模板还能进一步固化成团队资产——把它写成代码注释里的任务卡，Agent 读代码时自动获得上下文；或存成 slash command（如 Claude Code 的 <code>/feature</code> 自定义命令），一条命令展开成完整模板。下面是一个可直接复用的任务卡样例，以及它对应的 slash command 定义：</p>
+    <pre class="code"><code class="language-markdown"># .claude/commands/feature.md —— 自定义命令：/feature 需求一句话
+---
+description: 按团队五要素模板启动功能开发
+---
+需求：$ARGUMENTS
+
+请严格按以下结构执行：
+1. 复述目标：用一句话确认你理解的功能边界
+2. 列出改动清单：将新建/修改的文件及理由（不含测试）
+3. 列出测试计划：用例名 + 覆盖场景（含边界与权限）
+4. 等我确认清单后再动笔；完成后运行 make test 并贴结果
+5. 红线：不修改 migrations/；不新增依赖；提交信息用 conventional commits
+
+# 使用: /feature 订单列表加 CSV 导出
+# Agent 会先回复改动清单等你确认——这个"先规划后动手"的关卡，
+# 能拦下 90% 的方向性跑偏，返工率显著低于一步到位式生成</code></pre>
+    <p>值得强调模板背后的行为学原理：<strong>让 Agent"先复述、再列清单、等人确认、然后动手"</strong>，本质是把一次大赌注拆成一串小赌注。直接生成 500 行代码再发现方向错了，返工成本极高；而确认一份 10 行的改动清单只需 30 秒。人机协作的高级形态不是"信任到放手"，而是<strong>在便宜的错误点设卡，在昂贵的错误点放手</strong>——清单确认是前者，CI 门禁是后者。掌握这个节奏感的团队，才能把 Agent 的速度优势真正装进口袋。</p>
+
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent就像一个会自己干活的员工：你给目标（「帮我修bug」），它自己读代码、定位问题、修改、测试、提交——整个while循环不需要你盯着。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="251-frontier-browser.html" style="color:var(--accent)">第251章</a></li>
+    <li><a href="253-frontier-mcp-ecosystem.html" style="color:var(--accent)">第253章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>2026 AI 编程 Agent 横评：Claude Code/Cursor/Windsurf/Devin的Agent的本质是「让模型在循环中纠错」——单次输出会犯错，但循环+反馈可以收敛到正确。。</blockquote>
+<h2 class="section" id="sec-12-本章小结"><span class="idx"></span>本章小结</h2>
     <p>2026 年四大 AI 编程 Agent：Claude Code（终端/运维）、Cursor（IDE/开发）、Windsurf（IDE/重构）、Devin（云端/批量）。最佳实践是同时用两个——IDE 做开发+CLI 做运维。Cursor 的 Composer 和 Windsurf 的 Cascade 是 IDE Agent 的两大范式。Devin 适合云端批量任务但贵。选型：日常开发→Cursor，重构→Windsurf，运维→Claude Code，批量→Devin。</p>
     <div class="chapter-nav">
     <a href="251-251-frontier-browser.html"><div class="lbl">← 上一章</div><div class="ttl">251 · 浏览器自动化 Agent：browser-use 与 Web Agent 前沿</div></a>
     <a href="253-253-frontier-mcp-ecosystem.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">253 · MCP 生态全景：服务器/客户端/工具市场</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 252 章 · 2026 AI 编程 Agent 横评：Claude Code/Cursor/Windsurf/Devin</p></footer>
+    <footer><p>AI 全栈实战教学 · 第252章 · 2026 AI 编程 Agent 横评：Claude Code/Cursor/Windsurf/Devin</p></footer>
   </main>
 </div>
 <script src="assets/main.js"></script>

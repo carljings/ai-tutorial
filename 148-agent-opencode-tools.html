@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OpenCode 工具系统：read/write/bash/grep · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "OpenCode 工具系统：read/write/bash/grep",
+  "description": "OpenCode 工具系统：read/write/bash/grep——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 33 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 148 · Agent 源码深挖系列</span>
       <h1>OpenCode 工具系统<br>从 JSON Schema 到 Tool.execute 的完整链路</h1>
       <p class="lead">Agent 和普通聊天机器人的本质区别，在于它能「动手」——调用工具来读写文件、执行命令、检索信息。OpenCode 把这种能力抽象成了一套统一的 Tool 接口：每个工具用 JSON Schema 声明参数，用 async 函数执行逻辑，返回结构化结果。本章我们从 read_file、write_file、execute 这三个核心工具的源码出发，看清一个工具从「LLM 想调用」到「真正执行完」走过了哪些环节。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="tool-interface"><span class="idx">★</span> 一、Tool 接口：一个工具长什么样</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>OpenCode 工具系统：read/write/bash/grep的读Agent源码的价值不在于学API，而在于学「别人怎么解决工程问题」——错误恢复、上下文管理、权限控制的思路可以直接复用到你的项目。。</blockquote>
+<h2 class="section" id="tool-interface"><span class="idx">★</span> 一、Tool 接口：一个工具长什么样</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -363,7 +384,7 @@ export interface ToolResult&lt;T&gt; {
   &gt;;
   isError?: boolean;             // true 表示执行失败，但仍按正常返回给 LLM
 }</code></pre>
-    <p>注意 <code>isError</code> 这个字段的设计哲学：工具执行失败（比如文件不存在）不被抛成异常，而是被包装成一个 isError=true 的正常返回。这样 LLM 能读到错误信息，自行决定下一步——重试、换个路径、还是告诉用户。如果抛异常，整个 Agent 循环会中断，LLM 没机会自我修正。这是 Agent 工具设计的一条重要经验：<strong>把错误也当成一种返回值</strong>。</p>
+    <p>注意 <code>isError</code></pre> 这个字段的设计哲学：工具执行失败（比如文件不存在）不被抛成异常，而是被包装成一个 isError=true 的正常返回。这样 LLM 能读到错误信息，自行决定下一步——重试、换个路径、还是告诉用户。如果抛异常，整个 Agent 循环会中断，LLM 没机会自我修正。这是 Agent 工具设计的一条重要经验：<strong>把错误也当成一种返回值</strong>。</p>
 
     <h2 class="section" id="read-file"><span class="idx">★</span> 二、read_file：最基础也最讲究的工具</h2>
     <p>read_file 看起来简单——读个文件嘛——但它是 LLM 获取代码上下文的最高频工具，所以 OpenCode 在它身上花了不少心思。我们看一个接近真实实现的版本：</p>
@@ -508,7 +529,7 @@ export const executeTool: Tool = {
     };
   },
 };</code></pre>
-    <p>三个细节：<strong>输出截断</strong>（防止一条 <code>find /</code> 爆掉 context window）、<strong>外部 abort 信号</strong>（用户按 Ctrl+C 时 ctx.signal 触发，进程被 kill）、<strong>exit code 作为 isError</strong>（非零退出码让 LLM 知道命令失败了）。这些细节叠加起来，才让 execute 在「强大」和「可控」之间取得平衡。</p>
+    <p>三个细节：<strong>输出截断</strong>（防止一条 <code>find /</code> 爆掉 上下文窗口）、<strong>外部 abort 信号</strong>（用户按 Ctrl+C 时 ctx.signal 触发，进程被 kill）、<strong>exit code 作为 isError</strong>（非零退出码让 LLM 知道命令失败了）。这些细节叠加起来，才让 execute 在「强大」和「可控」之间取得平衡。</p>
 
     <h2 class="section" id="schema-matters"><span class="idx">★</span> 五、为什么 schema 的措辞决定工具是否被正确调用</h2>
     <p>很多开发者写工具描述时随便写一句「读取文件」就完事，然后纳闷为什么 LLM 总是用错参数。OpenCode 的工具描述有一个明确的原则：<strong>把约束、默认值、注意事项都写进 description</strong>。因为 LLM 选择工具和填参数，完全依赖它读到的文字描述——schema 里的 <code>description</code> 字段，本质上是给 LLM 看的「使用说明书」。</p>
@@ -647,7 +668,14 @@ class AgentLoop:
     </ul>
     <p>下一章（149 章）我们会继续深入工具之上的一层——权限模型。工具定义好了不等于能随便调用，OpenCode 用 allow/ask/deny 三态把工具的每一次执行都纳入了用户掌控。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="147-agent-opencode-loop.html" style="color:var(--accent)">第147章</a></li>
+    <li><a href="149-agent-opencode-permission.html" style="color:var(--accent)">第149章</a></li>
+    
+    </ul>
 </main>
 
 </div>

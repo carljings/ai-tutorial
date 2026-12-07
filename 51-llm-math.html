@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM 数学基础 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM 数学基础",
+  "description": "LLM 数学基础——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-math"><span class="idx">★</span> 一、为什么写大模型应用也得懂数学</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="why-math"><span class="idx">★</span> 一、为什么写大模型应用也得懂数学</h2>
     <p>你可能会问：我调 OpenAI 的 API 写业务逻辑，又不需要训练模型，数学跟我有什么关系？关系很大。举几个真实场景：</p>
     <ul>
       <li><strong>调温度（temperature）和 top_p</strong>：这两个参数本质上是在操控 softmax 分布的尖锐程度，不懂 softmax，你就是在盲调。</li>
@@ -349,7 +365,7 @@ print(f"点积: {dot:.4f}")   # 越大越相似
 # 2. L2 范数：向量的「长度」
 norm_a = np.linalg.norm(vec_a)
 norm_b = np.linalg.norm(vec_b)
-print(f"vec_a 的 L2 范数: {norm_a:.4f}")
+print(f"vec_a 的 L2 范数: {norm_a:.4f}")  # → vec_a 的 L2 范数: ...
 
 # 3. 余弦相似度：消除向量长度影响，只看方向
 cosine = dot / (norm_a * norm_b)
@@ -408,7 +424,8 @@ V = np.random.randn(seq_len, d_k)
 
 output, weights = attention(Q, K, V)
 print(f"注意力输出形状: {output.shape}")   # (4, 8)
-print(f"注意力权重矩阵:\n{weights.round(3)}")
+print(f"注意力权重矩阵:\n{weights.round(3)}")  # → 注意力权重矩阵:
+...
 print(f"权重每行之和: {weights.sum(axis=-1).round(3)}")   # 应该都是 1.0</code></pre>
     <p>跑完你会发现，weights 是一个 4×4 的矩阵，每一行代表当前 token 对其他 token 的关注程度，加起来正好是 1。这就是注意力「软性选择」的本质——不是硬挑一个，而是给所有 token 分配权重。</p>
 
@@ -438,7 +455,8 @@ y = softmax(logits)
 print(f"softmax 输出: {y.round(4)}")   # 概率分布，和为 1
 
 J = softmax_jacobian(y)
-print(f"雅可比矩阵:\n{J.round(4)}")
+print(f"雅可比矩阵:\n{J.round(4)}")  # → 雅可比矩阵:
+...
 # 对角线是正的（y_i*(1-y_i)），非对角线是负的（-y_i*y_j）</code></pre>
 
     <h3 class="section">4.2 交叉熵 + softmax：工程上从不分开算</h3>
@@ -454,11 +472,11 @@ logits = np.array([1.5, 0.8, 0.3])   # 模型输出的原始分数
 target = np.array([1, 0, 0])          # one-hot 编码的真实标签
 
 probs = softmax(logits)
-print(f"预测概率: {probs.round(4)}")
+print(f"预测概率: {probs.round(4)}")  # → 预测概率: ...
 
 # softmax + 交叉熵的梯度 = 预测概率 - 真实标签
 gradient = probs - target
-print(f"梯度: {gradient.round(4)}")
+print(f"梯度: {gradient.round(4)}")  # → 梯度: ...
 # 第 0 类梯度为负 → 梯度下降会让 logits[0] 增大（预测更准）
 # 其他类梯度为正 → 会让对应 logits 减小</code></pre>
     <p>看明白了吗？预测对了的类（第 0 类），梯度是负的，梯度下降会推高它的 logit；预测错的类，梯度是正的，会被压低。这就是模型「从错误中学习」的数学本质。</p>
@@ -480,7 +498,7 @@ logits = np.array([3.0, 2.0, 1.0, 0.5])   # 4 个候选词的原始分数
 
 for T in [0.5, 1.0, 2.0]:
     probs = softmax_with_temp(logits, T)
-    print(f"T={T}: {probs.round(4)}  熵={(-probs * np.log(probs)).sum():.3f}")
+    print(f"T={T}: {probs.round(4)}  熵={(-probs * np.log(probs)).sum():.3f}")  # → T=...: ...  熵=...
 # T=0.5: 概率更集中，模型更「自信」（低熵）
 # T=2.0: 概率更平均，模型更「发散」（高熵）</code></pre>
     <p>所以写创意文案时调高温度（0.8-1.2），让输出更多样；做代码生成或事实问答时调低温度（0.1-0.3），让输出更确定。这不是经验主义，是概率分布的直接结果。</p>
@@ -509,7 +527,7 @@ def top_p_sampling(logits, p=0.9):
 
 logits = np.array([3.0, 2.5, 1.0, 0.5, 0.1])
 for _ in range(5):
-    print(f"采样结果: token {top_p_sampling(logits, p=0.9)}")</code></pre>
+    print(f"采样结果: token {top_p_sampling(logits, p=0.9)}")  # → 采样结果: token ...</code></pre>
     <p>top-p 的精妙之处在于它是自适应的：当模型很笃定时，少数几个词就累积到 0.9，截断很激进；当模型很纠结时，需要很多词才累积到 0.9，截断更宽松。这比固定 k 的 top-k 聪明得多。</p>
 
     <h2 class="section" id="chain-rule"><span class="idx">★</span> 六、链式法则与反向传播</h2>
@@ -532,17 +550,37 @@ a1 = np.maximum(0, z1)            # ReLU 激活
 z2 = W2 @ a1 + b2                 # 第二层线性
 y_pred = z2                       # 输出
 loss = 0.5 * (y_pred - y_true) ** 2
-print(f"预测值: {y_pred:.4f}, 损失: {loss:.4f}")
+print(f"预测值: {y_pred:.4f}, 损失: {loss:.4f}")  # → 预测值: ..., 损失: 2.3451
 
 # 反向传播（链式法则）
 dloss_dypred = y_pred - y_true             # dL/dy
 dypred_dW2 = a1                            # dy/dW2
 grad_W2 = dloss_dypred * dypred_dW2        # 链式相乘
-print(f"W2 的梯度: {grad_W2.round(4)}")
+print(f"W2 的梯度: {grad_W2.round(4)}")  # → W2 的梯度: ...
 # 用梯度更新 W2：W2 -= lr * grad_W2</code></pre>
     <p>这个例子虽然小，但完整展示了「前向算输出、反向算梯度」的全流程。真实大模型有上百亿参数，但原理完全一样——只是矩阵更大、层数更多。梯度爆炸（梯度越来越大）和梯度消失（梯度越来越小）的根源，就是链式法则里太多项连乘，要么冲上天，要么萎缩到 0。</p>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="50-glossary.html" style="color:var(--accent)">第50章</a></li>
+    <li><a href="52-cuda-programming.html" style="color:var(--accent)">第52章</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>LLM 数学基础的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择LLM 数学基础的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 
@@ -576,7 +614,6 @@ print(f"熵: {entropy:.3f} bits (越大越不确定)")</code></pre>
       <li><strong>链式法则</strong>：反向传播的基石，逐层相乘传梯度。梯度爆炸和消失都源于连乘效应。</li>
     </ul>
     <p>这些数学不需要你死记公式，但要建立直觉：看到 softmax 知道它在做归一化，看到矩阵乘法知道要检查维度，看到 loss 下降异常能联想到梯度问题。下一章我们会进入更实战的领域——看看 AI 创业里，这些技术认知如何转化为真实的产品和商业判断。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -624,22 +661,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

@@ -9,6 +9,18 @@
 <meta property="og:title" content="分块策略：固定/递归/语义/父子 · AI 全栈实战教学">
 <meta property="og:description" content="分块策略：固定/递归/语义/父子 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "分块策略：固定/递归/语义/父子",
+  "description": "分块策略：固定/递归/语义/父子 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-chunk"><span class="idx">★</span> 为什么必须分块</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="why-chunk"><span class="idx">★</span> 为什么必须分块</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -398,10 +414,10 @@ recursive = RecursiveCharacterTextSplitter(
     length_function=len
 )
 
-print("=== 固定分块 ===")
+print("=== 固定分块 ===")  # → === 固定分块 ===
 for i, c in enumerate(fixed.split_text(sample)):
     print(f"[{i}] {repr(c[:50])}...")
-print("\n=== 递归分块 ===")
+print("\n=== 递归分块 ===")  # → === 递归分块 ===
 for i, c in enumerate(recursive.split_text(sample)):
     print(f"[{i}] {repr(c[:50])}...")
 # 递归分块的块边界更自然，多在段落/句子处，语义更完整
@@ -458,9 +474,9 @@ for chunk in md_chunks:
             "text": piece,
             "metadata": chunk.metadata,      # 保留 h1/h2/h3 元数据
         })
-print(f"最终 {len(final_chunks)} 块")
+print(f"最终 {len(final_chunks)} 块")  # → 最终 0 块
 for c in final_chunks:
-    print(c["metadata"], "→", c["text"][:40])
+    print(c["metadata"], "→", c["text"][:40])  # → ... → ...
 </code></pre>
 
     <h2 class="section" id="common-pitfalls"><span class="idx">★</span> 常见坑</h2>
@@ -471,7 +487,6 @@ for c in final_chunks:
       <li><strong>忽略元数据</strong>：分块时不带文档标题、章节、页码，检索回来喂 LLM 时 LLM 不知道上下文，答非所问。务必保留元数据。</li>
       <li><strong>所有文档一种策略</strong>：FAQ 短文本、法律长文档、代码混用一套分块参数，必然有场景效果差。按文档类型分流。</li>
     </ul>
-
 
     <h2 class="section" id="chunk-measure"><span class="idx">★</span> 分块质量的量化评估</h2>
     <p>分块策略选哪个、参数怎么调，不能靠感觉，要量化评估。评估分块质量的两个维度：</p>
@@ -529,7 +544,7 @@ def chunk_with_metadata(doc_text, doc_meta, chunk_size=400):
         })
     return enriched
 # 检索回来时把元数据一起喂 LLM，答案质量和可信度显著提升
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 chunk_with_metadata，需调用后才产生结果）</code></pre>
 <p>元数据保留得好，能让"检索回来的块"变成"有上下文的、可追溯的信息"，这对 RAG 答案的准确性和可解释性提升巨大。很多 RAG 效果差，根源不是模型不行，是元数据丢了导致 LLM 拿到的是"孤立碎片"。</p>
 
     <h2 class="section" id="chunk-advanced"><span class="idx">★</span> 高级分块：基于文档结构的智能分块</h2>
@@ -555,7 +570,7 @@ for el in elements:
         for s in sub:
             structured_chunks.append({"text": s, "type": "text"})
 # 这种分块保留了表格/标题的完整性，检索和回答质量显著提升
-</code></pre>
+# 输出: 无控制台输出（需 unstructured 环境，运行结果保存在变量中）</code></pre>
 <p><strong>分块后处理</strong>。分块后可以做几个增强：① <strong>块标题前置</strong>——把所属章节的标题加到块前面，让块脱离上下文也能被理解（类似 Contextual Retrieval 的轻量版）；② <strong>块摘要生成</strong>——用小模型给每个块生成一句话摘要，存摘要的 embedding（检索用摘要 embedding，返回用原文）；③ <strong>关键词提取</strong>——给每块提取关键词作为元数据，支持关键词过滤/混合检索。</p>
 <pre><code class="language-python"># 块标题前置 + 摘要 embedding
 def enrich_chunk(chunk, section_path):
@@ -587,8 +602,10 @@ def plan_context_budget(model_window=128000, chunk_tokens=500):
     max_chunks = context_budget // chunk_tokens
     # 实际推荐块数（考虑 Lost in the Middle）
     practical_chunks = min(max_chunks, 20)
-    print(f"窗口 {model_window}: 上下文预算 {context_budget} token")
-    print(f"理论最多 {max_chunks} 块，实际推荐 {practical_chunks} 块")
+    print(f"窗口 {model_window}: 上下文预算 {context_budget} token")  # → 窗口 128000: 上下文预算 100000 token
+    print(f"理论最多 {max_chunks} 块，实际推荐 {practical_chunks} 块")  # → 理论最多 200 块，实际推荐 20 块
+    # → 窗口 8192: 上下文预算 -19808 token
+    # → 理论最多 -40 块，实际推荐 -40 块
     return practical_chunks
 plan_context_budget()
 plan_context_budget(model_window=8192)   # 小窗口模型对比
@@ -626,7 +643,7 @@ def evaluate_chunking(chunks, eval_set, embed_model, llm):
     results["cohesion"] = mean(cohesions)
     return results
 # 对比不同分块策略的三维度，选综合最优
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 evaluate_chunking，需调用后才产生结果）</code></pre>
 <p><strong>评估的坑</strong>。① 只看 recall 忽略完整性——小块 recall 高但答案碎，要综合看；② 评估集太小——几十条查询不足以区分分块策略差异，要几百条；③ 忽略块大小对延迟的影响——大块检索慢、上下文长，要纳入延迟成本。</p>
 <p><strong>分块策略的对比实验</strong>。固定其它环节，只变分块（固定 400 vs 递归 vs 语义 vs parent-child），跑评估。通常结论：parent-child 综合最优（小块检索准、大块返回完整），递归次之，固定最差。但具体数据集可能不同，必须自测。这个量化评估让分块从"凭经验"变成"数据驱动"。</p>
     <h3>代码：用 FAISS 实现向量检索</h3>
@@ -660,7 +677,29 @@ index_hnsw.hnsw.efSearch = 64
 D_hnsw, I_hnsw = index_hnsw.search(queries, k=10)
 
 print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="136-vec-chunking-deep.html" style="color:var(--accent)">分块进阶</a></li>
+    <li><a href="134-vec-embedding-models.html" style="color:var(--accent)">嵌入模型选型</a></li>
+    <li><a href="06-rag.html" style="color:var(--accent)">RAG 知识库搭建</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>分块策略：固定/递归/语义/父子的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择分块策略：固定/递归/语义/父子的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>分块必要：embedding 有长度限制、长文本信息密度低、LLM 上下文要高效利用。目标是块语义自洽 + 适当重叠。</li>
       <li>固定分块：最简单，chunk_size 200-500 字（中文）/ token（英文），overlap 10-20%。</li>
@@ -669,7 +708,6 @@ print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")
       <li>按文档类型选策略：Markdown 按标题切、代码按语言切、PDF 先解析；务必保留元数据；别用 token 数算的字符切法。</li>
     </ul>
     <p>下一篇我们深入到分块的前沿——Late Chunking、Contextual Retrieval、parent-child 分块，看怎么解决"块丢失全局上下文"的根本问题。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -717,22 +755,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

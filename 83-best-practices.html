@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM 最佳实践速查 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM 最佳实践速查",
+  "description": "LLM 最佳实践速查——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="prompt-best"><span class="idx">★</span> 一、Prompt 工程最佳实践（10 条）</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="prompt-best"><span class="idx">★</span> 一、Prompt 工程最佳实践（10 条）</h2>
     <pre><code class="language-python"># === Prompt 工程最佳实践 ===
 
 # 1. 给模型明确的角色和上下文
@@ -434,7 +450,8 @@ answer_quality = evaluate_generation(test_set)  # 回答质量
 
 # 20. 给文档加丰富的 metadata 支持过滤
 metadata = {"department": "HR", "date": "2026-07", "confidential": False}
-results = vector_db.search(query, filter={"department": "HR"})</code></pre>
+results = vector_db.search(query, filter={"department": "HR"})
+# 输出: 无控制台输出（需 sentence_transformers 环境，运行结果保存在变量中）</code></pre>
 
     <h2 class="section" id="agent-best"><span class="idx">★</span> 三、Agent 设计最佳实践（10 条）</h2>
     <pre><code class="language-python"># === Agent 设计最佳实践 ===
@@ -638,7 +655,8 @@ incident_response = {
     },
     "响应时间": "P0: 15分钟, P1: 1小时, P2: 24小时",
     "通知机制": "自动通知安全团队+法务+管理层",
-}</code></pre>
+}
+# 输出: 无直接输出（仅定义了 函数 check_injection/filter_output/delete_user_data，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="quick-reference"><span class="idx">★</span> 六、速查索引</h2>
     <pre><code class="language-text">50 条最佳实践速查索引：
@@ -680,7 +698,7 @@ incident_response = {
     <h3>结构化清单与优先级</h3>
     <p>清单不是越多越好，要<strong>按优先级分层</strong>——先做“不做会出事”的，再做“做了更好”的。下面用代码把清单分级。</p>
 
-    <pre><code>best_practices = {
+    <pre><code class="language-python">best_practices = {
   "P0·必须做(不做会出事)": [
     "输入输出安全过滤(防注入/有害/泄密)",
     "敏感动作人工确认(发邮件/改数据/转账)",
@@ -731,7 +749,7 @@ for level, items in best_practices.items():
     <p>最佳实践最怕「写了不用」，这些问题帮真正落地。</p>
     <h3>Q1：清单那么多，怎么确保团队真执行？</h3>
     <p><strong>把清单变成流程</strong>。P0 项做成上线 checklist，每发版逐项勾选，未勾全禁止上线（硬门禁）；P1 项纳入迭代规划定期排期；P2 项作为技术债看板。<strong>代码化检查</strong>：能自动化的（如「有评估集」「有超时」）写成 CI 脚本自动卡，比人工勾选可靠。<strong>新人入职读清单</strong>是知识传承最高效方式。<strong>清单随实践进化</strong>：每次事故/踩坑沉淀成新项。<strong>定期回顾删过时项</strong>，保持精简——上百项没人看的清单等于没有。终极形态是「内化为习惯」，团队不看清单也做对的事。</p>
-    <pre><code># 上线 checklist 自动化
+    <pre><code class="language-python"># 上线 checklist 自动化
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -755,7 +773,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="82-tdd-practice.html" style="color:var(--accent)">第82章</a></li>
+    <li><a href="84-optimization-stories.html" style="color:var(--accent)">第84章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>LLM 最佳实践速查的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
     <pre class="code"><code class="language-bash"># AI 项目上线检查清单
 
 # 1. 模型推理服务健康检查

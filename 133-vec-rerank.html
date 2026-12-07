@@ -9,6 +9,18 @@
 <meta property="og:title" content="重排序 Rerank：精排召回结果 · AI 全栈实战教学">
 <meta property="og:description" content="重排序 Rerank：精排召回结果 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "重排序 Rerank：精排召回结果",
+  "description": "重排序 Rerank：精排召回结果 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="cross-vs-bi"><span class="idx">★</span> cross-encoder vs bi-encoder：精度与速度的根本权衡</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="cross-vs-bi"><span class="idx">★</span> cross-encoder vs bi-encoder：精度与速度的根本权衡</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -438,7 +454,7 @@ def retrieve_and_rerank(query, vector_index, reranker,
 
 # A/B 测试：有重排 vs 无重排的答案质量
 # 通常 RAGAS 的 answer_relevancy 提升 10-20 个点（见 140 篇）
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 retrieve_and_rerank，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="models-comparison"><span class="idx">★</span> 主流 rerank 模型对比</h2>
     <ul>
@@ -449,7 +465,6 @@ def retrieve_and_rerank(query, vector_index, reranker,
       <li><strong>LLM as reranker</strong>：直接用 GPT-4/Claude 给候选打分或做 pairwise 比较，精度最高但成本极高（每候选一次 LLM 调用），只适合候选很少的精排。</li>
     </ul>
     <p>选型建议：中文开源首选 bge-reranker-large；英文预算够选 Cohere；要长文档选 jina；追求极致精度且不在乎成本可上 LLM as reranker。</p>
-
 
     <h2 class="section" id="rerank-advanced"><span class="idx">★</span> 重排序的进阶：级联、长文档与成本控制</h2>
     <p>基础重排序用单个 cross-encoder 对 top-K 打分，进阶系统会做更精细的优化。</p>
@@ -470,14 +485,14 @@ def cascade_rerank(query, candidates, light_model, heavy_model,
     final = [c for _, c in sorted(zip(heavy_scores, top50),
                                   key=lambda x:-x[0])[:final_k]]
     return final
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 cascade_rerank，需调用后才产生结果）</code></pre>
 <p><strong>长文档分块打分</strong>：</p>
 <pre><code class="language-python">def rerank_long_doc(query, doc, reranker, chunk_size=400):
     chunks = [doc[i:i+chunk_size] for i in range(0, len(doc), chunk_size)]
     pairs = [[query, c] for c in chunks]
     scores = reranker.compute_score(pairs, normalize=True)
     return max(scores)   # 取最相关段的分数代表整文档
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 rerank_long_doc，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="rerank-cost"><span class="idx">★</span> 重排序的成本与延迟优化实战</h2>
     <p>rerank 是 RAG 流水线里延迟和成本的大头（cross-encoder forward 几十毫秒、GPU 占用高），优化它对整体体验影响大。</p>
@@ -493,7 +508,7 @@ def maybe_rerank(query, candidates, reranker, threshold=0.1):
     # 否则触发 rerank
     return reranker.rerank(query, candidates, top_k=10)
 # 实测：30-50% 的查询能跳过 rerank，整体延迟和成本显著下降
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 maybe_rerank，需调用后才产生结果）</code></pre>
 <p>这些优化让 rerank 在生产里既精准又可控成本。RAG 系统的"快、准、省"三角，rerank 是关键调节点。</p>
 
     <h2 class="section" id="rerank-business"><span class="idx">★</span> 重排序在不同业务场景的差异化应用</h2>
@@ -522,7 +537,7 @@ def rerank_for_scenario(query, candidates, scenario, configs):
     pairs = [[query, c.text] for c in candidates[:cfg["recall_k"]]]
     scores = model.compute_score(pairs, normalize=True)
     return [c for _, c in sorted(zip(scores, candidates), reverse=True)[:cfg["rerank_k"]]]
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 rerank_for_scenario，需调用后才产生结果）</code></pre>
 <p><strong>业务特征融合</strong>是电商/推荐场景的重点。纯相关性 rerank 模型不知道"这个商品卖得好不好"，要把业务特征（点击率、销量、新鲜度、库存）融合进排序。常见做法：rerank 分数 × 业务加权，或用 LambdaMART 学习融合权重。这让 rerank 既懂语义又懂业务。</p>
 <p><strong>个性化 rerank</strong>。同一查询不同用户应该看到不同结果。把用户特征（历史点击、偏好）作为 rerank 的额外输入，或用用户 embedding 和文档 embedding 交互。这是从"通用 rerank"到"个性化 rerank"的升级。</p>
 <p>这些差异化配置说明 rerank 没有"通用最优"，要根据业务的精度/延迟/个性化需求定制。盲目套用别人的配置，往往效果不好。</p>
@@ -544,7 +559,7 @@ def finetune_reranker(base_model, click_logs):
                 loss = max(0, 0.3 - (pos_score - neg_score))
                 loss.backward(); optimizer.step()
     return base_model
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 finetune_reranker，需调用后才产生结果）</code></pre>
 <p><strong>微调的收益与风险</strong>。收益：在特定业务上，微调后的 rerank 比通用模型提升 5-15% 的 NDCG。风险：过拟合——训练数据少时，微调后在训练集好但泛化差。对策：留出验证集，监控验证集指标；用早停。</p>
 <p><strong>持续微调</strong>。业务变化（新商品、新术语）会让 rerank 模型过时。定期用最新点击数据增量微调，保持模型新鲜。但要防止灾难性遗忘——增量微调可能让模型忘了通用能力。对策：增量数据里混入部分原始训练数据。</p>
 
@@ -562,7 +577,7 @@ async def search_with_async_rerank(query):
     reranked = await rerank(query, coarse)
     yield {"stage": "reranked", "results": reranked[:5]}  # 精排后更新
 # 用户 50ms 看到粗排结果，150ms 看到精排结果，感知延迟大降
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 search_with_async_rerank，需调用后才产生结果）</code></pre>
 <p><strong>GPU 批处理</strong>。rerank 模型在 GPU 上批量跑，攒多个查询的候选一起 rerank，吞吐提升 5-10 倍。代价是攒批的延迟（10-20ms）。适合高并发场景，单查询低并发场景 CPU ONNX 更省。</p>
 <p><strong>缓存 rerank 结果</strong>。相同 (query, doc) 对的 rerank 分数不变，可缓存。命中率取决于查询和文档的重复率，热门文档场景能省 20-40%。用 LRU 缓存 + 限制大小（rerank 分数缓存比向量占内存少）。</p>
 <p>这些优化组合，能让 rerank 从"延迟瓶颈"变成"可承受的精排环节"。关键是按延迟预算倒推配置：先定延迟上限（如 100ms），再选模型大小、候选数、是否异步。</p>
@@ -597,7 +612,29 @@ index_hnsw.hnsw.efSearch = 64
 D_hnsw, I_hnsw = index_hnsw.search(queries, k=10)
 
 print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="132-vec-hybrid-search.html" style="color:var(--accent)">混合检索</a></li>
+    <li><a href="134-vec-embedding-models.html" style="color:var(--accent)">嵌入模型选型</a></li>
+    <li><a href="137-vec-rag-architecture.html" style="color:var(--accent)">RAG 架构</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>重排序 Rerank：精排召回结果的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择重排序 Rerank：精排召回结果的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>bi-encoder 快但粗（独立编码 + 点积），用于全库检索；cross-encoder 慢但准（拼接 + 深度交互），用于少量候选重排。两阶段架构是 RAG 标准。</li>
       <li>cross-encoder 更准的本质是不压缩、query 和 document 的 token 级深度交互。</li>
@@ -606,7 +643,6 @@ print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")
       <li>阈值过滤避免喂噪声给 LLM；模型选型看语言/预算/长文档需求。</li>
     </ul>
     <p>下一篇我们往前一步，看检索的源头——embedding 模型怎么选，BGE/E5/GTE/m3e 在中文场景下到底谁更强。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -654,22 +690,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

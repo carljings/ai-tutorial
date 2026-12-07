@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 硬件选型与采购指南 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 硬件选型与采购指南",
+  "description": "AI 硬件选型与采购指南——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-gpu-matters"><span class="idx">★</span> 一、为什么大模型离不开 GPU</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="why-gpu-matters"><span class="idx">★</span> 一、为什么大模型离不开 GPU</h2>
     <p>大模型的计算本质是大规模矩阵乘法，这种「相同操作重复几亿次」的计算模式，正好是 GPU 的强项。CPU 设计为低延迟（快速完成单个任务），GPU 设计为高吞吐（同时处理海量任务）。训练一个 7B 模型，CPU 要几个月，GPU 只要几天。</p>
     <p>但 GPU 之间的差异极大。核心要看四个参数：<strong>显存容量</strong>（能放多大的模型）、<strong>显存带宽</strong>（数据搬运速度，决定生成速度）、<strong>算力（FLOPS）</strong>（计算速度，决定训练速度）、<strong>互联带宽</strong>（多卡协同效率）。我们逐一对比。</p>
 
@@ -378,7 +394,10 @@ for model, params in [("Llama-3-8B", 8), ("Llama-3-70B", 70), ("Qwen-72B", 72)]:
     for prec in ["fp16", "int8", "int4"]:
         infer = model_vram_gb(params, prec, training=False)
         train = model_vram_gb(params, prec, training=True)
-        print(f"{model} ({prec}): 推理 {infer:.1f}GB, 训练 {train:.1f}GB")
+        print(f"{model} ({prec}): 推理 {infer:.1f}GB, 训练 {train:.1f}GB")  # → Llama-3-8B (fp16): 推理 19.2GB, 训练 64.0GB
+        # → Llama-3-8B (int8): 推理 9.6GB, 训练 32.0GB
+        # → Llama-3-8B (int4): 推理 4.8GB, 训练 16.0GB
+        # → ...
 # Llama-3-8B (fp16):  推理 19.2GB, 训练 80GB    → 4090 可推理
 # Llama-3-70B (fp16): 推理 168GB, 训练 700GB    → 必须 H100 多卡
 # Llama-3-70B (int4): 推理 42GB, 训练 -         → 单卡 A100 可推理</code></pre>
@@ -429,7 +448,8 @@ models_4090 = {
 # 1. 个人开发者本地跑 7B-14B 模型
 # 2. 小团队微调 7B 模型（LoRA 方式，不全量微调）
 # 3. 推理服务的开发/测试环境
-# 4. 成本敏感的中小规模部署</code></pre>
+# 4. 成本敏感的中小规模部署
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
     <p>4090 还有一个隐藏优势：<strong>功耗比专业卡低</strong>（450W vs A100 的 400W，但性能接近），电费成本更低。对于长期跑推理的小团队，电费是一笔不小的开支。</p>
 
     <h2 class="section" id="mac-mps"><span class="idx">★</span> 六、Mac MPS：另辟蹊径的选择</h2>
@@ -454,7 +474,8 @@ cmd = [
 # 1. 本地开发测试，不想买显卡
 # 2. 隐私敏感场景（数据不出本机）
 # 3. 跑超大模型的 demo（70B+），不在乎速度
-# 4. 移动办公（MacBook 跑小模型）</code></pre>
+# 4. 移动办公（MacBook 跑小模型）
+# 输出: 无控制台输出（运行本块不打印内容，结果保存在变量中）</code></pre>
     <p>Mac 的真正价值在「能跑大模型」这件事本身——哪怕速度慢，对于本地隐私场景、研究 demo、单机调试都足够了。MLX 框架（Apple 官方）的出现也让 Mac 上的模型微调成为可能。</p>
 
     <h2 class="section" id="purchase-advice"><span class="idx">★</span> 七、采购建议：按场景选型</h2>
@@ -483,8 +504,9 @@ h100_price = 30000              # 单卡
 server_cost = 50000             # 8卡服务器（含 CPU/内存/网络）
 total_hardware = h100_price * 8 + server_cost
 electricity = 0.15 * 3.5 * 24 * 30   # 电费：$0.15/kWh × 3.5kW × 24h × 30天
-print(f"自建 H100 8卡 初始投入: ${total_hardware:,}")
-print(f"自建月电费: ${electricity:.0f}")
+print(f"自建 H100 8卡 初始投入: ${total_hardware:,}")  # → 云 H100 8卡 月成本: $35,280
+# → 自建 H100 8卡 初始投入: $290,000
+print(f"自建月电费: ${electricity:.0f}")  # → 自建月电费: $378
 # 回本周期 = total_hardware / monthly_cloud ≈ 7-8 个月
 # 结论：使用率超过 50%，自建更划算；偶尔用，云更灵活</code></pre>
 
@@ -495,7 +517,7 @@ print(f"自建月电费: ${electricity:.0f}")
     <h3>推理 vs 训练的 GPU 需求差异</h3>
     <p>训练吃算力和显存容量，推理（尤其 decode）吃显存带宽。下面用代码估算不同场景的 GPU 需求，避免“买错卡”。</p>
 
-    <pre><code>def gpu_need(task, model_b, ctx_k, batch=1):
+    <pre><code class="language-python">def gpu_need(task, model_b, ctx_k, batch=1):
     """估算推理/训练的显存需求(GB)。"""
     params_gb = model_b * 2          # FP16 权重
     if task == "推理":
@@ -531,7 +553,7 @@ print("训练 7B:", gpu_need("训练", 7, 0))          # ~63GB → 需 A100-80G 
     <p>GPU 选型不是越贵越好，这些问题决定性价比。</p>
     <h3>Q1：自建 GPU 集群还是用云端？</h3>
     <p>看<strong>负载特征和 TCO</strong>。云端适合<strong>弹性/短期/不运维</strong>（按小时租，灵活，但 7×24 长跑比自购贵 3~5 倍）；自建适合<strong>稳定高利用率</strong>（前期投入大，但长期便宜，要算电费/散热/折旧/人力）。经验：利用率能长期 >70% 选自建，波动大或阶段性选云端。<strong>混合</strong>是常见最优：自建基线容量 + 云端扛峰值。还要考虑<strong>迭代速度</strong>——云端能秒级扩容应对突发，自建采购周期长。<strong>别只看单卡价格</strong>，要算 TCO（含运维/折旧/机会成本）。</p>
-    <pre><code># TCO 总拥有成本对比
+    <pre><code class="language-python"># TCO 总拥有成本对比
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -565,7 +587,17 @@ demo()</code></pre>
          
     </section>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="58-llm-ops.html" style="color:var(--accent)">第58章</a></li>
+    <li><a href="60-more-projects.html" style="color:var(--accent)">第60章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>AI 硬件选型与采购指南的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

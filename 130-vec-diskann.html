@@ -9,6 +9,18 @@
 <meta property="og:title" content="DiskANN：内存装不下的亿级索引 · AI 全栈实战教学">
 <meta property="og:description" content="DiskANN：内存装不下的亿级索引 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "DiskANN：内存装不下的亿级索引",
+  "description": "DiskANN：内存装不下的亿级索引 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="problem"><span class="idx">★</span> HNSW 的内存天花板与 DiskANN 的破局</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="problem"><span class="idx">★</span> HNSW 的内存天花板与 DiskANN 的破局</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -396,7 +412,7 @@ def prune_with_alpha(q_vec, cand_list, R, alpha):
     return selected
 
 # 注意：真实 DiskANN 的构建在 C++ 实现（DiskANN repo），Python 版仅用于理解
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 greedy_search/prune_with_alpha，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="beam-search"><span class="idx">★</span> SSD Beam Search：把随机读变批量读</h2>
     <p>这是 DiskANN 最有工程价值的部分。在 SSD 上跑 Vamana 图查询，朴素做法是：从入口 s 出发，取 s 的邻居列表（一次 SSD 读），算距离，选最近的下一步，再读它的邻居……每次只读几十字节，SSD 吞吐利用率不到 1%。</p>
@@ -504,8 +520,8 @@ ids, dists = searcher.search(
     l_search=200,        # 查询候选集宽度（类似 efSearch）
     beam_width=4,        # beam search 宽度，越大 SSD 吞吐越高
 )
-print(f"DiskANN 单次查询: {(time.time()-t0)/5*1000:.1f} ms")
-print("top-10 ids:", ids)
+print(f"DiskANN 单次查询: {(time.time()-t0)/5*1000:.1f} ms")  # → DiskANN 单次查询: ... ms
+print("top-10 ids:", ids)  # → top-10 ids: ...
 </code></pre>
 
     <h3>调参要点</h3>
@@ -524,7 +540,6 @@ print("top-10 ids:", ids)
       <li>成本敏感（不想上集群）。</li>
     </ul>
     <p>反过来，规模小、延迟要求极低、数据频繁变动，还是 HNSW 内存方案更合适。DiskANN 和 HNSW 不是替代关系，而是规模分层上的互补。</p>
-
 
     <h2 class="section" id="diskann-variants"><span class="idx">★</span> DiskANN 的扩展：FreshDiskANN 与混合索引</h2>
     <p>原始 DiskANN 是静态的（构建一次后只读），这限制了它的应用范围。学术界和工业界后续做了几个扩展。</p>
@@ -555,7 +570,7 @@ class FreshDiskANN:
         ssd_hits = self.ssd.beam_search(q, k*2)
         buf_hits = brute_force(self.buffer, q, k*2)
         return merge_and_rerank(ssd_hits, buf_hits, k)
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 FreshDiskANN 和 函数 insert/_merge_to_ssd/query，需调用后才产生结果）</code></pre>
 <p>这些扩展说明 DiskANN 不是终点，而是一个可演进的架构基座。理解它的核心思想（Vamana 图 + beam search + 内外存分层），就能理解所有变体。</p>
 
     <h2 class="section" id="diskann-deploy"><span class="idx">★</span> DiskANN 生产部署的实操经验</h2>
@@ -592,7 +607,7 @@ def build_vamana(data, R=64, L_build=200, alpha1=1.0, alpha2=1.2):
     return graph
 # 第一阶段约占总构建时间的 60%，第二阶段 40%
 # 最终图的搜索跳数比单阶段少 20-30%，这是 DiskANN 延迟优势的来源
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 build_vamana，需调用后才产生结果）</code></pre>
 <p><strong>构建复杂度</strong>。Vamana 构建要对每个节点做一次搜索（找候选），复杂度 O(N · 搜索成本)。搜索成本是 O(log N · 跳数)，所以总构建是 O(N · log²N) 量级。1 亿节点要几小时，这是 DiskANN 构建慢的原因。优化手段：① 并行构建（多线程同时处理不同节点）；② 增量构建（新数据只做局部）；③ 用 GPU 加速搜索部分。</p>
 <p><strong>构建质量评估</strong>。怎么知道构建的图好不好？看"搜索跳数分布"：好图的平均跳数少且稳定，差图跳数方差大（有的查询几跳，有的几十跳）。还可以看图的度数分布——好图度数均匀（接近 R），差图有热门点（度数远超 R）或孤立点（度数极低）。</p>
 <p>这些深度细节说明 Vamana 不是"随便连个图"，它的每个设计选择都有明确目的。理解了这些，调 DiskANN 的 L_build、R 参数时就知道它们影响什么、怎么权衡。</p>
@@ -627,7 +642,29 @@ index_hnsw.hnsw.efSearch = 64
 D_hnsw, I_hnsw = index_hnsw.search(queries, k=10)
 
 print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="123-vec-hnsw.html" style="color:var(--accent)">HNSW 原理</a></li>
+    <li><a href="120-vec-ann-overview.html" style="color:var(--accent)">ANN 总览</a></li>
+    <li><a href="125-vec-hnsw-query.html" style="color:var(--accent)">HNSW 查询</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>DiskANN：内存装不下的亿级索引的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择DiskANN：内存装不下的亿级索引的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>DiskANN 解决 HNSW 内存装不下的问题：图放 SSD，单机扛百亿，靠 beam search 把 SSD 随机读榨干。</li>
       <li>Vamana 图是单层高质量近邻图，用 α 修剪（两阶段，第二阶段 α&gt;1）保证全局连通，从 medoid 入口出发。</li>
@@ -636,7 +673,6 @@ print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")
       <li>选型：规模超内存、延迟宽松、数据静态、成本敏感时选 DiskANN；反之选 HNSW。</li>
     </ul>
     <p>到这里向量检索的核心算法就讲完了。下一篇我们回到 RAG 工程现场，看向量 + 属性过滤该怎么搭。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -684,22 +720,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

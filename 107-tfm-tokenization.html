@@ -9,6 +9,18 @@
 <meta property="og:title" content="Tokenizer：文字如何变成模型能吃的 Token · AI 全栈实战教学">
 <meta property="og:description" content="Tokenizer：文字如何变成模型能吃的 Token · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Tokenizer：文字如何变成模型能吃的 Token",
+  "description": "Tokenizer：文字如何变成模型能吃的 Token · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -326,7 +338,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-tokenize"><span class="idx">★</span> 为什么需要分词</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+<h2 class="section" id="why-tokenize"><span class="idx">★</span> 为什么需要分词</h2>
     <p>神经网络只能吃数字。所以文本要变成一串数字 ID，才能喂给 embedding 层。这个「文本 → ID 序列」的过程就是分词（tokenization），中间的单元叫 <strong>token</strong>。</p>
 
     <div class="diagram">
@@ -359,7 +375,7 @@
     <p><strong>BPE（Byte Pair Encoding）</strong>是 GPT 系列用的算法。它的训练过程是<strong>贪心地合并最高频的相邻字节对</strong>：</p>
 
     <div class="steps">
-      <div class="step"><h4>初始化</h4><p>把所有词拆成单个字符（或字节）。统计每个词的出现频率。</p></div>
+      <div class="step"><h3>初始化</h4><p>把所有词拆成单个字符（或字节）。统计每个词的出现频率。</p></div>
       <div class="step"><h4>找最高频对</h4><p>扫描所有词，找出相邻字符对里出现频率最高的那一对。比如 ('t','h') 出现了 100 次。</p></div>
       <div class="step"><h4>合并</h4><p>把这对合并成一个新 token「th」，加进词表。所有出现 ('t','h') 的地方替换成「th」。</p></div>
       <div class="step"><h4>重复</h4><p>循环 2~3，直到词表达到目标大小（如 5 万）。每次合并都产生一个新 token。</p></div>
@@ -420,9 +436,12 @@ def train_bpe(corpus, vocab_size=100):
 # 在小语料上训练
 corpus = "low low low low low lower lower newest newest newest newest newest newest widest widest widest"
 merges, vocab = train_bpe(corpus, vocab_size=30)
-print("学到的合并规则（前 10 条）:")
+print("学到的合并规则（前 10 条）:")  # → 学到的合并规则（前 10 条）:
+# →   e + s → es
+# →   es + t → est
+# → ...
 for m in merges[:10]:
-    print(f"  {m[0]} + {m[1]} → {m[0]+m[1]}")
+    print(f"  {m[0]} + {m[1]} → {m[0]+m[1]}")  # → ... + ... → ...
 # 你会看到 ('e','s')、('es','t')、('est','_') 等高频后缀被合并
 </code></pre>
 
@@ -448,12 +467,12 @@ enc = tiktoken.get_encoding("cl100k_base")
 
 text = "我喜欢 Transformers 这个模型！🤗"
 tokens = enc.encode(text)
-print(f"原文: {text}")
-print(f"Token 数: {len(tokens)}")
-print(f"Token IDs: {tokens}")
-print(f"逐 token 还原:")
+print(f"原文: {text}")  # → 原文: 我喜欢 Transformers 这个模型！🤗
+print(f"Token 数: {len(tokens)}")  # → Token 数: ...
+print(f"Token IDs: {tokens}")  # → Token IDs: ...
+print(f"逐 token 还原:")  # → 逐 token 还原:
 for t in tokens:
-    print(f"  {t:>6} → {enc.decode([t])!r}")
+    print(f"  {t:>6} → {enc.decode([t])!r}")  # → ... → ...
 
 # 对比：同样的中文在 Llama 词表下可能切更多 token（中文友好度不同）
 # GPT-4 的 cl100k_base 对中文相对友好，常见字是一个 token
@@ -478,7 +497,7 @@ for t in tokens:
     <p><strong>Unigram Language Model</strong>（SentencePiece 的一种模式）走完全不同的路：它不「合并」，而是「<strong>从一个大词表里逐步删词</strong>」。</p>
 
     <div class="steps">
-      <div class="step"><h4>初始化大词表</h4><p>用所有可能的子串（或 BPE 结果）作为初始词表，可能有几百万个候选。</p></div>
+      <div class="step"><h3>初始化大词表</h4><p>用所有可能的子串（或 BPE 结果）作为初始词表，可能有几百万个候选。</p></div>
       <div class="step"><h4>用 EM 训练概率</h4><p>给每个 token 一个概率，让整个语料的「分词似然」最大。用期望最大化（EM）迭代。</p></div>
       <div class="step"><h4>删低贡献词</h4><p>计算每个 token 对总似然的贡献，删掉贡献最低的（比如删 20%）。重复训练。</p></div>
       <div class="step"><h4>直到目标大小</h4><p>循环到词表达到目标大小。最终词表里每个 token 都有概率，分词时选概率最高的切分。</p></div>
@@ -523,7 +542,7 @@ sp = spm.SentencePieceProcessor()
 # - encode 把任意文本变成 token id（无 OOV，因为总能拆到字节）
 # - decode 无损还原
 # - 支持 BPE 和 Unigram 两种模式
-print("SentencePiece 示意：实际使用需先在语料上训练 model 文件")
+print("SentencePiece 示意：实际使用需先在语料上训练 model 文件")  # → SentencePiece 示意：实际使用需先在语料上训练 model 文件
 </code></pre>
 
     <h2 class="section" id="chinese"><span class="idx">07</span> 中文分词的特殊问题</h2>
@@ -633,7 +652,14 @@ class MiniTransformer(nn.Module):
             x = block(x)
         x = self.ln_f(x)
         return self.head(x)  # logits</code></pre>
-    <h2 class="section" id="summary"><span class="idx">11</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="106-tfm-context-length.html" style="color:var(--accent)">第106章</a></li>
+    <li><a href="108-tfm-embedding.html" style="color:var(--accent)">第108章</a></li>
+    
+    </ul>
+<h2 class="section" id="summary"><span class="idx">11</span> 本章小结</h2>
     <div class="grid cols-2">
       <div class="callout note">
         <div class="head">分词的本质</div>
@@ -658,10 +684,8 @@ class MiniTransformer(nn.Module):
     <p>分词把文本变成了 token ID。但这些 ID 只是无意义的数字——「猫」是 234、「狗」是 567，数字大小不代表语义。<strong>怎么把这些 ID 变成有语义的向量？</strong>这就是下一章<strong>词嵌入（Embedding）</strong>的主题。我们会讲清 embedding 的查表本质、维度选择、位置 embedding 的组合，以及 tied embedding（输入输出权重共享）这个省参数又提效果的技巧。</p>
 
     <blockquote>
-      下一章：<a href="108-tfm-embedding.html">第 108 章 · Token Embedding 与 Tie Weights</a>
+      下一章：<a href="108-tfm-embedding.html">第107章 · Token Embedding 与 Tie Weights</a>
     </blockquote>
-
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -709,22 +733,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

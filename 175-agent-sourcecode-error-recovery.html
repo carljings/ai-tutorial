@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>源码级启示：错误恢复 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "源码级启示：错误恢复",
+  "description": "源码级启示：错误恢复——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 58 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 175 · Agent 源码深挖系列</span>
       <h1>错误恢复策略<br>重试、死循环检测与 fallback chain</h1>
       <p class="lead">Agent 在真实环境里会遇到各种失败：工具执行超时、API 返回错误、文件匹配失败、模型陷入死循环。一个健壮的 Agent 不是不失败，而是失败后能优雅恢复。本章我们梳理三类核心的错误恢复策略——重试、死循环检测、fallback chain——并看它们在不同开源项目里的具体实现。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="retry"><span class="idx">★</span> 一、重试：不是简单地再来一次</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>源码级启示：错误恢复的读Agent源码的价值不在于学API，而在于学「别人怎么解决工程问题」——错误恢复、上下文管理、权限控制的思路可以直接复用到你的项目。。</blockquote>
+<h2 class="section" id="retry"><span class="idx">★</span> 一、重试：不是简单地再来一次</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -425,7 +446,7 @@ function isRetryable(err: any): boolean {
   if (err.code === "ETIMEDOUT") return true;    // 超时
   return false;  // 4xx（除 429）不重试，是请求本身的问题
 }</code></pre>
-    <p>注意 <code>isRetryable</code> 的区分：<strong>只对临时性错误重试</strong>。4xx 错误（除了 429 限流）通常是请求本身的问题（参数错、鉴权失败），重试不会成功，应该立即反馈给 LLM。这种「区分错误类型」的策略避免了无意义的重试浪费。</p>
+    <p>注意 <code>isRetryable</code></pre> 的区分：<strong>只对临时性错误重试</strong>。4xx 错误（除了 429 限流）通常是请求本身的问题（参数错、鉴权失败），重试不会成功，应该立即反馈给 LLM。这种「区分错误类型」的策略避免了无意义的重试浪费。</p>
 
     <h2 class="section" id="loop-detection"><span class="idx">★</span> 二、死循环检测：Agent 最怕的故障</h2>
     <p>Agent 有一种特别危险的失败模式：<strong>死循环</strong>。模型反复调用同一个工具、同样的参数，永远不结束。这会疯狂消耗 token，且永远完不成任务。Codex 在 Agent 循环里用重复调用检测来防这个（参见 154 章），我们在这里更系统地讨论。</p>
@@ -678,7 +699,7 @@ class ErrorRecovery:
 # - validation：把错误反馈给 LLM，让它修正参数后重试
 # - logic：让 LLM 看到错误，重新规划（如换路径读文件）
 # - permission/fatal：必须人工介入
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 ErrorRecovery 和 函数 handle/classify，需调用后才产生结果）</code></pre>
 
     <p>错误分类的价值在于<strong>"对症下药"</strong>。对所有错误都重试会浪费资源（逻辑错误重试也是错）；对所有错误都中止会让 Agent 脆弱（网络抖动本可重试）。分清错误类型，瞬时错误静默重试、参数错误反馈修正、逻辑错误重新规划，才能让 Agent 既健壮又高效。</p>
 
@@ -751,7 +772,14 @@ class AgentLoop:
     </ul>
     <p>下一章（176 章）我们深入 MCP 协议本身——JSON-RPC、tool/resource/prompt/sampling 四类能力、stdio vs SSE 的传输细节。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="174-agent-sourcecode-context-window.html" style="color:var(--accent)">第174章</a></li>
+    <li><a href="176-agent-sourcecode-mcp-deep.html" style="color:var(--accent)">第176章</a></li>
+    
+    </ul>
 </main>
 
 </div>

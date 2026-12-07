@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RoPE 旋转位置编码：现代大模型的标配 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "RoPE 旋转位置编码：现代大模型的标配",
+  "description": "RoPE 旋转位置编码：现代大模型的标配——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -323,7 +335,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="goal"><span class="idx">★</span> RoPE 要解决的核心问题</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+<h2 class="section" id="goal"><span class="idx">★</span> RoPE 要解决的核心问题</h2>
     <p>在动手推导前，先明确 RoPE 想干什么。它要找一个位置编码方式，满足一个<strong>关键性质</strong>：</p>
 
     <blockquote>
@@ -400,7 +416,7 @@
       <li><strong>多尺度组合</strong>：和正弦余弦编码一样，覆盖从 1 到 10000 的尺度范围。</li>
     </ul>
 
-    <p>举个具体数字。假设 d=8（4 对维度），θ = [1, 1/100, 1/10000, ...]。位置 0 时所有角度都是 0（不旋转）；位置 1 时第 0 对转 1 弧度（约 57°）、第 1 对转 0.01 弧度（几乎没动）。这样每个位置的「旋转指纹」是唯一的，且近邻位置在高频对上差异明显。</p>
+    <p>举个具体数字。假设 d=8（4 对维度），θ = [1, 1/10, 1/100, 1/1000]。位置 0 时所有角度都是 0（不旋转）；位置 1 时第 0 对转 1 弧度（约 57°）、第 1 对转 0.1 弧度（几乎没动）。这样每个位置的「旋转指纹」是唯一的，且近邻位置在高频对上差异明显。</p>
 
     <h2 class="section" id="impl"><span class="idx">04</span> 代码：实现 RoPE</h2>
     <p>工业实现里有个<strong>高效技巧</strong>：不需要真的做矩阵乘法。RoPE 的旋转可以等价地用「逐元素乘以预计算的 cos、sin」实现，速度和内存都更优。</p>
@@ -480,9 +496,9 @@ scoreA = torch.dot(qA, kA).item()
 qB = rope_rotate(q, 100, dim); kB = rope_rotate(k, 103, dim)
 scoreB = torch.dot(qB, kB).item()
 
-print(f"相对距离 3，绝对位置 (10,13): 分数 = {scoreA:.6f}")
-print(f"相对距离 3，绝对位置 (100,103): 分数 = {scoreB:.6f}")
-print(f"两者差异: {abs(scoreA - scoreB):.2e}  (≈0 说明只依赖相对位置)")
+print(f"相对距离 3，绝对位置 (10,13): 分数 = {scoreA:.6f}")  # → 相对距离 3，绝对位置 (10,13): 分数 = ...
+print(f"相对距离 3，绝对位置 (100,103): 分数 = {scoreB:.6f}")  # → 相对距离 3，绝对位置 (100,103): 分数 = ...
+print(f"两者差异: {abs(scoreA - scoreB):.2e}  (≈0 说明只依赖相对位置)")  # → 两者差异: ...  (≈0 说明只依赖相对位置)
 </code></pre>
 
     <p>运行后你会发现两个分数的差异在 1e-6 量级（浮点误差），几乎相等。<strong>这就证明了 RoPE 的相对位置性质</strong>——只要相对距离一样，绝对位置怎么变分数都不变。这是正弦余弦编码做不到的。</p>
@@ -563,11 +579,11 @@ def compute_rope_freqs(dim, max_seq_len, base=10000.0, scale=1.0, method="ntk"):
 # 对比三种方法在 dim=8 时的最低频（决定远距离分辨力）
 for method in ["base", "pi", "ntk"]:
     _, freqs = compute_rope_freqs(8, 100, scale=4, method=method)
-    print(f"{method:5s}: 最高频={freqs[0]:.4f}, 最低频={freqs[-1]:.6f}")
+    print(f"{method:5s}: 最高频={freqs[0]:.4f}, 最低频={freqs[-1]:.6f}")  # → ...: 最高频=..., 最低频=...
 # ntk 的最高频几乎不变（近距离保留），最低频明显变小（远距离扩展）
 </code></pre>
 
-    <p>运行后你会看到：原始 RoPE 最高频 1.0、最低频 0.0001；位置插值把两者都除以 4；NTK 则最高频几乎不变、最低频变得更小。这正是「保留近距离、扩展远距离」的体现。</p>
+    <p>运行后你会看到：原始 RoPE 最高频 1.0、最低频 0.001；位置插值把两者都除以 4；NTK 则最高频几乎不变、最低频变得更小。这正是「保留近距离、扩展远距离」的体现。</p>
 
     <h2 class="section" id="why-standard"><span class="idx">09</span> 为什么 RoPE 成了事实标准</h2>
     <p>回顾 RoPE 的优势，就明白它为什么能统一江湖：</p>
@@ -575,7 +591,7 @@ for method in ["base", "pi", "ntk"]:
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">🎯</span>
-        <h4>相对位置，天然贴合语言</h4>
+        <h3>相对位置，天然贴合语言</h4>
         <p>注意力分数只依赖 m−n，符合「修饰语离中心词几步」这种语言本质需求。</p>
       </div>
       <div class="card">
@@ -595,7 +611,7 @@ for method in ["base", "pi", "ntk"]:
       </div>
     </div>
 
-    <p>这四点合起来，让 RoPE 在 2023 年后迅速取代了正弦余弦编码、可学习 PE、T5 相对偏置等所有前辈。Llama 2 开始全面采用，之后几乎所有开源模型跟进。<strong>2026 年，RoPE 就是位置编码的默认答案</strong>。</p>
+    <p>这四点合起来，让 RoPE 在 2023 年后迅速取代了正弦余弦编码、可学习 PE、T5 相对偏置等所有前辈。LLaMA 系列（从初代 LLaMA 起）全面采用，之后几乎所有开源模型跟进。<strong>2026 年，RoPE 就是位置编码的默认答案</strong>。</p>
 
     <div class="callout pit">
       <div class="head">⚠️ RoPE 不是万能的</div>
@@ -660,7 +676,7 @@ def apply_rope(x, cos, sin):
 # 常见 bug：cos/sin 的展开顺序与权重 QKV 布局不匹配
 # 症状：模型不报错，但 ppl 比 baseline 高 2~5
 # 排查：打印 (q*rope) 与参考实现逐元素 diff，应 < 1e-5
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 apply_rope，需调用后才产生结果）</code></pre>
 
     <div class="callout warn">
       <div class="head">高频 Bug：cos/sin 缓存的 dtype 与设备</div>
@@ -688,7 +704,17 @@ def apply_rotary_emb(xq, xk, freqs_cis):
 
 # RoPE 的核心优势：相对位置编码，外推性好
 # 相同的旋转应用到 Q 和 K，点积后自然编码了相对距离</code></pre>
-    <h2 class="section" id="summary"><span class="idx">10</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="94-tfm-attention-math.html" style="color:var(--accent)">第94章</a></li>
+    <li><a href="96-tfm-positional-encoding.html" style="color:var(--accent)">第96章</a></li>
+    <li><a href="98-tfm-multihead.html" style="color:var(--accent)">第98章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">10</span> 本章小结</h2>
     <p>RoPE 这一章信息量大，核心要点梳理：</p>
 
     <div class="grid cols-2">
@@ -715,7 +741,7 @@ def apply_rotary_emb(xq, xk, freqs_cis):
     <p>位置编码到此告一段落。接下来回到注意力本身——到目前为止我们讲的都是<strong>单头注意力</strong>。但真实模型里，注意力是「多头」的：同一个序列被并行地从好几个不同视角去看。为什么多头比单头强？头数怎么选？多头是怎么高效并行计算的？下一章我们深入<strong>多头注意力（Multi-Head Attention）</strong>。</p>
 
     <blockquote>
-      下一章：<a href="98-tfm-multihead.html">第 98 章 · 多头注意力：为什么「多看几个角度」更有效</a>
+      下一章：<a href="98-tfm-multihead.html">第97章 · 多头注意力：为什么「多看几个角度」更有效</a>
     </blockquote>
 
 

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Skills vs MCP：两种扩展 agent 的哲学 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Skills vs MCP：两种扩展 agent 的哲学",
+  "description": "Skills vs MCP：两种扩展 agent 的哲学——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,29 +323,29 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 203 章 · Skills 技能体系</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第181章 · Skills 技能体系</span>
     <h1>Skills vs MCP</h1>
     <p class="lead">Skills vs MCP</p>
     <div class="meta"><span class="chip">Skills 技能体系</span><span class="chip">源码深挖</span><span class="chip">★★★ 进阶</span></div></section>
-    <h2><span class="idx"></span>两个容易混淆的概念</h2>
+    <h2 class="section" id="sec-1-两个容易混淆的概念"><span class="idx"></span>两个容易混淆的概念</h2>
     <p>很多人第一次接触 agent 扩展机制时会困惑：Skills 和 MCP（Model Context Protocol）到底什么关系？是竞争的替代品，还是互补的搭档？答案是后者——它们解决不同层面的问题，配合使用才能构建最强的 agent。</p>
     <p>一句话区分：MCP 让 agent 能"连接外部系统"（数据库、API、文件系统），Skills 让 agent 能"按规程执行复杂任务"（生成报告、做代码审查、走某个工作流）。MCP 是"手"（提供能力），Skills 是"脑"（提供方法）。</p>
     <table class="data-table"><thead><tr><th>维度</th><th>Skills</th><th>MCP</th></tr></thead><tbody><tr><td>本质</td><td>指令包（怎么做的知识）</td><td>工具协议（能做什么的接口）</td></tr><tr><td>载体</td><td>文件系统（SKILL.md + 辅助文件）</td><td>运行中的 server 进程</td></tr><tr><td>加载方式</td><td>渐进式披露（按需注入文本）</td><td>工具注册（暴露 schema 给模型）</td></tr><tr><td>解决的问题</td><td>agent 不知道怎么做某类复杂任务</td><td>agent 无法访问某外部系统</td></tr><tr><td>典型例子</td><td>PDF 生成技能、代码审查技能</td><td>数据库查询、Slack 发消息、GitHub 操作</td></tr><tr><td>上下文成本</td><td>低（索引层 ~50 token）</td><td>中（每个工具 schema ~100-300 token）</td></tr></tbody></table>
-    <h2><span class="idx"></span>它们如何配合</h2>
+    <h2 class="section" id="sec-2-它们如何配合"><span class="idx"></span>它们如何配合</h2>
     <p>一个真实的场景能说清两者的配合：用户说"帮我查一下这个月的销售数据，做成一份 PDF 月报"。</p>
     <p>agent 的处理过程：第一，它匹配到"PDF 报告生成"技能（通过 Skills 的索引层）——这告诉它"做月报应该用什么模板、包含哪些章节、怎么排版"。第二，它需要查销售数据——这调用了一个连接数据库的 MCP server（比如 postgres MCP），执行 SQL 拿到数据。第三，它按技能的指引，把数据填入模板，生成 PDF。</p>
     <p>这里 Skills 提供了"怎么做月报"的知识（模板、结构、规范），MCP 提供了"从哪拿数据"的能力（SQL 查询）。缺了任何一个，任务都完成不了：只有 Skills 没数据，只有 MCP 不知道怎么排版。这就是"互补"的含义。</p>
     <div class="callout"><strong>💡 要点</strong><br>记忆模型：Skills = 方法论（Know-how），MCP = 工具箱（Know-what）。做一顿饭，Skills 是菜谱，MCP 是厨具和食材。两者缺一不可。</div>
-    <h2><span class="idx"></span>什么时候该用哪个</h2>
+    <h2 class="section" id="sec-3-什么时候该用哪个"><span class="idx"></span>什么时候该用哪个</h2>
     <p>判断该用 Skills 还是 MCP，看你要扩展的是"知识/流程"还是"能力/接入"：</p>
     <p>用 Skills 的场景：你想让 agent 掌握一套复杂的、有步骤的、需要判断的任务流程。比如"按公司规范做代码审查""生成符合品牌指南的营销文案""执行标准化的安全审计"。这些任务的共同点是：有明确的步骤和规范，需要 agent 理解"该怎么做"，而不是简单调一个 API。</p>
     <p>用 MCP 的场景：你想让 agent 能访问一个它本来访问不到的外部系统。比如"查询内部数据库""操作 Jira 工单""读取 Confluence 文档""控制家里的智能家居"。这些场景的共同点是：核心是"连接"和"操作"，agent 已经知道要做什么（查数据、创工单），只是缺一个通道。</p>
     <p>很多复杂任务两者都要：比如"自动处理客户工单"——用 MCP 连接客服系统读取工单，用 Skills 指导如何分类、回复、升级。</p>
-    <h2><span class="idx"></span>架构上的差异</h2>
+    <h2 class="section" id="sec-4-架构上的差异"><span class="idx"></span>架构上的差异</h2>
     <p>从实现角度看，两者的架构差异也很大。Skills 是"静态文件包"——部署就是把文件夹放到指定目录，agent 启动时扫描。没有运行时进程，没有网络通信，极其轻量。MCP 是"运行时服务"——需要启动一个 server 进程，通过 stdio 或 SSE 与 agent 通信，有生命周期管理、错误处理、并发控制。</p>
     <p>这意味着 Skills 的开发成本极低（写几个 Markdown 文件就行），但能力限于"注入知识"；MCP 的开发成本较高（要写一个 server，定义工具 schema，处理协议），但能力是"接入任意系统"。选择时权衡：能用知识解决的别上 MCP（杀鸡不用牛刀），需要实时数据/外部操作的必须上 MCP。</p>
-    <h2><span class="idx"></span>"菜谱 vs 厨具"类比深入：一个比喻讲透本质</h2>
+    <h2 class="section" id="sec-5-菜谱vs厨具类比深入一个比喻讲透本质"><span class="idx"></span>"菜谱 vs 厨具"类比深入：一个比喻讲透本质</h2>
     <p>前面用了"Skills 是菜谱，MCP 是厨具"的类比，现在把这个比喻彻底展开——它不止是修辞，而是准确反映了两者的本质差异。理解透这个类比，你遇到任何"该用 Skills 还是 MCP"的纠结，都能秒判。</p>
     <pre class="code"><code class="language-text">"菜谱 vs 厨具"类比的完整对照
 
@@ -391,7 +403,7 @@
   - 只缺方法 → 加 Skills（agent 有能力但不懂流程）
   - 只缺接入 → 加 MCP（agent 懂流程但够不到数据）
   - 都缺 → 两者都加（全新任务类型）</code></pre>
-    <h2><span class="idx"></span>Skills 与 MCP 实际配合流程代码</h2>
+    <h2 class="section" id="sec-6-Skills与MCP实际配合流程代码"><span class="idx"></span>Skills 与 MCP 实际配合流程代码</h2>
     <p>把上面的类比落地成代码。这个例子展示一个完整任务里 Skills 和 MCP 如何配合——Skills 提供"怎么做月报"的流程知识，MCP 提供"从数据库取数据"和"发邮件"的能力。agent 作为"厨师"协调两者。</p>
     <pre class="code"><code class="language-python"># Skills + MCP 配合：生成并发送月度销售报告
 # 场景：用户说"生成本月销售月报，发给管理层"
@@ -490,7 +502,7 @@ class MonthlyReportAgent:
 # - 没有月报技能（Skills）：agent 查到数据但不知道"怎么组织成管理层报告"
 # - 没有数据库/邮件 MCP：agent 知道怎么做但"取不到数据、发不出去"
 # - 两者齐全：agent 既能拿到数据，又知道怎么变成专业报告并发送</code></pre>
-    <h2><span class="idx"></span>选择决策框架：什么情况用哪个</h2>
+    <h2 class="section" id="sec-7-选择决策框架什么情况用哪个"><span class="idx"></span>选择决策框架：什么情况用哪个</h2>
     <p>最后一个实用工具——一个决策框架，帮你在任何场景下快速判断该用 Skills、MCP，还是两者都用。这个框架把决策依据固化成几个判断问题，沿着流程走就能得出答案。</p>
     <pre class="code"><code class="language-text">Skills vs MCP 选择决策框架
 
@@ -549,7 +561,7 @@ class MonthlyReportAgent:
             如果它需要"连接/操作/数据"，是 MCP。</code></pre>
     <div class="callout"><strong>💡 终极心法</strong><br>Skills 和 MCP 不是竞争关系，而是 agent 能力的两个正交维度：<strong>Skills 扩展"知道什么"（知识/方法），MCP 扩展"能做什么"（能力/接入）</strong>。一个真正强大的 agent，两者都需要——丰富的 Skills 让它懂多领域的方法论，丰富的 MCP 让它能触达多系统。判断该用哪个的终极标准就一句话：<strong>"缺方法用 Skills，缺工具用 MCP"</strong>。掌握了这个区分，你就能为任何扩展需求选对工具，构建出既聪明又能干的 agent。</div>
     
-    <h2><span class="idx"></span>Skills 与 MCP 的混合编排：各取所长的实战架构</h2>
+    <h2 class="section" id="sec-8-Skills与MCP的混合编排各取所长的"><span class="idx"></span>Skills 与 MCP 的混合编排：各取所长的实战架构</h2>
     <p>Skills 和 MCP 不是非此即彼，而是互补。理解了各自的强项，才能在真实系统里把它们编排得当，而不是要么全用 Skills、要么全上 MCP。核心判断标准是<strong>"能力是稳定的还是多变的"</strong>。</p>
 <p>稳定的、与领域知识强相关的能力适合 Skills——比如"代码评审 checklist""commit message 规范""某框架的迁移步骤"。这些能力本质是"结构化的指令和经验"，变化慢、需要模型按特定流程思考，写成 Skill 让模型加载对应"思维框架"即可。多变的、依赖外部实时数据的能力适合 MCP——比如"查当前库存""发一条 Slack 消息""读最新的 Jira ticket"。这些能力本质是"动作"，依赖运行时环境，封装成 MCP server 让模型用工具调用最自然。</p>
 <p>典型的混合架构是三层：底层是 MCP servers（提供原子动作：查库、发消息、读文件），中层是 Skills（编排领域流程：如何做一次代码评审、如何处理一个工单），顶层是 agent loop（根据用户意图选择 Skill，Skill 内部按需调用 MCP 工具）。这样分工的好处是：MCP 工具可以被多个 Skill 复用（发消息的能力代码评审和工单处理都用得到），Skill 把"流程经验"沉淀下来不依赖具体工具实现，agent 顶层只管意图路由。</p>
@@ -576,7 +588,7 @@ description: 按团队规范评审一段代码变更，调用 Git/GitHub MCP 获
 # 关键：checklist 是 Skill 的灵魂（稳定经验），git/github 操作是 MCP（可替换动作）
 # 若换成 GitLab，只需换 MCP server，Skill 的评审流程不变</code></pre>
 
-    <h2><span class="idx"></span>选型决策框架：什么时候用哪个</h2>
+    <h2 class="section" id="sec-9-选型决策框架什么时候用哪个"><span class="idx"></span>选型决策框架：什么时候用哪个</h2>
     <p>抽象地讲"互补"还不够，落地时需要一个可操作的决策框架。面对一个新能力需求，按以下四个问题依次判断，基本能定下来。</p>
 <p>问题一：<strong>这个能力的输出是"动作"还是"知识/流程"？</strong>如果主要是引发一次外部副作用（写库、调 API、发通知），优先 MCP。如果主要是让模型按特定角度思考、产出结构化文本（评审意见、迁移方案、测试用例），优先 Skill。问题二：<strong>能力的实现依赖运行时环境吗？</strong>需要连接数据库、需要当前用户的 OAuth token、需要访问内网服务——这些环境相关性强，用 MCP（server 跑在能访问这些资源的环境里）。纯文本推理、不依赖运行时环境，用 Skill。问题三：<strong>能力会跨多个项目/团队复用吗？</strong>通用动作（发消息、建日历事件）做成 MCP 被多方复用收益高；领域流程（某团队的发布 checklist）做成 Skill 更聚焦。问题四：<strong>能力的变更节奏？</strong>频繁迭代的（API 升级）适合 MCP server 独立发版；相对稳定的（最佳实践）适合 Skill。</p>
 <p>遇到模糊地带（既是动作又有流程）就拆：把动作部分做 MCP，把流程部分做 Skill，Skill 编排 MCP。这是最稳妥的默认选择，也是为什么生产系统最终往往是混合架构。</p>
@@ -619,15 +631,31 @@ print(choose_mechanism({"output":"action","needs_runtime":True,
     <p>从职业发展角度，建议你选 1-2 个专题深入实践，而不是浅尝辄止地了解所有。AI 工程师的竞争力不在于"知道多少概念"，而在于"能把某个方向做到多深"。选你最感兴趣的方向（RAG / Agent / 微调 / 推理优化），动手做一个完整项目——从数据准备到部署上线——这个过程比读 100 篇文章更有价值。纸上得来终觉浅，绝知此事要躬行。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Skills就像给AI一本菜谱：模型本身会做饭（基础能力），但不知道你想吃什么。Skill告诉它「用户想做红烧肉，步骤是1-2-3」，模型照着做就能出好菜。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="179-skills-skillmd-anatomy.html" style="color:var(--accent)">第179章</a></li>
+    <li><a href="180-skills-progressive-disclosure.html" style="color:var(--accent)">第180章</a></li>
+    <li><a href="182-skills-discovery-matching.html" style="color:var(--accent)">第182章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>Skills vs MCP：两种扩展 agent 的哲学的Skills让AI从「会做事」变成「懂怎么做」——写好SKILL.md的关键是提供可执行的步骤，而不是抽象的描述。。</blockquote>
+<h2 class="section" id="sec-10-本章小结"><span class="idx"></span>本章小结</h2>
     <p>Skills 和 MCP 是扩展 agent 能力的两大支柱，分别对应"知识注入"和"系统接入"。理解了它们的分工，你就能为不同的扩展需求选择正确的工具：流程规范用 Skills，系统连接用 MCP，复杂任务两者配合。这种"方法论 + 工具箱"的组合，正是现代 agent 强大的根源。</p>
     <div class="chapter-nav">
     <a href="180-skills-progressive-disclosure.html"><div class="lbl">← 上一章</div><div class="ttl">180 · 渐进式披露：技能如何省着用上下文</div></a>
     <a href="182-skills-discovery-matching.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">182 · 技能发现与匹配：agent 如何选对技能</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 203 章 · Skills vs MCP：两种扩展 agent 的哲学</p><p>Skills 技能体系深度系列 · 覆盖 SKILL.md 契约 · 渐进式披露 · MCP 对比 · 技能生态</p></footer>
+    <footer><p>AI 全栈实战教学 · 第181章 · Skills vs MCP：两种扩展 agent 的哲学</p><p>Skills 技能体系深度系列 · 覆盖 SKILL.md 契约 · 渐进式披露 · MCP 对比 · 技能生态</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>解码策略：贪心/采样/beam 的取舍 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "解码策略：贪心/采样/beam 的取舍",
+  "description": "解码策略：贪心/采样/beam 的取舍——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 10 · Transformer 深度系列</span>
+      <span class="eyebrow">◆ CHAPTER 110 · Transformer 深度系列</span>
       <h1>生成策略全景<br>从贪心解码到核采样的权衡之道</h1>
       <p class="lead">同一个模型，greedy 输出干瘪重复，采样却能写出灵动的句子——差别全在「怎么从概率分布里挑下一个词」这件小事上。本章把 greedy、beam search、top-k、top-p、temperature 五个旋钮全部拧开，用真实代码和对比实验，让你看清每一种策略在质量、多样性、速度之间的取舍。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="the-problem"><span class="idx">★</span> 一、解码问题：从概率分布里挑一个词</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>解码策略：贪心/采样/beam 的取舍的Transformer的每个组件都有明确的工程权衡——理解「为什么这么设计」比记住公式更重要，动手实现一遍胜过读十遍论文。。</blockquote>
+<h2 class="section" id="the-problem"><span class="idx">★</span> 一、解码问题：从概率分布里挑一个词</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -447,14 +468,14 @@ model.eval()
 prompt = "In the year 2050, humanity will"
 
 # 1. greedy
-print("=== Greedy ===")
+print("=== Greedy ===")  # → === Greedy ===
 print(tokenizer.decode(
     model.generate(**tokenizer(prompt, return_tensors="pt"),
                    max_new_tokens=25, do_sample=False)[0],
     skip_special_tokens=True))
 
 # 2. beam search
-print("\n=== Beam Search (width=5) ===")
+print("\n=== Beam Search (width=5) ===")  # → === Beam Search (width=5) ===
 print(tokenizer.decode(
     model.generate(**tokenizer(prompt, return_tensors="pt"),
                    max_new_tokens=25, num_beams=5, do_sample=False,
@@ -462,7 +483,7 @@ print(tokenizer.decode(
     skip_special_tokens=True))
 
 # 3. temperature sampling
-print("\n=== Temperature=0.7 ===")
+print("\n=== Temperature=0.7 ===")  # → === Temperature=0.7 ===
 set_seed(42)
 print(tokenizer.decode(
     model.generate(**tokenizer(prompt, return_tensors="pt"),
@@ -470,7 +491,7 @@ print(tokenizer.decode(
     skip_special_tokens=True))
 
 # 4. top-k
-print("\n=== Top-k=50 ===")
+print("\n=== Top-k=50 ===")  # → === Top-k=50 ===
 set_seed(42)
 print(tokenizer.decode(
     model.generate(**tokenizer(prompt, return_tensors="pt"),
@@ -478,7 +499,7 @@ print(tokenizer.decode(
     skip_special_tokens=True))
 
 # 5. top-p
-print("\n=== Top-p=0.9 ===")
+print("\n=== Top-p=0.9 ===")  # → === Top-p=0.9 ===
 set_seed(42)
 print(tokenizer.decode(
     model.generate(**tokenizer(prompt, return_tensors="pt"),
@@ -501,7 +522,10 @@ configs = {
     "头脑风暴（要发散）":   {"do_sample": True,  "temperature": 1.1, "top_p": 0.98},
 }
 for scene, cfg in configs.items():
-    print(f"{scene:20s} -> {cfg}")</code></pre>
+    print(f"{scene:20s} -> {cfg}")  # → 事实问答（要准确）            -&gt; {'do_sample': False, 'num_beams': 1}
+    # → 数学推理（要严谨）            -&gt; {'do_sample': False, 'num_beams': 4, 'early_stopping': True}
+    # → 摘要翻译（要通顺）            -&gt; {'do_sample': False, 'num_beams': 5, 'early_stopping': True}
+    # → ...</code></pre>
     <p>记住一个原则：<strong>越是需要「正确答案」的任务越往确定性一端调，越是需要「新颖性」的任务越往随机性一端调。</strong>翻译、数学用 beam search；闲聊、写作用 top-p 采样。没有银弹，按场景选择。</p>
 
     <h2 class="section" id="metrics"><span class="idx">★</span> 七、如何评估不同策略的好坏</h2>
@@ -547,7 +571,7 @@ def contrastive(logits_big, logits_small, alpha=0.1):
 # - 创意写作/对话 → sample(temp=0.7~0.9, top_p=0.9)
 # - 机器翻译/摘要 → beam_search(beam=4~6)
 # - 提升上限 → contrastive（需额外一个小模型）
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 greedy/sample/beam_search_step等，需调用后才产生结果）</code></pre>
 
     <p>对比解码是近年来的重要进展：它用一个<strong>额外的小模型作为"平庸惩罚项"</strong>，鼓励大模型输出小模型想不到的词，从而减少通用废话、提升事实性和细节。代价是每步要跑两次前向（大+小模型），速度约为贪心的 1/2。</p>
 
@@ -628,7 +652,15 @@ class MiniTransformer(nn.Module):
     </ul>
     <p>掌握了生成策略，你就能解释为什么同一个模型在不同配置下表现天差地别。但采样本身也会带来一个新问题：模型有时会反复输出同一个词或短语。下一章我们就来攻克这个顽疾——重复惩罚机制。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="94-tfm-attention-math.html" style="color:var(--accent)">Attention 数学原理</a></li>
+    <li><a href="111-tfm-repetition-penalty.html" style="color:var(--accent)">重复惩罚</a></li>
+    <li><a href="112-tfm-sampling-tricks.html" style="color:var(--accent)">采样技巧</a></li>
+    <li><a href="119-tfm-from-scratch.html" style="color:var(--accent)">从零实现 Transformer</a></li>
+    
+    </ul>
 </main>
 
 </div>

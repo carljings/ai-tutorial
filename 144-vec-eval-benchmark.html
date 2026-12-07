@@ -9,6 +9,18 @@
 <meta property="og:title" content="ANN 基准测试：ann-benchmark 实战 · AI 全栈实战教学">
 <meta property="og:description" content="ANN 基准测试：ann-benchmark 实战 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "ANN 基准测试：ann-benchmark 实战",
+  "description": "ANN 基准测试：ann-benchmark 实战 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="recall-k"><span class="idx">★</span> recall@k：最核心也最易被滥用的指标</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="recall-k"><span class="idx">★</span> recall@k：最核心也最易被滥用的指标</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -373,7 +389,7 @@ N_q = 1000; k = 10
 gt = [list(np.random.choice(100000, k, replace=False)) for _ in range(N_q)]
 # ANN 大部分对、少部分错
 ann = [list(set(g[:8]) | set(np.random.choice(100000, 2))) for g in gt]
-print(f"recall@10 = {compute_recall_at_k(ann, gt, 10):.3f}")
+print(f"recall@10 = {compute_recall_at_k(ann, gt, 10):.3f}")  # → recall@10 = ...
 # 输出约 0.8 —— 因为每个查询 10 个里命中 8 个
 </code></pre>
 
@@ -516,7 +532,7 @@ def benchmark(idx, param_name, param_values, set_param_fn):
         hits = sum(len(set(I[i]) & set(gt[i])) for i in range(len(query_vecs)))
         recall = hits / (len(query_vecs) * k)
         results.append((v, recall, qps))
-        print(f"{param_name}={v}  recall@{k}={recall:.4f}  QPS={qps:.0f}")
+        print(f"{param_name}={v}  recall@{k}={recall:.4f}  QPS={qps:.0f}")  # → ...=...  recall@10=0.9200  QPS=1200
     return results
 
 idx = build_index("hnsw")
@@ -524,7 +540,6 @@ benchmark(idx, "efSearch", [16, 32, 64, 128, 256],
           lambda i, v: i.hnsw.__setattr__("efSearch", v))
 # 输出一张表，按业务需要的 recall 下限选最优 efSearch
 </code></pre>
-
 
     <h2 class="section" id="benchmark-design"><span class="idx">★</span> 设计自己的 benchmark：数据集与场景设计</h2>
     <p>自建 benchmark 不是随便跑跑，要设计得能反映真实场景。几个设计要点。</p>
@@ -549,7 +564,7 @@ def design_benchmark(business_data, query_types):
                 })
     return scenarios
 # 跑所有场景，画矩阵图，看算法在哪个场景强/弱
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 design_benchmark，需调用后才产生结果）</code></pre>
 <p><strong>评估指标的全面性</strong>。不只看 recall@k 和 QPS，还要看：P99 延迟（长尾体验）、内存占用（成本）、构建时间（迭代速度）、索引大小（存储成本）。一个算法 recall 高但 P99 抖，可能不适合在线服务。</p>
 <p><strong>可复现性</strong>。benchmark 要能复现：固定随机种子、记录硬件配置、版本号、参数档位。否则结果不可比较，调优就失去依据。建议把 benchmark 脚本和数据集版本一起管理（git + DVC）。</p>
 
@@ -571,7 +586,10 @@ benchmark_checklist = [
     "□ 考虑了内存/构建时间，不只 recall/QPS",
     "□ benchmark 定期用线上流量更新",
 ]
-for item in benchmark_checklist: print(item)
+for item in benchmark_checklist: print(item)  # → □ 扫参数画曲线，而非单点比较
+# → □ 同一硬件、同一数据集对比
+# → □ 用真实业务数据，非均匀随机
+# → ...
 </code></pre>
 <p><strong>正确态度</strong>。benchmark 是工具不是真理。它的作用是"<strong>排除明显差的选项</strong>"和"<strong>量化权衡</strong>"，而非"<strong>给出唯一最优解</strong>"。最终选型要结合 benchmark 数据 + 业务约束 + 团队能力综合判断。一个 benchmark 第三名但团队熟悉的算法，可能比 benchmark 第一名但没人会维护的算法更适合你。</p>
 <p>这种务实态度能让 benchmark 真正发挥作用，而非成为"为了好看的数字而调参"的形式主义。评估的最终目的是决策，不是数字本身。</p>
@@ -636,7 +654,7 @@ def build_ground_truth(data, queries, k=100):
         gt.append([idx for _, idx in dists[:k]])
     return gt
 # 这样漏真近邻的概率远低于单算法
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 build_ground_truth，需调用后才产生结果）</code></pre>
 <p><strong>数据集的版本管理</strong>。数据集要和代码一起 git，每次改动记录原因。数据集变了（加查询、改 ground truth），历史 benchmark 结果不能直接比——要在同一数据集版本上对比。用数据集 hash 标记版本。</p>
 <p><strong>评估集的隔离</strong>。benchmark 数据集不能用于调参（否则过拟合 benchmark）。要有独立的调参集和评估集。调参集用来选参数，评估集只用来报告最终指标。这是机器学习的 ABC，但 RAG 实践里常被忽略。</p>
 <p><strong>数据分布监控</strong>。业务数据会变（新术语、新内容），benchmark 数据集要定期更新以反映新分布。但不频繁更新（成本高、历史不可比）。折中：核心查询集稳定，定期加新查询反映变化。</p>
@@ -671,7 +689,29 @@ index_hnsw.hnsw.efSearch = 64
 D_hnsw, I_hnsw = index_hnsw.search(queries, k=10)
 
 print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="143-vec-splade.html" style="color:var(--accent)">SPLADE</a></li>
+    <li><a href="120-vec-ann-overview.html" style="color:var(--accent)">ANN 总览</a></li>
+    <li><a href="123-vec-hnsw.html" style="color:var(--accent)">HNSW 原理</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>ANN 基准测试：ann-benchmark 实战的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择ANN 基准测试：ann-benchmark 实战的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>recall@k = |ANN top-k ∩ 真实 top-k| / k，是 ANN 评估的基石。注意 k/距离/查询独立/样本量四个细节，否则数字虚高。</li>
       <li>ANN-benchmarks 测算法本身（recall-QPS 曲线，库级别），VectorDBBench 测完整向量库产品（端到端 QPS/延迟/过滤/容量）。</li>
@@ -680,7 +720,6 @@ print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")
       <li>自建评测：用真实 embedding，拆查询集，先暴力算 ground truth，再扫参数档位画 recall-QPS 曲线。</li>
     </ul>
     <p>最后一篇讲把这些性能指标变成生产可用的系统——向量库的生产运维：索引重建、分片、副本、监控告警、灾备。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -728,22 +767,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

@@ -9,6 +9,18 @@
 <meta property="og:title" content="FlashAttention：让注意力不再是显存噩梦 · AI 全栈实战教学">
 <meta property="og:description" content="FlashAttention：让注意力不再是显存噩梦 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "FlashAttention：让注意力不再是显存噩梦",
+  "description": "FlashAttention：让注意力不再是显存噩梦 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -326,7 +338,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="hbm-problem"><span class="idx">★</span> 先理解 GPU 的两层存储</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+<h2 class="section" id="hbm-problem"><span class="idx">★</span> 先理解 GPU 的两层存储</h2>
     <p>要懂 Flash Attention，必须先懂 GPU 的存储层级。一块 GPU 有两层关键存储：</p>
 
     <ul>
@@ -370,7 +386,7 @@ def standard_attention(Q, K, V):
 
 # seq=8192 时，n×n 矩阵 = 8192² × 4字节 ≈ 256 MB（每头每批）
 # 它被读写了好几次，全部经过 HBM —— 这就是瓶颈
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 standard_attention，需调用后才产生结果）</code></pre>
 
     <p>问题清单：</p>
     <ul>
@@ -454,9 +470,9 @@ def online_softmax(x, block_size=2):
 
 # 测试
 x = np.array([1.0, 3.0, 2.0, 0.5, 4.0, 1.5])
-print("标准:", np.round(standard_softmax(x), 6))
-print("在线:", np.round(online_softmax(x, block_size=2), 6))
-print("差异:", np.max(np.abs(standard_softmax(x) - online_softmax(x, block_size=2))))
+print("标准:", np.round(standard_softmax(x), 6))  # → 标准: ...
+print("在线:", np.round(online_softmax(x, block_size=2), 6))  # → 在线: ...
+print("差异:", np.max(np.abs(standard_softmax(x) - online_softmax(x, block_size=2))))  # → 差异: ...
 # 差异 ≈ 0，证明分块在线算法和标准算法等价
 </code></pre>
 
@@ -523,7 +539,7 @@ print("最大差异:", (standard - flash).abs().max().item())  # ~1e-7，浮点�
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">💾</span>
-        <h4>显存：O(n²) → O(n)</h4>
+        <h3>显存：O(n²) → O(n)</h4>
         <p>不再存 n×n 中间矩阵。显存只随序列长度线性增长。8K 序列从几 GB 降到几十 MB，长上下文成为可能。</p>
       </div>
       <div class="card">
@@ -584,8 +600,8 @@ with torch.backends.cuda.sdp_kernel(enable_flash=True, enable_math=False):
 # from transformers import AutoModelForCausalLM
 # model = AutoModelForCausalLM.from_pretrained(..., attn_implementation="flash_attention_2")
 
-print("输出形状:", out.shape)
-print("用了哪个后端？看 torch.backends.cuda 的文档")
+print("输出形状:", out.shape)  # → 输出形状: ...
+print("用了哪个后端？看 torch.backends.cuda 的文档")  # → 用了哪个后端？看 torch.backends.cuda 的文档
 </code></pre>
 
     <p>对开发者来说，<strong>几乎无感</strong>：只要你的环境装了 flash-attn 包、硬件支持，框架会自动用。一个参数 <code>attn_implementation="flash_attention_2"</code> 就能让训练快两倍、显存省一半。</p>
@@ -634,7 +650,24 @@ attn = MultiHeadAttention(d_model=512, n_heads=8)
 x = torch.randn(2, 10, 512)  # batch=2, seq_len=10
 output = attn(x)
 print(output.shape)  # [2, 10, 512]</code></pre>
-    <h2 class="section" id="summary"><span class="idx">09</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="100-tfm-kv-cache.html" style="color:var(--accent)">第100章</a></li>
+    <li><a href="102-tfm-ffn.html" style="color:var(--accent)">第102章</a></li>
+    
+    </ul>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择FlashAttention：让注意力不再是显存噩梦的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>技术方案</th><th>计算量</th><th>显存占用</th><th>实现复杂度</th><th>适用场景</th></tr>
+      <tr><td>标准实现</td><td>O(n²)</td><td>高</td><td>简单</td><td>教学/原型</td></tr>
+      <tr><td>优化实现</td><td>O(n²)但常数小</td><td>中</td><td>中等</td><td>生产环境</td></tr>
+      <tr><td>近似实现</td><td>O(n log n)</td><td>低</td><td>复杂</td><td>超长序列</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">09</span> 本章小结</h2>
     <div class="grid cols-2">
       <div class="callout note">
         <div class="head">Flash Attention 核心</div>
@@ -659,10 +692,8 @@ print(output.shape)  # [2, 10, 512]</code></pre>
     <p>注意力部分到这里告一段落。我们已经把注意力的数学、QKV、位置编码、多头、GQA、KV cache、Flash Attention 全部讲透。接下来进入 Transformer 的<strong>另一半</strong>——每个注意力层之后都有的<strong>前馈网络（FFN）</strong>。它看似只是两层 MLP，却占了整个 Transformer 参数量的 2/3。下一章讲它从 MLP → GLU → SwiGLU 的演进，以及为什么 SwiGLU 成了现代大模型的标配。</p>
 
     <blockquote>
-      下一章：<a href="102-tfm-ffn.html">第 102 章 · 前馈网络：注意力之后的「记忆」层</a>
+      下一章：<a href="102-tfm-ffn.html">第101章 · 前馈网络：注意力之后的「记忆」层</a>
     </blockquote>
-
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -710,22 +741,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

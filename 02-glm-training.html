@@ -9,6 +9,18 @@
 <meta property="og:title" content="02 · GLM-5.2 从 0 到 1 训练 · AI 全栈实战教学">
 <meta property="og:description" content="02 · GLM-5.2 从 0 到 1 训练 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "02",
+  "description": "02 · GLM-5.2 从 0 到 1 训练 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -317,7 +329,7 @@
 
   <main class="content">
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 02 · 重点章节 · 大模型基石</span>
+      <span class="eyebrow">◆ CHAPTER 2 · 重点章节 · 大模型基石</span>
       <h1>GLM-5.2 从 0 到 1<br>一个 2026 年大模型是如何诞生的</h1>
       <p class="lead">这是全书的<strong>重头戏</strong>之一。我们将以智谱 <strong>GLM-5.2</strong>（2026 年 6 月发布）为锚点，完整复盘一个当代大模型从「一堆原始网页」到「能写代码、能推理、能跑智能体」的全过程：预训练 → 中期训练 → 对齐 → 智能体后训练。</p>
       <div class="meta">
@@ -327,13 +339,17 @@
       </div>
     </section>
 
-    <h2 class="section" id="overview"><span class="idx">★</span> 先认识 GLM 家族</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>训练大模型就像培养一个学生：预训练是「读万卷书」（学通识），微调是「专业培训」（学技能），对齐是「学做人」（符合价值观）——三步缺一不可。</p>
+
+<h2 class="section" id="overview"><span class="idx">★</span> 先认识 GLM 家族</h2>
     <p>在讲训练之前，先用一条时间线把 GLM 家族对齐。理解它的演进，就理解了过去几年大模型技术的主流路线。</p>
 
     <div class="timeline">
       <div class="tl-item">
         <div class="when">2020</div>
-        <h4>GLM 论文发表</h4>
+        <h3>GLM 论文发表</h4>
         <p>清华团队提出 <strong>General Language Model (GLM)</strong>，用「自回归空白填充」统一了 BERT（理解）和 GPT（生成）两种范式。这是 GLM 名字的由来，也是它区别于纯 GPT 路线的基因。</p>
       </div>
       <div class="tl-item">
@@ -546,7 +562,7 @@
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">📏</span>
-        <h4>上下文长度扩展</h4>
+        <h3>上下文长度扩展</h4>
         <p>预训练通常在 4K~8K 上下文做。中期训练逐步扩展到 32K → 128K → 1M。技术手段：继续预训练（继续用长文本 + RoPE 频率调整）、<strong>DSA</strong>（见下节）。</p>
       </div>
       <div class="card">
@@ -604,7 +620,8 @@
     {<span class="s">"role"</span>: <span class="s">"user"</span>,      <span class="s">"content"</span>: <span class="s">"Python 里怎么反转字符串？"</span>},
     {<span class="s">"role"</span>: <span class="s">"assistant"</span>, <span class="s">"content"</span>: <span class="s">"s[::-1] 即可。例如 s[::-1] 对 'abc' 返回 'cba'。"</span>}
   ]
-}</code></pre>
+}
+<span class="c"># 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</span></code></pre>
 
     <p>SFT 数据的<strong>质量远比数量重要</strong>。业界共识：几千条精标数据可能胜过几十万条低质数据。LIMA 论文甚至证明 1000 条高质量样本就能让模型具备良好的指令遵循能力。</p>
 
@@ -690,7 +707,7 @@
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">📊</span>
-        <h4>静态 Benchmark</h4>
+        <h3>静态 Benchmark</h4>
         <p>MMLU（综合知识）、GSM8K（数学）、HumanEval（代码）、SWE-bench（真实仓库修 bug）、Terminal Bench（终端任务）。GLM-5 在 SWE-bench Verified、Terminal Bench 取得开源 SOTA。</p>
       </div>
       <div class="card">
@@ -970,7 +987,7 @@ data = torch.randint(<span class="n">0</span>, VOCAB, (<span class="n">1000</spa
     loss.backward()                                     <span class="c"># 反向传播</span>
     opt.step()                                          <span class="c"># 更新参数</span>
     <span class="k">if</span> step % <span class="n">50</span> == <span class="n">0</span>:
-        print(<span class="s">f"step {step:3d}  loss {loss.item():.3f}"</span>)</code></pre>
+        print(<span class="s">f"step {step:3d}  loss {loss.item():.3f}"</span>)  <span class="c"># → step 100  loss 2.345</span></code></pre>
 
     <div class="callout tip">
       <div class="head">💡 强烈建议跑一遍</div>
@@ -1085,7 +1102,7 @@ data = self_improve_loop(problems, rounds=<span class="n">2</span>)
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">⚡</span>
-        <h4>FlashAttention</h4>
+        <h3>FlashAttention</h4>
         <p>重排 Attention 计算，减少 HBM 读写，2-4x 加速。已是标配。</p>
       </div>
       <div class="card">
@@ -1118,7 +1135,7 @@ data = self_improve_loop(problems, rounds=<span class="n">2</span>)
     <h2 class="section" id="checklist-prod"><span class="idx">18</span> 训练一个模型的完整检查清单</h2>
     <p>把整章串起来，给你一份「从头训一个模型」的检查清单（生产级）：</p>
     <div class="steps">
-      <div class="step"><h4>数据层</h4><p>多源采集 → 去重（MinHash）→ 质量过滤 → 安全合规 → 配比设计 → 分词</p></div>
+      <div class="step"><h3>数据层</h4><p>多源采集 → 去重（MinHash）→ 质量过滤 → 安全合规 → 配比设计 → 分词</p></div>
       <div class="step"><h4>架构层</h4><p>选 dense/MoE → 层数/宽度/头数 → 位置编码（RoPE）→ 归一化（RMSNorm/Pre-Norm）</p></div>
       <div class="step"><h4>预训练</h4><p>分布式策略（ZeRO+TP+PP）→ 优化器（AdamW/Muon）→ 学习率调度 → 稳定性监控</p></div>
       <div class="step"><h4>中期训练</h4><p>上下文扩展（DSA）→ 能力专项数据 → 长文本持续训练</p></div>
@@ -1248,7 +1265,7 @@ step 50000  loss 1.892  grad_norm 0.65  lr 1.0e-5  tokens/sec 125k  mem 78%</cod
     <div class="diagram">
       <div class="cap" style="font-size:15px;color:var(--accent);font-family:var(--mono);">
         训练成本 ≈ 6 × 参数量 × 训练 token 数 × (每 FLOP 价格)<br>
-        <span style="color:var(--text-faint);">例：175B 参数 × 300B token ≈ 3.5×10²³ FLOPs ≈ 数百万美元（A100 价位）</span>
+        <span style="color:var(--text-faint);">例：175B 参数 × 300B token ≈ 3.1×10²³ FLOPs ≈ 数百万美元（A100 价位）</span>
       </div>
     </div>
     <p>GLM-5 用 27 万亿 token 训千亿模型，算力消耗是天文数字——这也是为什么能做这件事的团队全球屈指可数，以及为什么<strong>昇腾能用、能省钱</strong>对国产大模型意义重大。</p>
@@ -1269,11 +1286,18 @@ step 50000  loss 1.892  grad_norm 0.65  lr 1.0e-5  tokens/sec 125k  mem 78%</cod
     </div>
 
     <footer>
-      <p>AI 全栈实战教学 · 第 02 章 · GLM-5.2 从 0 到 1</p>
+      <p>AI 全栈实战教学 · 第2章 · GLM-5.2 从 0 到 1</p>
       <p>核心依据：GLM-5 技术报告 arXiv:2602.15763 · 智谱官方文档 · 公开媒体报道</p>
     </footer>
   
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>实战：快速体验</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="01-llm-fundamentals.html" style="color:var(--accent)">第1章</a></li>
+    <li><a href="03-harness.html" style="color:var(--accent)">第3章</a></li>
+    
+    </ul>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>实战：快速体验</h3>
     <pre class="code"><code class="language-bash"># 用 OpenAI API 快速体验 LLM
 pip install openai
 
@@ -1290,7 +1314,7 @@ response = client.chat.completions.create(
 print(response.choices[0].message.content)
 "</code></pre>
     本章小结</h2>
-    <p>GLM-5.2的四段式训练流水线（预训练→中期训练→对齐→智能体后训练）代表了当前大模型训练的前沿范式。关键要点：Muon Split优化器、DSA数据筛选、昇腾集群训练。理解这些有助于把握国产大模型的技术路线。</p>
+    <p>GLM-5.2的四段式训练流水线（预训练→中期训练→对齐→智能体后训练）代表了当前大模型训练的前沿范式。关键要点：Muon Split优化器、DSA长上下文技术、昇腾集群训练。理解这些有助于把握国产大模型的技术路线。</p>
 
 </main>
 </div>

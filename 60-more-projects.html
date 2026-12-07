@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>60 · 更多端到端实战项目 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "60",
+  "description": "60——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,7 +323,7 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero">
       <span class="eyebrow">◆ CHAPTER 60 · 项目实战 · 全书终章</span>
       <h1>更多端到端实战项目<br>数据分析/写作/客服三大 Agent</h1>
@@ -319,7 +331,11 @@
       <div class="meta"><span class="chip">阅读约 45 分钟</span><span class="chip">难度 ★★★★</span><span class="chip">前置：第 03-06、11 章</span></div>
     </section>
 
-    <h2 class="section" id="data-analyst"><span class="idx">01</span> 项目一：数据分析 Agent</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="data-analyst"><span class="idx">01</span> 项目一：数据分析 Agent</h2>
     <p><strong>目标</strong>：用户上传 CSV/数据库，用自然语言做数据分析（统计/画图/洞察）。</p>
     <div class="diagram">
       <div class="flow" style="flex-direction:column;">
@@ -331,7 +347,7 @@
       <div class="cap">图 60-1 · 数据分析 Agent 架构</div>
     </div>
     <div class="code-title">data_analyst.py —— 核心 Loop</div>
-    <pre><code><span class="c">"""
+    <pre><code class="language-python"><span class="c">"""
 data_analyst.py —— 自然语言数据分析 Agent
 用 Agent Loop + 代码执行（PEV）做数据分析
 """</span>
@@ -368,11 +384,11 @@ SYSTEM = <span class="s">"""你是数据分析师。用户会给你数据分析�
     <h2 class="section" id="writing-assistant"><span class="idx">02</span> 项目二：AI 写作助手</h2>
     <p><strong>目标</strong>：帮用户写文章/邮件/报告。支持续写、改写、润色、格式化。</p>
     <div class="grid cols-2">
-      <div class="card"><span class="ic">✍️</span><h4>核心功能</h4><p>续写/改写/润色/摘要/翻译/格式化/大纲生成。</p></div>
+      <div class="card"><span class="ic">✍️</span><h3>核心功能</h4><p>续写/改写/润色/摘要/翻译/格式化/大纲生成。</p></div>
       <div class="card"><span class="ic">🏗️</span><h4>架构</h4><p>直连调用（第 41 章模式①）+ 微调品牌风格 + 流式输出。</p></div>
     </div>
     <div class="code-title">writing_assistant.py —— 写作助手核心</div>
-    <pre><code>MODES = {
+    <pre><code class="language-python">MODES = {
     <span class="s">"续写"</span>: <span class="s">"请续写以下内容，保持风格一致：\n{text}"</span>,
     <span class="s">"润色"</span>: <span class="s">"请润色以下文字，使其更专业流畅，但不改变原意：\n{text}"</span>,
     <span class="s">"改写"</span>: <span class="s">"请用{style}风格改写：\n{text}"</span>,
@@ -408,7 +424,7 @@ SYSTEM = <span class="s">"""你是数据分析师。用户会给你数据分析�
       <li><strong>工单积累</strong>：把人工解决的案例存进 RAG，持续学习。</li>
     </ul>
     <div class="code-title">customer_service.py —— 客服分流核心</div>
-    <pre><code><span class="k">def</span> <span class="f">handle_query</span>(query, user_mood):
+    <pre><code class="language-python"><span class="k">def</span> <span class="f">handle_query</span>(query, user_mood):
     <span class="c"># ① 情绪检测：愤怒立即转人工</span>
     <span class="k">if</span> user_mood == <span class="s">"angry"</span>:
         <span class="k">return</span> {<span class="s">"action"</span>: <span class="s">"transfer_human"</span>, <span class="s">"reason"</span>: <span class="s">"情绪安抚"</span>}
@@ -435,7 +451,7 @@ SYSTEM = <span class="s">"""你是数据分析师。用户会给你数据分析�
 
     <h2 class="section" id="project-research"><span class="idx">★</span> 项目四：深度研究 Agent</h2>
     <p>前三个项目偏「单轮任务」。第四个项目更进一步——做一个<strong>能自主多轮检索、阅读、综合的深度研究 Agent</strong>：给它一个开放问题（如「2026 年小模型端侧推理有哪些新进展」），它自己拆解子问题、联网检索、读论文、交叉验证、最后产出带引用的结构化报告。这是把本书前 59 章的能力（RAG、Agent Loop、工具调用、CoT）集大成的项目。</p>
-    <pre><code><span class="c">"""research_agent.py —— 自主深度研究 Agent（ReAct + 多工具）"""</span>
+    <pre><code class="language-python"><span class="c">"""research_agent.py —— 自主深度研究 Agent（ReAct + 多工具）"""</span>
 <span class="k">import</span> json, re
 <span class="k">from</span> zhipuai <span class="k">import</span> ZhipuAI
 
@@ -546,7 +562,7 @@ print(f"熵: {entropy:.3f} bits (越大越不确定)")</code></pre>
       <a href="59-hardware-guide.html"><div class="lbl">← 上一章</div><div class="ttl">59 · 硬件选型</div></a>
       <a href="index.html" class="next"><div class="lbl">回到目录 ↑</div><div class="ttl">全册 60 章完结</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 60 章 · 更多端到端实战项目 · 全书最终终章</p><p>全册 60 章完结 · 6 个完整项目 · 从 Token 到产品 · 2026.06</p></footer>
+    <footer><p>AI 全栈实战教学 · 第60章 · 更多端到端实战项目 · 全书最终终章</p><p>全册 60 章完结 · 6 个完整项目 · 从 Token 到产品 · 2026.06</p></footer>
     <h2 class="section" id="deep60"><span class="idx">深</span> Agent 项目落地：从原型到生产的三道坎</h2>
 
     <p>做一个能演示的 Agent demo 一天就行，但把它变成稳定的生产系统要跨三道坎：<strong>可靠性、成本、可观测</strong>。下面把这三道坎拆成可执行的工程动作。</p>
@@ -554,7 +570,7 @@ print(f"熵: {entropy:.3f} bits (越大越不确定)")</code></pre>
     <h3>Agent 的失败兜底编排</h3>
     <p>Agent 调用工具时会失败（API 超时、返回格式错、模型乱调）。生产 Agent 必须对每一步做兜底，下面是一个带重试、校验、降级的执行器。</p>
 
-    <pre><code>import time, json, logging
+    <pre><code class="language-python">import time, json, logging
 log = logging.getLogger("agent")
 
 def safe_tool_call(tool_fn, args, schema=None, retries=2, timeout=10):
@@ -603,7 +619,7 @@ def agent_step(planner, tools, user_query):
     <p>Agent 从 demo 到生产，这些是必跨的坎。</p>
     <h3>Q1：Agent 总是「自说自话」不按预期调工具，怎么办？</h3>
     <p>根因多是<strong>工具描述不清或训练不足</strong>。解法：<strong>工具描述要精确</strong>（参数、用途、返回格式、何时用/不用都写清，配示例）；<strong>用 function calling 而非纯 prompt</strong>（API 层结构化工具调用，比 prompt 自由格式可靠）；<strong>限制工具数</strong>（太多模型会选错，按场景动态加载）；<strong>加校验</strong>（工具返回后校验格式，错了重试或降级）；<strong>few-shot 示范正确调用</strong>。工具调用的可靠性是 Agent 可用的前提，比换更强模型更关键。</p>
-    <pre><code># 工具调用可靠性增强
+    <pre><code class="language-python"># 工具调用可靠性增强
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -637,8 +653,16 @@ demo()</code></pre>
          
     </section>
 
-  </main>
+  
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="59-hardware-guide.html" style="color:var(--accent)">第59章</a></li>
+    <li><a href="61-redteam-handbook.html" style="color:var(--accent)">第61章</a></li>
+    
+    </ul>
+
 </main>
+
 
 </div>
 <script src="assets/main.js"></script>

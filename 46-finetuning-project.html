@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>46 · LLM 微调完整项目实战 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "46",
+  "description": "46——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,7 +323,7 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero">
       <span class="eyebrow">◆ CHAPTER 46 · 专题深度</span>
       <h1>LLM 微调完整项目实战<br>从数据到部署的全流程</h1>
@@ -319,12 +331,16 @@
       <div class="meta"><span class="chip">阅读约 40 分钟</span><span class="chip">难度 ★★★★</span><span class="chip">前置：第 26 章</span></div>
     </section>
 
-    <h2 class="section" id="goal"><span class="idx">★</span> 项目目标</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>训练大模型就像培养一个学生：预训练是「读万卷书」（学通识），微调是「专业培训」（学技能），对齐是「学做人」（符合价值观）——三步缺一不可。</p>
+
+<h2 class="section" id="goal"><span class="idx">★</span> 项目目标</h2>
     <p>微调一个<strong>医疗问诊助手</strong>：用户描述症状，模型给出可能的病因和建议（非诊断，仅供参考）。要求：专业术语准确、语气关怀、明确建议就医。</p>
 
     <h2 class="section" id="data"><span class="idx">01</span> 第一步：准备微调数据</h2>
     <div class="code-title">prepare_data.py —— 构造医疗 SFT 数据</div>
-    <pre><code><span class="c">"""
+    <pre><code class="language-python"><span class="c">"""
 prepare_data.py —— 从原始医疗 QA 数据构造 SFT 格式
 关键是：质量 &gt; 数量，格式统一
 """</span>
@@ -360,7 +376,7 @@ print(f<span class="s">"训练集 {split} 条，验证集 {len(sft_data)-split} 
 
     <h2 class="section" id="train"><span class="idx">02</span> 第二步：QLoRA 训练</h2>
     <div class="code-title">train.py —— 完整 QLoRA 训练脚本</div>
-    <pre><code><span class="k">import</span> torch
+    <pre><code class="language-python"><span class="k">import</span> torch
 <span class="k">from</span> datasets <span class="k">import</span> load_dataset
 <span class="k">from</span> peft <span class="k">import</span> LoraConfig, get_peft_model, prepare_model_for_kbit_training
 <span class="k">from</span> transformers <span class="k">import</span> (AutoModelForCausalLM, AutoTokenizer,
@@ -400,7 +416,7 @@ print(<span class="s">"✅ 训练完成"</span>)</code></pre>
 
     <h2 class="section" id="eval"><span class="idx">03</span> 第三步：评估</h2>
     <div class="code-title">评估微调效果</div>
-    <pre><code><span class="c"># 对比：基座 GLM vs 微调后，在验证集上的表现</span>
+    <pre><code class="language-python"><span class="c"># 对比：基座 GLM vs 微调后，在验证集上的表现</span>
 test_cases = [
     {<span class="s">"q"</span>: <span class="s">"最近经常头晕，是怎么回事"</span>, <span class="s">"expect_contains"</span>: <span class="s">"就医"</span>},
     {<span class="s">"q"</span>: <span class="s">"孩子发烧 39 度怎么办"</span>, <span class="s">"expect_contains"</span>: <span class="s">"物理降温"</span>},
@@ -410,7 +426,7 @@ test_cases = [
 
     <h2 class="section" id="deploy"><span class="idx">04</span> 第四步：合并与部署</h2>
     <div class="code-title">合并 LoRA + vLLM 部署</div>
-    <pre><code><span class="c"># 合并 LoRA 到基座（推理零开销）</span>
+    <pre><code class="language-python"><span class="c"># 合并 LoRA 到基座（推理零开销）</span>
 merged = model.merge_and_unload()
 merged.save_pretrained(<span class="s">"./medical-glm-merged"</span>)
 
@@ -425,7 +441,7 @@ merged.save_pretrained(<span class="s">"./medical-glm-merged"</span>)
 
     <h2 class="section" id="log-analysis"><span class="idx">★</span> 训练日志分析：读懂 loss 曲线</h2>
     <p>微调不是点一下「开始」就完事——真正的功夫在<strong>看日志</strong>。一份健康的训练日志应该长什么样？loss 平滑下降、验证集 loss 同步下降且与训练集差距可控、学习率按预热-衰减曲线走。下面这段脚本读取训练日志，画出训练/验证 loss、梯度范数、学习率三条曲线，并自动标出「过拟合拐点」——这是决定何时早停的关键依据。</p>
-    <pre><code><span class="c">"""analyze_train_log.py —— 微调日志可视化与诊断"""</span>
+    <pre><code class="language-python"><span class="c">"""analyze_train_log.py —— 微调日志可视化与诊断"""</span>
 <span class="k">import</span> json, matplotlib.pyplot <span class="k">as</span> plt, numpy <span class="k">as</span> np
 
 log = [json.loads(line) <span class="k">for</span> line <span class="k">in</span> open(<span class="s">"trainer_state.jsonl"</span>)]
@@ -449,7 +465,7 @@ plt.tight_layout(); plt.savefig(<span class="s">"train_diag.png"</span>, dpi=<sp
 
     <h2 class="section" id="hptuning"><span class="idx">★</span> 超参数调优记录</h2>
     <p>微调效果好坏，超参数占一半功劳。但超参不是玄学，是<strong>有控制的搜索</strong>。下面是一份真实的超参调优记录——围绕 LoRA 秩 <code>r</code>、学习率 <code>lr</code>、epoch 数三个最关键的旋钮做网格搜索，记录每组配置在医疗问答评估集上的分数。从这张表能读出明确的规律：<code>r=8</code> 太小学不住，<code>r=64</code> 开始过拟合，<code>lr=2e-4</code> 是甜点，3 epoch 后开始退化。</p>
-    <pre><code><span class="c">"""hparam_search.py —— LoRA 超参网格搜索 + 记录"""</span>
+    <pre><code class="language-python"><span class="c">"""hparam_search.py —— LoRA 超参网格搜索 + 记录"""</span>
 <span class="k">import</span> itertools, json
 
 grid = {
@@ -482,7 +498,7 @@ print(<span class="s">"最佳配置:"</span>, results[<span class="n">0</span>])
 
     <h2 class="section" id="eval-compare"><span class="idx">★</span> 效果评估：微调前后对比</h2>
     <p>调完超参，最后一关是拿出一份让人信服的评估报告。只看一个分数不够——要分维度看，并和「未微调基座」对比，证明微调确实带来了增益。下面这段代码跑一个多维评估：专业性、安全性（是否建议就医）、忠实度（是否编造）、拒答率，每个维度都对比微调前后。这种「分维度 + 基线对比」的评估，是让微调成果经得起质疑的标准做法。</p>
-    <pre><code><span class="c">"""eval_compare.py —— 微调前后多维效果对比"""</span>
+    <pre><code class="language-python"><span class="c">"""eval_compare.py —— 微调前后多维效果对比"""</span>
 <span class="k">from</span> zhipuai <span class="k">import</span> ZhipuAI
 
 base = <span class="s">"THUDM/glm-4-9b-chat"</span>          <span class="c"># 未微调基座</span>
@@ -539,7 +555,7 @@ ft_score   = benchmark(ft,   MED_TESTSET)
     <h3>训练数据的自动校验</h3>
     <p>“数据决定上限，训练只是逼近上限”。喂进模型前必须做自动校验，剔除格式错误、超长、空回复等问题数据。</p>
 
-    <pre><code>import json
+    <pre><code class="language-python">import json
 
 def validate_sft_data(path, max_in=2048, max_out=1024):
     """校验 SFT 数据集的格式与长度，输出不合格样本。"""
@@ -585,7 +601,7 @@ validate_sft_data("sft_train.jsonl")</code></pre>
     <p>微调项目最容易在这些地方翻车，提前准备能少走弯路。</p>
     <h3>Q1：微调数据要多少条才够？</h3>
     <p><strong>看任务复杂度</strong>。简单任务（风格/格式）几百到一两千条即可；复杂任务（注入领域知识、新技能）要数千到数万条；高质量比大量更重要（1000 条精标注 > 10000 条噪声）。经验法则：SFT 数据 1K~10K 是常见区间。<strong>判断够不够看验证集 loss 是否收敛</strong>——加数据不再降 loss 就是够了。还要保证<strong>多样性</strong>（覆盖典型/边界/对抗），单一分布的数据再多也泛化差。数据是微调成败的 80%，投入产出比最高。</p>
-    <pre><code># 数据量与效果的关系分析
+    <pre><code class="language-python"># 数据量与效果的关系分析
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -610,7 +626,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">06</span> <h3>实战配置示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="45-coding-cases.html" style="color:var(--accent)">第45章</a></li>
+    <li><a href="47-multilingual-nlp.html" style="color:var(--accent)">第47章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>46的训练大模型是科学也是艺术——数据质量>模型结构>训练技巧，没有高质量数据其他都是空谈。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">06</span> <h3>实战配置示例</h3>
     <pre class="code"><code class="language-yaml"># 生产级 AI 应用的典型配置
 # docker-compose.yml
 version: '3.8'
@@ -648,9 +674,9 @@ services:
       <a href="45-coding-cases.html"><div class="lbl">← 上一章</div><div class="ttl">45 · AI 编程案例</div></a>
       <a href="47-multilingual-nlp.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">47 · 多语言 NLP</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 46 章 · LLM 微调完整项目实战</p></footer>
+    <footer><p>AI 全栈实战教学 · 第46章 · LLM 微调完整项目实战</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

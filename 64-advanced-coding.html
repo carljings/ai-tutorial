@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>高级编程实战案例（第二辑） · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "高级编程实战案例（第二辑）",
+  "description": "高级编程实战案例（第二辑）——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="beyond-autocomplete"><span class="idx">★</span> 一、AI 编程的正确姿势</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="beyond-autocomplete"><span class="idx">★</span> 一、AI 编程的正确姿势</h2>
     <p>很多人用 AI 编程还停留在「帮我写个函数」的阶段，这是对 AI 能力的巨大浪费。真正高效的工作流是让 AI 参与到编程的每一个环节：理解需求、设计方案、写代码、审查、测试、重构。但要做到这点，你必须学会写高质量的 prompt。</p>
     <p>一个好的编程 prompt 有四个要素：<strong>明确角色</strong>（让 AI 扮演资深工程师）、<strong>充足上下文</strong>（相关代码、约束、目标）、<strong>具体任务</strong>（不要含糊）、<strong>输出格式</strong>（结构化输出便于使用）。接下来四个场景，我们逐一实战。</p>
 
@@ -445,7 +461,8 @@ def handle_request(request):
 # AI 的分析会指出：
 # 根因：cache_key 包含 time.time()，每次请求都不同，缓存无限增长
 # 这是一个「无界缓存」的经典 Bug，不是数据库连接问题
-# 修复：改用 LRU 缓存或限制大小</code></pre>
+# 修复：改用 LRU 缓存或限制大小
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
     <p>这个案例展示了 AI 定位 Bug 的价值：<strong>它能跳出开发者的思维定势</strong>。开发者怀疑是数据库连接，但 AI 通过分析代码发现真正的根因是缓存 key 设计导致内存无限增长。这种「跳出假设」的能力，是 AI 调试的核心价值。</p>
 
     <h2 class="section" id="refactoring"><span class="idx">★</span> 四、重构：让遗留代码重获新生</h2>
@@ -497,7 +514,8 @@ goals = """
 # - check_inventory()
 # - process_payment()
 # - send_confirmation()
-# 每个函数职责单一，便于测试和维护</code></pre>
+# 每个函数职责单一，便于测试和维护
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h3 class="section">4.1 重构的安全保障</h3>
     <p>AI 重构最大的风险是「改对了结构但改错了行为」。所以一定要配合测试：重构前先跑一遍测试记录基准，重构后再跑一遍，结果必须一致。没有测试的代码不要让 AI 大规模重构——先让它生成测试，再重构。</p>
@@ -566,7 +584,8 @@ test_cases_ai_would_generate = [
     # 安全相关
     "test_sql_injection_in_user_id",
     "test_oversized_input",
-]</code></pre>
+]
+# 输出: 无直接输出（仅定义了 函数 process_payment，需调用后才产生结果）</code></pre>
     <p>看这个测试列表，人类写测试大概率只覆盖前几个正常路径和明显的异常。AI 会主动想到「浮点精度」「并发」「注入攻击」这些隐蔽的边界——这正是测试的价值所在。</p>
 
     <h2 class="section" id="workflow"><span class="idx">★</span> 六、完整的 AI 编程工作流</h2>
@@ -628,7 +647,7 @@ class AIDevelopmentWorkflow:
     <h3>基于堆栈与日志的 Bug 定位</h3>
     <p>给 AI 喂堆栈、错误日志和相关代码，让它给出“可能原因 + 排查路径”，比让人肉眼翻代码快得多。关键是控制上下文，只给相关的。</p>
 
-    <pre><code>BUG_PROMPT = '''你在帮定位一个 Bug。给你：错误堆栈、相关日志、相关代码片段。
+    <pre><code class="language-python">BUG_PROMPT = '''你在帮定位一个 Bug。给你：错误堆栈、相关日志、相关代码片段。
 请给出：
 1. 最可能的根因(按可能性排序，最多3个)
 2. 每个根因的证据(引用具体日志/代码行)
@@ -664,7 +683,7 @@ def locate_bug(stacktrace, logs, code_snippets):
     <p>AI 辅助调试和测试的核心是「提供线索而非替你判断」，这些问题最实用。</p>
     <h3>Q1：AI 给的 Bug 定位建议不准，怎么办？</h3>
     <p><strong>给足相关上下文</strong>。AI 定位不准多半是<strong>信息不足</strong>——只给了错误信息没给相关代码/日志。改进：给<strong>完整堆栈+相关日志+相关代码片段+你的猜测</strong>；让 AI「先列出可能根因和验证方法，不要直接给结论」——它最强的其实是缩搜索范围而非猜答案；<strong>多轮对话逼近</strong>（按它的建议查，反馈结果，迭代）。AI 在「告诉你接下来看什么」上比「直接给答案」强，把它当排查向导而非预言机。给它越相关上下文，定位越准。</p>
-    <pre><code># 结构化 Bug 排查 prompt
+    <pre><code class="language-python"># 结构化 Bug 排查 prompt
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -698,7 +717,17 @@ demo()</code></pre>
          
     </section>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="63-ai-investment.html" style="color:var(--accent)">第63章</a></li>
+    <li><a href="65-community.html" style="color:var(--accent)">第65章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>高级编程实战案例（第二辑）的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

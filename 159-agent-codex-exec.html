@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Codex exec 路径：命令分类 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Codex exec 路径：命令分类",
+  "description": "Codex exec 路径：命令分类——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 43 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 159 · Agent 源码深挖系列</span>
       <h1>Codex 命令执行<br>fork + exec 与流式输出捕获</h1>
       <p class="lead">Agent 跑 shell 命令听起来简单——调个 system() 不就行了？但一旦你认真考虑流式输出、超时、中断、stdout/stderr 分离、退出码，就会发现这是个复杂的并发问题。Codex 的 codex-rs 用 Rust 的 tokio + async I/O 实现了一套生产级的命令执行器。本章我们把它的 fork+exec 流程拆开，看清每一段输出是怎么从子进程流到 LLM 的 context 里的。</p>
       <div class="meta">
@@ -323,7 +335,11 @@
     </section>
 
     
-    <h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+<h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
     
     <h3>Q1: 这个工具的核心设计决策是什么？为什么这么选？</h3>
     <p>每个Agent工具都有一个"灵魂设计决策"。OpenCode的灵魂是"配置即代码"——所有行为（权限、工具、技能）都通过声明式配置定义。Codex的灵魂是"安全第一"——Rust内核+双层沙箱+Guardian审批。Aider的灵魂是"Git原生"——每次修改自动commit，diff格式编辑。Continue的灵魂是"双模式"——autocomplete和chat共享同一套模型配置但走不同的推理路径。理解灵魂决策，就理解了整个工具的架构方向。</p>
@@ -357,7 +373,8 @@ class BudgetGuard:
 
 guard = BudgetGuard(daily_limit=500_000)
 model, tokens = guard.check_and_deduct(8000, "glm-5")
-    </code></pre>
+    
+# 输出: 无直接输出（仅定义了 类 BudgetGuard 和 函数 check_and_deduct，需调用后才产生结果）</code></pre>
     
     <h3>Q3: 与竞品相比，优势和劣势分别是什么？</h3>
     <p>客观对比是选型的关键。以Agent工具为例：Claude Code在推理深度上最强但只支持Anthropic模型；Cursor在IDE集成上最好但是闭源且价格高；OpenCode在开放性和可定制性上最优但文档不如商业产品；Codex在安全性上最严格但配置复杂。选型时先确定你的第一优先级（安全/体验/开放/成本），再匹配工具。</p>
@@ -372,7 +389,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
     </table>
     
     <h3>Q4: 有哪些常见的错误用法和踩坑经验？</h3>
-    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进context window，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
+    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进上下文窗口，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
     
     <h3>Q5: 未来的演进方向是什么？</h3>
     <p>Agent工具的三个演进趋势：(1)<strong>多模态Agent</strong>——不只处理文本，还能理解截图、UI布局、视频流（如Computer Use）。(2)<strong>长时自治Agent</strong>——从"完成单轮任务"到"持续运行、自我管理、定期报告"（如 Devin 的自主开发模式）。(3)<strong>Agent协作网络</strong>——多个专业化Agent通过A2A协议协作，每个Agent负责自己擅长的领域（前端/后端/测试/部署），像人类团队一样分工。</p>
@@ -382,7 +399,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
 </td><td>核心概念与实现</td><td>★★★★</td></tr>
           
     </table>
-    <p>最朴素的命令执行是 C 的 <code>system()</code> 或 Rust 标准库的 <code>std::process::Command::output()</code>。它们的接口是同步阻塞的——调用了就等命令跑完，拿到全部 stdout/stderr 再返回。这对 Agent 来说有几个致命问题。</p>
+    <p>最朴素的命令执行是 C 的 <code>system()</code></pre> 或 Rust 标准库的 <code>std::process::Command::output()</code>。它们的接口是同步阻塞的——调用了就等命令跑完，拿到全部 stdout/stderr 再返回。这对 Agent 来说有几个致命问题。</p>
     <p>第一，<strong>无流式输出</strong>。Agent 要把命令的实时输出反馈给用户（用户想看到 <code>npm test</code> 一个个用例的输出，而不是等几十秒后一次性蹦出来）。system() 做不到。第二，<strong>无法中断</strong>。命令跑起来后，用户按 Esc 想停，system() 没有提供取消接口，得 kill 整个进程组。第三，<strong>阻塞线程</strong>。在 tokio 的异步世界里，一个阻塞调用会卡住整个 runtime 的工作线程，影响其他并发任务。</p>
     <p>所以 Codex 用的是 tokio 的 <code>tokio::process::Command</code>，它是异步的、支持流式读取 stdout/stderr、可以通过 Child handle 发送 kill 信号。这是构建生产级命令执行器的基础。</p>
 
@@ -605,7 +622,7 @@ class CommandClassifier:
 
 # 关键：unknown 是兜底，宁可多问不可误放
 # 管道和命令替换（cmd | cmd, $(cmd)）要递归分类每个子命令
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 CommandClassifier 和 函数 classify，需调用后才产生结果）</code></pre>
 
     <p>分类器的设计原则是<strong>"保守优先"</strong>：任何无法明确归为只读的命令，都归为 unknown 并触发审批。宁可误报打扰用户，也不漏放危险命令。同时要处理命令组合——管道 <code>a | b</code> 的危险等级取两者最高，命令替换 <code>$(b)</code> 要递归分析。</p>
 
@@ -618,7 +635,7 @@ class CommandClassifier:
         <tr><td>dangerous</td><td>rm -rf /、mkfs</td><td>硬拒绝</td><td>禁止，需手动解除</td></tr>
         <tr><td>unknown</td><td>自定义脚本</td><td>保守审批</td><td>每次询问</td></tr>
       </tbody>
-    </table>
+    
 
     <h2 class="section" id="deep-classify-pitfall"><span class="idx">D2</span> 生产避坑：命令分类的绕过手法</h2>
     <div class="callout warn">
@@ -666,7 +683,17 @@ class AgentLoop:
 
 # OpenCode/Claude Code/Codex 的核心都是这个循环
 # 区别在于：工具集、权限模型、上下文管理、错误恢复
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="158-agent-codex-approval.html" style="color:var(--accent)">第158章</a></li>
+    <li><a href="160-agent-codex-guardian.html" style="color:var(--accent)">第160章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <p>Codex 的命令执行器是异步编程的精细样本。要点回顾：</p>
     <ul>
       <li><strong>不用同步 system()</strong>：要流式、可中断、不阻塞 runtime，必须用 tokio 的异步 Command。</li>

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>82 · LLM 测试驱动开发实践 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "82",
+  "description": "82——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,7 +323,7 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero">
       <span class="eyebrow">◆ CHAPTER 82 · 专题深度 · 全书终章</span>
       <h1>LLM 测试驱动开发实践<br>给不确定性带来确定性</h1>
@@ -319,7 +331,11 @@
       <div class="meta"><span class="chip">阅读约 35 分钟</span><span class="chip">难度 ★★★★</span><span class="chip">前置：第 24、74 章</span></div>
     </section>
 
-    <h2 class="section" id="challenge"><span class="idx">01</span> LLM 测试的挑战</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="challenge"><span class="idx">01</span> LLM 测试的挑战</h2>
     <p>传统 assert 对 LLM 几乎没用——<code>assert output == "expected"</code> 永远失败（模型不会每次输出一模一样）。LLM 测试需要<strong>不同的策略</strong>：</p>
     <table>
       <thead><tr><th>传统测试</th><th>LLM 测试</th></tr></thead>
@@ -334,7 +350,7 @@
 
     <h2 class="section" id="strategies"><span class="idx">02</span> 六种 LLM 测试策略</h2>
     <div class="grid cols-2">
-      <div class="card"><span class="ic">📝</span><h4>1. 包含/排除测试</h4><p>检查输出是否包含/不包含特定关键词。最简单。</p></div>
+      <div class="card"><span class="ic">📝</span><h3>1. 包含/排除测试</h4><p>检查输出是否包含/不包含特定关键词。最简单。</p></div>
       <div class="card"><span class="ic">📐</span><h4>2. 格式测试</h4><p>JSON schema 校验/正则/长度/结构。</p></div>
       <div class="card"><span class="ic">🔢</span><h4>3. 数值测试</h4><td>涉及数字的：范围/精度/单位。</div>
       <div class="card"><span class="ic">🤖</span><h4>4. LLM-as-Judge</h4><p>用强模型当裁判打分。规模化但需校准。</p></div>
@@ -344,7 +360,7 @@
 
     <h2 class="section" id="tdd-flow"><span class="idx">03</span> LLM 的 TDD 流程</h2>
     <div class="code-title">llm_tdd.py —— LLM 测试驱动开发</div>
-    <pre><code><span class="c">"""
+    <pre><code class="language-python"><span class="c">"""
 llm_tdd.py —— LLM 应用的测试驱动开发
 先写评估集，再开发，每次改动回归测试
 """</span>
@@ -384,7 +400,7 @@ EVAL_SET = [
 
     <h2 class="section" id="eval-set-design"><span class="idx">04</span> 评估集设计原则</h2>
     <div class="grid cols-2">
-      <div class="card"><span class="ic">🎯</span><h4>覆盖多样</h4><p>覆盖正常/边界/异常/安全场景。</p></div>
+      <div class="card"><span class="ic">🎯</span><h3>覆盖多样</h4><p>覆盖正常/边界/异常/安全场景。</p></div>
       <div class="card"><span class="ic">📏</span><h4>分层难度</h4><p>简单/中等/难各占合理比例。</p></div>
       <div class="card"><span class="ic">🔄</span><h4>持续更新</h4><p>把线上 bad case 持续加入。</p></div>
       <div class="card"><span class="ic">📊</span><h4>量化指标</h4><p>通过率/平均分/分布，不是主观判断。</p></div>
@@ -392,7 +408,7 @@ EVAL_SET = [
 
     <h2 class="section" id="ci-cd"><span class="idx">05</span> 把测试放进 CI/CD</h2>
     <div class="code-title">CI 集成</div>
-    <pre><code><span class="c"># .github/workflows/eval.yml —— GitHub Actions 跑评估</span>
+    <pre><code class="language-python"><span class="c"># .github/workflows/eval.yml —— GitHub Actions 跑评估</span>
 name: LLM Eval
 on: [push, pull_request]
 jobs:
@@ -408,7 +424,7 @@ jobs:
     <p>前三节讲了「为什么测」「测什么」「怎么放进 CI」，但都默认<strong>测试是人写的</strong>。实际上 2026 年的 TDD 已经是「AI 写测试、人评审」的双人舞。这里给出一套完整的 AI 辅助 TDD 工作流：从一个需求描述出发，到产出可运行的测试和实现，全程可复现。</p>
     <p>关键原则只有一条：<strong>红 → 绿 → 重构</strong>的顺序不变，但每一步都用 AI 加速。AI 写的测试，人必须读懂、必须能跑红；AI 写的实现，必须先跑过测试才能合并。</p>
     <div class="code-title">ai_tdd.py —— AI 辅助 TDD 的端到端循环</div>
-    <pre><code><span class="c">"""
+    <pre><code class="language-python"><span class="c">"""
 ai_tdd.py —— 从需求到通过测试的自动化 TDD 循环
 步骤：生成测试 → 跑红 → 生成实现 → 跑绿 → 重构
 """</span>
@@ -487,7 +503,7 @@ client = ZhipuAI()
       </tbody>
     </table>
     <div class="code-title">test_prompts.py —— 三类高频模板</div>
-    <pre><code><span class="c"># 模板 1：LLM 调用封装 —— 必须 mock 模型，不能真调</span>
+    <pre><code class="language-python"><span class="c"># 模板 1：LLM 调用封装 —— 必须 mock 模型，不能真调</span>
 PROMPT_LLM_WRAPPER = <span class="s">"""
 你正在为函数 {fn_name} 写 pytest 测试。
 这个函数内部会调用 LLM。请：
@@ -569,7 +585,7 @@ echo "日均 token: $(cat logs/usage.log | jq '.usage.total_tokens' | paste -sd+
       <a href="index.html" class="next"><div class="lbl">回到目录 ↑</div><div class="ttl">全册 82 章完结</div></a>
     </div>
     <footer>
-      <p>AI 全栈实战教学 · 第 82 章 · LLM 测试驱动开发实践 · 全书最终终章</p>
+      <p>AI 全栈实战教学 · 第82章 · LLM 测试驱动开发实践 · 全书最终终章</p>
       <p>全册 82 章完结 · 从 Token 到无限未来 · 感谢一路同行 · 2026.06</p>
     </footer>
     <h2 class="section" id="deep82"><span class="idx">深</span> LLM 的测试驱动：给不确定性加护栏</h2>
@@ -579,7 +595,7 @@ echo "日均 token: $(cat logs/usage.log | jq '.usage.total_tokens' | paste -sd+
     <h3>属性测试：断言“性质”而非“精确值”</h3>
     <p>核心思路：不测“输出是 X”，而测“输出满足某些性质”（是合法 JSON、长度在范围、不含敏感词、语义相关）。下面是属性测试框架。</p>
 
-    <pre><code>import json, re
+    <pre><code class="language-python">import json, re
 
 def property_test(output, checks):
     """对 LLM 输出做属性断言，而非精确值断言。"""
@@ -628,7 +644,7 @@ print(property_test(out, checks) or "全部通过")
     <p>LLM 测试的核心是「属性断言」，这些问题最实用。</p>
     <h3>Q1：LLM 输出不确定，怎么写不会 flaky 的测试？</h3>
     <p><strong>断言属性而非精确值</strong>。不测「输出等于 X」，测「输出是合法 JSON、长度在 [a,b]、含必要字段、语义相关（相似度>阈值）、无敏感词」。属性断言容忍采样随机，不 flaky，又守质量底线。<strong>多次采样取多数</strong>进一步稳。允许少量容差（合格率≥95% 而非 100%）。<strong>temperature=0</strong> 调试时复现，但生产测试要接受微小波动。<strong>分层测试</strong>：单元级（单 prompt 属性）、集成级（端到端）、回归级（golden set 整体准确率）。属性断言是把不确定输出纳入可测试范畴的关键。</p>
-    <pre><code># 属性测试框架
+    <pre><code class="language-python"># 属性测试框架
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -662,8 +678,16 @@ demo()</code></pre>
          
     </section>
 
-  </main>
+  
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="81-source-code-reading.html" style="color:var(--accent)">第81章</a></li>
+    <li><a href="83-best-practices.html" style="color:var(--accent)">第83章</a></li>
+    
+    </ul>
+
 </main>
+
 
 </div>
 <script src="assets/main.js"></script>

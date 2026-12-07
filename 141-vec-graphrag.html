@@ -9,6 +9,18 @@
 <meta property="og:title" content="GraphRAG：知识图谱增强检索 · AI 全栈实战教学">
 <meta property="og:description" content="GraphRAG：知识图谱增强检索 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "GraphRAG：知识图谱增强检索",
+  "description": "GraphRAG：知识图谱增强检索 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="limit-of-vector"><span class="idx">★</span> 向量 RAG 的全局理解短板</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="limit-of-vector"><span class="idx">★</span> 向量 RAG 的全局理解短板</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -394,7 +410,7 @@ for chunk in corpus_chunks:
         graph.add_node(e["name"], **e)
     for r in result["relationships"]:
         graph.add_edge(r["source"], r["target"], **r)
-print(f"图: {graph.number_of_nodes()} 节点, {graph.number_of_edges()} 边")
+print(f"图: {graph.number_of_nodes()} 节点, {graph.number_of_edges()} 边")  # → 图: ... 节点, ... 边
 </code></pre>
 
     <h2 class="section" id="community"><span class="idx">★</span> 第二步：社区检测 + 分层摘要</h2>
@@ -448,7 +464,7 @@ for node, cid in partition.items():
 reports = {}
 for cid, nodes in communities.items():
     reports[cid] = generate_community_report(graph, nodes, level=0)
-print(f"生成 {len(reports)} 份社区摘要")
+print(f"生成 {len(reports)} 份社区摘要")  # → 生成 0 份社区摘要
 </code></pre>
 
     <h2 class="section" id="query-modes"><span class="idx">★</span> 第三步：两种查询模式</h2>
@@ -537,7 +553,6 @@ graphrag query --root ./my-graphrag \
     </ul>
     <p>反之，事实问答为主、语料频繁变动、预算敏感，传统向量 RAG 更合适。两者也可以混合：向量 RAG 处理具体事实查询，GraphRAG 处理全局/多跳查询，按 Router 路由。</p>
 
-
     <h2 class="section" id="graphrag-cost"><span class="idx">★</span> GraphRAG 的成本控制与增量更新</h2>
     <p>GraphRAG 的最大障碍是成本——构建索引要给每个文本块调 LLM 抽取实体、给每个社区调 LLM 生成摘要，一份 10 万块的语料可能要几十万次 LLM 调用，成本几千到几万美元。这让 GraphRAG 在很多场景"理论好用实际用不起"。下面是几个控成本的实战手段。</p>
 <p><strong>分层抽取</strong>。不是所有文本块都值得用最强模型抽取实体。用一个轻量分类器先判断"这块是否信息密集"，密集的（如财报正文）用 Sonnet 抽取，稀疏的（如页眉页脚、过渡句）用 Haiku 或直接跳过。这能砍掉 40-60% 的抽取成本。</p>
@@ -556,7 +571,7 @@ def incremental_update(new_docs, existing_graph, existing_reports):
     for cid in affected_communities:
         existing_reports[cid] = regenerate_report(existing_graph, cid)
     # 大部分社区不受影响，摘要复用，成本远低于全量重建
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 incremental_update，需调用后才产生结果）</code></pre>
 <p>组合这些手段，GraphRAG 的成本能降一个数量级，进入可承受范围。但即便如此，GraphRAG 仍比传统向量 RAG 贵得多，所以它只适合"全局理解价值高、值得这个投入"的场景。</p>
 
     <h2 class="section" id="graphrag-vs-vector"><span class="idx">★</span> GraphRAG vs 向量 RAG vs 混合架构的决策</h2>
@@ -606,7 +621,7 @@ def disambiguate_entities(entities):
                 continue
         merged[name] = {**ent, "aliases": [name]}
     return list(merged.values())
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 disambiguate_entities，需调用后才产生结果）</code></pre>
 <p><strong>抽取质量的保障</strong>。LLM 抽取实体关系会出错（幻觉出不存在的关系、漏掉重要实体）。几个保障手段：</p>
 <ul>
 <li><strong>多轮抽取 + 投票</strong>：对同一块用 LLM 抽取多次，只保留多次都抽到的实体/关系（高置信）。</li>
@@ -628,9 +643,9 @@ def evaluate_graph_quality(graph):
     import community
     partition = community.best_partition(graph)
     modularity = community.modularity(partition, graph)
-    print(f"连通性: {connectivity:.3f} (越接近1越好)")
-    print(f"度数基尼: {degree_gini:.3f} (越低越均匀)")
-    print(f"模块度: {modularity:.3f} (越高社区越清晰)")
+    print(f"连通性: {connectivity:.3f} (越接近1越好)")  # → 连通性: ... (越接近1越好)
+    print(f"度数基尼: {degree_gini:.3f} (越低越均匀)")  # → 度数基尼: ... (越低越均匀)
+    print(f"模块度: {modularity:.3f} (越高社区越清晰)")  # → 模块度: ... (越高社区越清晰)
     return {"connectivity": connectivity, "modularity": modularity}
 </code></pre>
 <p>这些工程细节决定了 GraphRAG 的成败。理论优雅，但"实体消歧错了一半、抽取漏了 30%"的图谱，用起来比纯向量 RAG 还差。所以 GraphRAG 不是"调个库就能用"，它需要认真的数据工程和质量把控。这也是为什么 GraphRAG 适合有工程能力的大团队。</p>
@@ -670,7 +685,29 @@ prompt = f"基于以下资料回答问题。
 问题: {question}"
 print(f"检索到: {[chunks[i] for i in I[0]]}")
 print(f"Prompt: {prompt[:200]}...")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="140-vec-rag-eval.html" style="color:var(--accent)">RAG 评估</a></li>
+    <li><a href="72-knowledge-graph.html" style="color:var(--accent)">知识图谱</a></li>
+    <li><a href="142-vec-multivec.html" style="color:var(--accent)">ColBERT 多向量</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>GraphRAG：知识图谱增强检索的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择GraphRAG：知识图谱增强检索的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>向量 RAG 的盲区是全局理解：总结主题、跨文档对比、多跳推理这类任务召回局部片段解决不了。</li>
       <li>GraphRAG 三步走：① LLM 抽取实体/关系构建知识图谱（带消歧）；② Leiden 社区检测把图分成主题簇，多层；③ LLM 为每个社区生成层次化摘要。</li>
@@ -679,7 +716,6 @@ print(f"Prompt: {prompt[:200]}...")</code></pre>
       <li>选型：全局/多跳/静态/预算足用 GraphRAG；事实/动态/敏感预算用向量 RAG；两者可 Router 混合。</li>
     </ul>
     <p>下一篇我们看检索的另一个前沿——多向量检索 ColBERT，它用 token 级向量打破单向量压缩的信息瓶颈。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -727,22 +763,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

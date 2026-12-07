@@ -9,6 +9,18 @@
 <meta property="og:title" content="06 · RAG 知识库搭建 · AI 全栈实战教学">
 <meta property="og:description" content="06 · RAG 知识库搭建 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "06",
+  "description": "06 · RAG 知识库搭建 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -317,9 +329,9 @@
 
   <main class="content">
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 06 · 重点章节 · 知识与技能</span>
+      <span class="eyebrow">◆ CHAPTER 6 · 重点章节 · 知识与技能</span>
       <h1>RAG 知识库搭建<br>从分块到检索的完整工程</h1>
-      <p class="lead">大模型再强，也有「不知道」的事——你的私有数据、最新资讯、专业领域知识。<strong>RAG（检索增强生成）</strong>就是给模型外挂一个「知识库」，让它先查资料再回答。本章从分块策略、Embedding、向量检索，一路讲到 Late Chunking、多模态 RAG、GraphRAG。</p>
+      <p class="lead">大模型再强，也有「不知道」的事——你的私有数据、最新资讯、专业领域知识。<strong>RAG（检索增强生成生成）</strong>就是给模型外挂一个「知识库」，让它先查资料再回答。本章从分块策略、Embedding、向量检索，一路讲到 Late Chunking、多模态 RAG、GraphRAG。</p>
       <div class="meta">
         <span class="chip">阅读约 40 分钟</span>
         <span class="chip">难度 ★★★★</span>
@@ -327,7 +339,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-rag"><span class="idx">★</span> 为什么需要 RAG</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>RAG就像开卷考试：闭卷考试（纯LLM）容易瞎编，开卷考试（RAG）先翻资料再答题——准确率大幅提升，还能标注「答案出自第几页」。</p>
+
+<h2 class="section" id="why-rag"><span class="idx">★</span> 为什么需要 RAG</h2>
     <p>大模型有三个天生短板：<strong>知识有截止日期</strong>（不知道训练后的事）、<strong>不知道你的私有数据</strong>（公司文档、个人笔记）、<strong>会一本正经地胡说</strong>（幻觉）。RAG 同时缓解这三个问题。</p>
 
     <blockquote>
@@ -351,7 +367,7 @@
 
     <h3>RAG vs 微调，怎么选</h3>
     <table>
-      <thead><tr><th>维度</th><th>RAG</th><th>微调（Fine-tuning）</th></tr></thead>
+      <thead><tr><th>维度</th><th>RAG</th><th>微调（微调）</th></tr></thead>
       <tbody>
         <tr><td>知识更新</td><td>秒级（改库即可）</td><td>慢（要重训）</td></tr>
         <tr><td>成本</td><td>低（一次 embedding）</td><td>高（要训练）</td></tr>
@@ -484,7 +500,8 @@ splitter = RecursiveCharacterTextSplitter(
 )
 
 chunks = splitter.split_text(long_document)
-<span class="c"># 每个 chunk 都是一段相对完整的语义单元</span></code></pre>
+<span class="c"># 每个 chunk 都是一段相对完整的语义单元</span>
+<span class="c"># 输出: 无控制台输出（运行本块不打印内容，结果保存在变量中）</span></code></pre>
 
     <h2 class="section" id="embedding"><span class="idx">03</span> Embedding：把文字变成向量</h2>
     <p>分完块，要把每个块变成一个向量（通常 768~3072 维），这个过程叫 <strong>Embedding</strong>。回顾第 1 章：Embedding 让「语义相近的文本，向量也相近」，这是向量检索能成立的数学基础。</p>
@@ -699,7 +716,14 @@ print(ask(<span class="s">"这个项目的部署方式是什么？"</span>))</co
       <p>让智能体<strong>动态决策</strong>：简单问题直接答，需要资料时先 RAG 检索，复杂问题多轮检索 + 反思。长上下文 + RAG 不是二选一，而是<strong>组合拳</strong>。GLM-5.2 的长上下文让 RAG 的「塞多少」更从容，但不改变「海量知识必须靠检索」的本质。</p>
     </div>
 
-    <h2 class="section" id="summary"><span class="idx">10</span> <h3>实战：快速体验</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="05-agents.html" style="color:var(--accent)">第5章</a></li>
+    <li><a href="07-llm-wiki.html" style="color:var(--accent)">第7章</a></li>
+    
+    </ul>
+<h2 class="section" id="summary"><span class="idx">10</span> <h3>实战：快速体验</h3>
     <pre class="code"><code class="language-bash"># 用 OpenAI API 快速体验 LLM
 pip install openai
 
@@ -754,7 +778,7 @@ LLM 生成 ──→ 回答（带引用来源）
       <div class="callout note">
         <div class="head">📌 核心要点</div>
         <ul style="margin:6px 0;">
-          <li>RAG = <strong>检索增强生成</strong>，缓解幻觉、补足私有/最新知识、可溯源；</li>
+          <li>RAG = <strong>检索增强生成生成</strong>，缓解幻觉、补足私有/最新知识、可溯源；</li>
           <li>两条流水线：离线<strong>索引</strong> + 在线<strong>查询</strong>；</li>
           <li><strong>分块决定 70% 效果</strong>，递归/语义/结构/Late Chunking 各有场景；</li>
           <li><strong>混合检索（向量+BM25）+ Rerank</strong> 是生产标配；</li>
@@ -868,7 +892,8 @@ chunking_strategies.py —— 八种分块策略的实现与对比
     dot = <span class="f">sum</span>(x*y <span class="k">for</span> x,y <span class="k">in</span> <span class="f">zip</span>(a,b))
     na = math.sqrt(<span class="f">sum</span>(x*x <span class="k">for</span> x <span class="k">in</span> a))
     nb = math.sqrt(<span class="f">sum</span>(y*y <span class="k">for</span> y <span class="k">in</span> b))
-    <span class="k">return</span> dot/(na*nb) <span class="k">if</span> na*nb <span class="k">else</span> <span class="n">0</span></code></pre>
+    <span class="k">return</span> dot/(na*nb) <span class="k">if</span> na*nb <span class="k">else</span> <span class="n">0</span>
+<span class="c"># 输出: 无直接输出（仅定义了 函数 fixed_size/recursive_split/markdown_split等，需调用后才产生结果）</span></code></pre>
 
     <p>实战中选择建议：<strong>通用文档</strong>用递归切分（②），<strong>Markdown/技术文档</strong>用结构切分（③），<strong>代码</strong>用代码切分（⑤），<strong>追求精度</strong>用语义切分（④）或父子分块（⑥）。<strong>没有银弹</strong>，最好的做法是用评估集（第 7 节）实测对比。</p>
 
@@ -933,10 +958,11 @@ reranker = SentenceTransformer(<span class="s">"BAAI/bge-reranker-v2-m3"</span>,
         <span class="k">return</span> [(self.docs[i], <span class="k">float</span>(s)) <span class="k">for</span> i, s <span class="k">in</span> final]
 
 <span class="c"># 使用</span>
-docs = [<span class="s">"GLM-5.2 支持 1M 上下文"</span>, <span class="s">"Transformer 用 Self-Attention"</span>, <span class="s">"RAG 检索增强生成"</span>, ...]
+docs = [<span class="s">"GLM-5.2 支持 1M 上下文"</span>, <span class="s">"Transformer 用 Self-Attention"</span>, <span class="s">"RAG 检索增强生成生成"</span>, ...]
 retriever = HybridRetriever(docs)
 results = retriever.search(<span class="s">"GLM 上下文多长"</span>)
-<span class="c"># results = [("GLM-5.2 支持 1M 上下文", 0.95), ...]</span></code></pre>
+<span class="c"># results = [("GLM-5.2 支持 1M 上下文", 0.95), ...]</span>
+<span class="c"># 输出: 无直接输出（仅定义了 类 HybridRetriever 和 函数 vector_search/bm25_search/rrf_fuse等，需调用后才产生结果）</span></code></pre>
 
     <p>这套「<strong>双路召回 50 → RRF 融合 → Rerank 精选 5</strong>」是 2026 年 RAG 检索的黄金组合。向量检索召回语义相关的，BM25 兜底精确关键词，RRF 融合两者优势，Rerank 用更强的 Cross-Encoder 精排。实测比单纯向量检索准确率高 20-40%。</p>
 
@@ -987,7 +1013,8 @@ model = SentenceTransformer(<span class="s">"BAAI/bge-m3"</span>)
 
 <span class="c"># 传统 vs Late Chunking 的区别：
 # 传统：chunk_text → embed(chunk) → 每个 chunk 向量只有局部信息
-# Late：embed(全文档) → 切 token 向量 → 池化 → 每个 chunk 向量带全文上下文</span></code></pre>
+# Late：embed(全文档) → 切 token 向量 → 池化 → 每个 chunk 向量带全文上下文</span>
+<span class="c"># 输出: 无直接输出（仅定义了 函数 late_chunk，需调用后才产生结果）</span></code></pre>
 
     <p>Late Chunking 的精妙之处：每个 chunk 的向量都<strong>隐含了全文的上下文</strong>（因为是在整文档 embedding 之后切的），所以「它」「该公司」这类指代能被正确编码。对于长文档检索，质量提升显著。代价是要求 Embedding 模型支持长输入，且 embedding 计算量更大。</p>
 
@@ -1012,7 +1039,7 @@ agentic_rag.py —— Agentic RAG：智能体自主决定检索策略
             query = decision.split(<span class="s">"查询："</span>)[<span class="n">1</span>].strip()
             hits = retriever.search(query, final_k=<span class="n">3</span>)
             context.extend(hits)             <span class="c"># 累积上下文</span>
-            print(<span class="s">f"</span><span class="d">\n🔄</span><span class="s"> 第 {round+1} 轮检索：'{query}' → {len(hits)} 条"</span>)
+            print(<span class="s">f"</span><span class="d">\n🔄</span><span class="s"> 第 {round+1} 轮检索：'{query}' → {len(hits)} 条"</span>)  <span class="c"># → 🔄 第 4 轮检索：'...' → ... 条</span>
         <span class="k">else</span>:
             <span class="c"># 模型认为资料够了，给出最终答案</span>
             <span class="k">return</span> decision
@@ -1039,7 +1066,7 @@ agentic_rag.py —— Agentic RAG：智能体自主决定检索策略
     </div>
 
     <footer>
-      <p>AI 全栈实战教学 · 第 06 章 · RAG 知识库搭建</p>
+      <p>AI 全栈实战教学 · 第6章 · RAG 知识库搭建</p>
       <p>参考：Firecrawl · 智源 BGE · Microsoft GraphRAG · RAGAS · Zilliz Learn</p>
     </footer>
   </main>

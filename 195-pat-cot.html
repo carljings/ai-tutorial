@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chain of Thought：一切推理模式的起点 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Chain of Thought：一切推理模式的起点",
+  "description": "Chain of Thought：一切推理模式的起点——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -320,7 +332,11 @@
         <span class="chip">难度 ★★★</span>
       </div>
     </section>
-    <h2 class="section" id="cot-insight"><span class="idx">★</span> CoT 为什么有效:直觉与推理的差别</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent设计模式就像武术套路：ReAct是「出招前想一想」，Plan-Execute是「先规划再打」，Reflection是「打完复盘」，Multi-Agent是「多人配合」——不同场景用不同套路。</p>
+
+<h2 class="section" id="cot-insight"><span class="idx">★</span> CoT 为什么有效:直觉与推理的差别</h2>
     <p>人类面对复杂问题时不直接给答案,而是"想一下":拆解、推理、验证,最后才说出来。这个思考过程对正确率至关重要。而大语言模型默认的生成方式是"next token prediction"——逐 token 生成,没有显式的"思考缓冲"。这导致模型在需要多步推理的数学、逻辑、规划任务上表现不稳定,因为每一步的小误差会在后续步骤中放大。</p>
     <p>CoT(Chain-of-Thought)的洞察来自 2022 年 Google 的论文《Chain-of-Thought Prompting Elicits Reasoning in Large Language Models》。它发现,只要让模型在给答案前先输出推理步骤,复杂推理任务的准确率会显著提升。背后的原理可以从几个角度理解。</p>
     <p>第一,<strong>推理过程本身就是计算</strong>。神经网络每生成一个 token 都做了一次前向计算,生成一串推理步骤相当于展开了一个"程序",每一步的计算结果被写进上下文,供下一步使用。这打破了单次前向的表达力限制,本质上是用"生成"做"计算"。</p>
@@ -437,7 +453,7 @@ print(self_consistent_answer("一个数加上 7,再乘以 3,等于 36。这个�
     <h2 class="section"><span class="idx"></span>CoT 的质量退化与稳定性治理</h2>
     <p>Chain-of-Thought（CoT）是让 LLM "想清楚再说"的核心技巧，但它远非万能——同样的 prompt，模型有时推理精彩、有时胡说八道，质量波动巨大。生产里用 CoT，稳定性治理比"会不会用"更重要。理解 CoT 质量退化的根源，才能针对性地稳住它。</p>
 <p>CoT 退化的第一个根源是<strong>"推理漂移"</strong>。模型在长链条推理中，前几步还紧扣问题，越往后越容易跑偏——被中间某个无关细节带偏、或累积了小错误最终放大。表现是开头分析对、结论却错。缓解是<strong>"分段检查点"</strong>——让模型在推理中途自我核对（"目前得到的中间结论是否合理"），及时纠偏。第二个根源是<strong>"伪推理"</strong>。模型有时不是真在推理，而是生成"看起来像推理"的文本——先给结论再编造支持理由。表现是推理过程自洽但其实在合理化一个错误结论。缓解是<strong>"先推理后结论"</strong>的 prompt 结构（强制结论在最后），并核查推理是否真的支撑结论。</p>
-<p>第三个根源是<strong>"分布敏感"</strong>。CoT 对 prompt 措辞极敏感——换个同义词、调下顺序，结果可能天差地别。这让 CoT 难以稳定复现。缓解是<strong>多次采样 + 投票</strong>——同一问题让模型推理多次（temperature&gt;0），取多数结论。这牺牲成本换稳定性，对关键决策值得。第四个根源是<strong>"领域错觉"</strong>。模型在它不熟的领域强行 CoT，用通用套路套专业问题，得出看似合理实则错误的结果。缓解是<strong>注入领域知识</strong>（few-shot 示例、检索增强），别让模型在陌生领域裸跑 CoT。</p>
+<p>第三个根源是<strong>"分布敏感"</strong>。CoT 对 prompt 措辞极敏感——换个同义词、调下顺序，结果可能天差地别。这让 CoT 难以稳定复现。缓解是<strong>多次采样 + 投票</strong>——同一问题让模型推理多次（temperature&gt;0），取多数结论。这牺牲成本换稳定性，对关键决策值得。第四个根源是<strong>"领域错觉"</strong>。模型在它不熟的领域强行 CoT，用通用套路套专业问题，得出看似合理实则错误的结果。缓解是<strong>注入领域知识</strong>（few-shot 示例、检索增强生成），别让模型在陌生领域裸跑 CoT。</p>
 <table class="data-table"><thead><tr><th>退化类型</th><th>表现</th><th>根因</th><th>治理手段</th></tr></thead><tbody>
 <tr><td>推理漂移</td><td>开头对结尾错</td><td>长链累积误差</td><td>分段检查点</td></tr>
 <tr><td>伪推理</td><td>编理由支持结论</td><td>结论先行</td><td>强制结论在后</td></tr>
@@ -483,7 +499,8 @@ class StableCoT:
     def _estimate_difficulty(self, q):
         if len(q) < 30 and not any(w in q for w in ["为什么","推导","证明"]):
             return "easy"
-        return "hard"</code></pre>
+        return "hard"
+# 输出: 无直接输出（仅定义了 类 StableCoT 和 函数 solve/_checkpoint_prompt/_majority_vote等，需调用后才产生结果）</code></pre>
 
     <h2 class="section"><span class="idx"></span>CoT 的成本效益分析与场景路由</h2>
     <p>CoT 不是免费的——它显著增加 token 消耗（推理过程本身占大量输出 token）和延迟（要等推理完才有答案）。对所有问题都用 CoT 是浪费：简单问题用 CoT 既慢又贵还没收益。成本效益分析决定"哪些问题值得 CoT"，场景路由则把决策落地。</p>
@@ -518,8 +535,21 @@ class CoTRouter:
 
     def _trivial(self, q):
         return (len(q) < 20 and not any(w in q for w in ["为什么","如何","推导","比较"]))
-# 统计：medium_direct 正确率最低 → 该类应升级 CoT</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>设计模式代码示例</h3>
+# 统计：medium_direct 正确率最低 → 该类应升级 CoT
+# 输出: 无直接输出（仅定义了 类 CoTRouter 和 函数 answer/_trivial，需调用后才产生结果）</code></pre>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="187-pat-react.html" style="color:var(--accent)">第187章</a></li>
+    <li><a href="194-pat-tool-chaining.html" style="color:var(--accent)">第194章</a></li>
+    <li><a href="196-pat-autonomous.html" style="color:var(--accent)">第196章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>Chain of Thought：一切推理模式的起点的Agent设计模式是前人踩坑的结晶——没有最好的模式，只有最适合场景的模式。从ReAct起步，按需引入更复杂的模式。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>设计模式代码示例</h3>
     <pre class="code"><code class="language-python"># 用 LangGraph 实现 Agent 状态图
 from langgraph.graph import StateGraph, END
 from typing import TypedDict, Annotated

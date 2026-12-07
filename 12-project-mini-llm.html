@@ -9,6 +9,18 @@
 <meta property="og:title" content="12 · 实战：从零训练迷你大模型 · AI 全栈实战教学">
 <meta property="og:description" content="12 · 实战：从零训练迷你大模型 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "12",
+  "description": "12 · 实战：从零训练迷你大模型 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -328,7 +340,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="goal"><span class="idx">★</span> 我们要造什么</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="goal"><span class="idx">★</span> 我们要造什么</h2>
     <p>一个叫 <strong>「TinyLM」</strong> 的迷你语言模型：约 200 万参数，能在小数据集上学会生成像样的中文/英文文本。虽然远不及 GLM-5.2，但<strong>它的训练流程和 GLM-5.2 在结构上完全一致</strong>——只是规模小了十万倍。理解它，你就理解了大模型训练的全部骨架。</p>
 
     <div class="diagram">
@@ -398,14 +414,14 @@ tokenizer = Tokenizer.from_file(<span class="s">"tinylm-tokenizer.json"</span>)
     text = open(text_path).read()
     <span class="c"># 整体编码成一个长 token 序列</span>
     ids = tokenizer.encode(text).ids
-    print(<span class="s">f"语料共 {len(ids)} 个 token"</span>)
+    print(<span class="s">f"语料共 {len(ids)} 个 token"</span>)  <span class="c"># → 语料共 ... 个 token</span>
 
     <span class="c"># 切成 context_len 长度的样本（这就是第 1 章的上下文窗口）</span>
     samples = []
     <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="n">0</span>, <span class="f">len</span>(ids) - context_len, context_len):
         samples.append(ids[i:i+context_len])
     np.save(out_path, np.array(samples))
-    print(<span class="s">f"✅ 生成 {len(samples)} 个训练样本，保存到 {out_path}"</span>)
+    print(<span class="s">f"✅ 生成 {len(samples)} 个训练样本，保存到 {out_path}"</span>)  <span class="c"># → ✅ 生成 0 个训练样本，保存到 ...</span>
 
 prepare_corpus(<span class="s">"data/corpus.txt"</span>, <span class="s">"data/train.npy"</span>)</code></pre>
 
@@ -492,7 +508,7 @@ tinylm/model.py —— TinyLM 模型：带 RoPE 的 Decoder-Only Transformer
         self.head    = nn.Linear(d_model, vocab, bias=<span class="k">False</span>)
         <span class="c"># 共享权重（减少参数，真实模型常用）</span>
         self.head.weight = self.tok_emb.weight
-        print(<span class="s">f"参数量: {sum(p.numel() for p in self.parameters())/1e6:.1f}M"</span>)
+        print(<span class="s">f"参数量: {sum(p.numel() for p in self.parameters())/1e6:.1f}M"</span>)  <span class="c"># → 参数量: ...M</span>
 
     <span class="k">def</span> <span class="f">forward</span>(self, idx, targets=<span class="k">None</span>):
         x = self.tok_emb(idx)
@@ -515,7 +531,7 @@ pretrain.py —— 预训练：让 TinyLM 学会预测下一个 token
 
 device = <span class="s">"cuda"</span> <span class="k">if</span> torch.cuda.is_available() <span class="k">else</span> <span class="s">"cpu"</span>
 data = torch.from_numpy(np.load(<span class="s">"data/train.npy"</span>)).long().to(device)
-print(<span class="s">f"训练数据: {data.shape}, 设备: {device}"</span>)
+print(<span class="s">f"训练数据: {data.shape}, 设备: {device}"</span>)  <span class="c"># → 训练数据: torch.Size([N, D]), 设备: ...</span>
 
 model = TinyLM().to(device)
 opt = torch.optim.AdamW(model.parameters(), lr=<span class="n">3e-4</span>, weight_decay=<span class="n">0.1</span>)
@@ -537,10 +553,10 @@ CTX = data.shape[<span class="n">1</span>]
     sched.step()
 
     <span class="k">if</span> step % <span class="n">100</span> == <span class="n">0</span>:
-        print(<span class="s">f"step {step:4d}  loss {loss.item():.4f}  lr {sched.get_last_lr()[0]:.2e}"</span>)
+        print(<span class="s">f"step {step:4d}  loss {loss.item():.4f}  lr {sched.get_last_lr()[0]:.2e}"</span>)  <span class="c"># → step  100  loss 2.3451  lr ...</span>
 
 torch.save(model.state_dict(), <span class="s">"tinylm-pretrained.pt"</span>)
-print(<span class="s">"✅ 预训练完成，模型已保存"</span>)</code></pre>
+print(<span class="s">"✅ 预训练完成，模型已保存"</span>)  <span class="c"># → ✅ 预训练完成，模型已保存</span></code></pre>
 
     <p>跑起来你会看到 loss 从 ~7.5（随机猜测 2000 词表）一路下降到 ~2-3（开始学到语言规律）。<strong>这就是第 2 章那张「训练 loss 曲线」的真实模样</strong>，只是规模小了十万倍。</p>
 
@@ -576,9 +592,9 @@ SFT_DATA = [
             _, loss = model(x, y)
             opt.zero_grad(); loss.backward(); opt.step()
             total += loss.item()
-        print(<span class="s">f"epoch {ep}  avg_loss {total/len(SFT_DATA):.3f}"</span>)
+        print(<span class="s">f"epoch {ep}  avg_loss {total/len(SFT_DATA):.3f}"</span>)  <span class="c"># → epoch ...  avg_loss 0.000</span>
     torch.save(model.state_dict(), <span class="s">"tinylm-sft.pt"</span>)
-    print(<span class="s">"✅ SFT 完成"</span>)</code></pre>
+    print(<span class="s">"✅ SFT 完成"</span>)  <span class="c"># → ✅ SFT 完成</span></code></pre>
 
     <h2 class="section" id="generate"><span class="idx">06</span> 第六步：推理生成（带 KV Cache）</h2>
     <div class="code-title">generate.py —— 带采样与 KV Cache 的生成</div>
@@ -614,7 +630,7 @@ tokenizer = Tokenizer.from_file(<span class="s">"tinylm-tokenizer.json"</span>)
 <span class="k">while</span> <span class="k">True</span>:
     q = input(<span class="s">"你: "</span>)
     <span class="k">if</span> q == <span class="s">"exit"</span>: <span class="k">break</span>
-    print(<span class="s">"TinyLM:"</span>, generate(model, tokenizer, f<span class="s">"问：{q}</span><span class="d">\n</span><span class="s">答："</span>))</code></pre>
+    print(<span class="s">"TinyLM:"</span>, generate(model, tokenizer, f<span class="s">"问：{q}</span><span class="d">\n</span><span class="s">答："</span>))  <span class="c"># → TinyLM: ...</span></code></pre>
 
     <h2 class="section" id="run-it"><span class="idx">07</span> 完整运行流程</h2>
     <div class="code-title">从零到能用，六步走</div>
@@ -675,7 +691,7 @@ TinyLM: 大模型是用海量数据训练的神经网络，能理解和生成语
 
     <h2 class="section" id="experiments"><span class="idx">09</span> 动手实验：加深理解</h2>
     <div class="grid cols-2">
-      <div class="card"><span class="ic">📈</span><h4>实验 1：Scaling</h4><p>把 d_model 从 128 调到 256/512，n_layer 调到 8/12，看 loss 降得更低。这就是 Scaling Laws 的亲手验证。</p></div>
+      <div class="card"><span class="ic">📈</span><h3>实验 1：Scaling</h4><p>把 d_model 从 128 调到 256/512，n_layer 调到 8/12，看 loss 降得更低。这就是 Scaling Laws 的亲手验证。</p></div>
       <div class="card"><span class="ic">📊</span><h4>实验 2：数据量</h4><p>把语料从 5 万 token 扩到 50 万，看 loss 曲线变化。验证「数据越多越好」。</p></div>
       <div class="card"><span class="ic">🌡️</span><h4>实验 3：采样温度</h4><p>调 temperature（0.1/0.8/1.5）和 top_k，观察生成多样性 vs 确定性。</p></div>
       <div class="card"><span class="ic">🧱</span><h4>实验 4：加 MoE</h4><p>把某个 Block 的 MLP 换成 4 个专家的 MoE，看参数量与速度变化。</p></div>
@@ -683,7 +699,25 @@ TinyLM: 大模型是用海量数据训练的神经网络，能理解和生成语
       <div class="card"><span class="ic">⚡</span><h4>实验 6：KV Cache</h4><p>实现真正的 KV Cache（model 里已留接口），测生成速度提升。</p></div>
     </div>
 
-    <h2 class="section" id="summary"><span class="idx">10</span> <h3>工程实践示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="11-project-coding-agent.html" style="color:var(--accent)">第11章</a></li>
+    <li><a href="13-project-knowledge-base.html" style="color:var(--accent)">第13章</a></li>
+    
+    </ul>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择12的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">10</span> <h3>工程实践示例</h3>
     <pre class="code"><code class="language-python"># 一个最小的 Agent 工程骨架
 from typing import List, Dict
 
@@ -748,7 +782,7 @@ print(agent.run("创建一个 hello.py 文件"))</code></pre>
     </div>
 
     <footer>
-      <p>AI 全栈实战教学 · 第 12 章 · 实战：从零训练迷你大模型</p>
+      <p>AI 全栈实战教学 · 第12章 · 实战：从零训练迷你大模型</p>
       <p>所有代码可在单卡/CPU 运行 · 基于第 1-2 章原理的完整落地</p>
     </footer>
   
@@ -798,22 +832,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 </div>

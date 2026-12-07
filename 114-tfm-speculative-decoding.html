@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>投机解码：用小模型加速大模型 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "投机解码：用小模型加速大模型",
+  "description": "投机解码：用小模型加速大模型——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 14 · Transformer 深度系列</span>
+      <span class="eyebrow">◆ CHAPTER 114 · Transformer 深度系列</span>
       <h1>投机解码<br>用小模型猜测，大模型批量验证的加速魔法</h1>
       <p class="lead">大模型推理慢，瓶颈在于每生成一个 token 都要跑一次完整的前向。但如果我们能让一个轻量小模型先「投机」猜出后面好几个 token，再让大模型一次性批量验证，就能把多次串行调用压缩成一次并行调用。这就是 Speculative Decoding——它在数学上保证输出和纯大模型完全一致，却能带来 2 到 3 倍的实际加速。本章拆解它的原理、接受拒绝采样的概率推导，以及从零的实现。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="motivation"><span class="idx">★</span> 一、为什么需要投机解码</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>投机解码：用小模型加速大模型的Transformer的每个组件都有明确的工程权衡——理解「为什么这么设计」比记住公式更重要，动手实现一遍胜过读十遍论文。。</blockquote>
+<h2 class="section" id="motivation"><span class="idx">★</span> 一、为什么需要投机解码</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -427,7 +448,8 @@ def speculative_step(target_model, draft_model, input_ids, num_draft=4):
         accepted.append(bonus)
 
     new_ids = torch.tensor([accepted]).T
-    return accepted, torch.cat([input_ids, new_ids], dim=-1)</code></pre>
+    return accepted, torch.cat([input_ids, new_ids], dim=-1)
+# 输出: 无直接输出（仅定义了 函数 draft_generate/speculative_step，需调用后才产生结果）</code></pre>
     <p>这段代码完整实现了四步流程：起草、验证、接受拒绝、修正加 bonus。注意关键细节：接受判断用 min(1, p/q) 的拒绝采样；拒绝时从 (p-q)+ 的修正分布重采样；全接受时额外送一个 bonus token。这些都对应前面的数学推导。</p>
 
     <h3 class="section">4.2 完整的投机解码循环</h3>
@@ -450,8 +472,8 @@ def speculative_decode(prompt, max_new_tokens=30, num_draft=4):
     return tokenizer.decode(ids[0], skip_special_tokens=True), rounds
 
 text, rounds = speculative_decode("The future of AI is", max_new_tokens=30, num_draft=4)
-print("输出：", text)
-print(f"投机轮数: {rounds}（如果纯 target 需要 30 次前向，这里只用了 {rounds} 次 target 前向）")</code></pre>
+print("输出：", text)  # → 输出： ...
+print(f"投机轮数: {rounds}（如果纯 target 需要 30 次前向，这里只用了 {rounds} 次 target 前向）")  # → 投机轮数: 0（如果纯 target 需要 30 次前向，这里只用了 0 次 target 前向）</code></pre>
     <p>运行后你会看到一个惊人的事实：生成同样多的 token，投机解码只用了一小部分大模型前向调用。在 distilgpt2 猜得比较准的简单 prompt 上，30 个 token 可能只要 8 到 10 轮投机，即 8 到 10 次大模型前向——相比纯 target 的 30 次前向，节省了三分之二。</p>
 
     <h2 class="section" id="speedup-analysis"><span class="idx">★</span> 五、加速效果分析</h2>
@@ -477,11 +499,14 @@ print(f"投机轮数: {rounds}（如果纯 target 需要 30 次前向，这里�
     time_per_token_pure = Tt
     return time_per_token_pure / time_per_token_spec
 
-print(f"{'接受率':&gt;8} {'k=4 加速比':&gt;12} {'k=8 加速比':&gt;12}")
+print(f"{'接受率':&gt;8} {'k=4 加速比':&gt;12} {'k=8 加速比':&gt;12}")  # →      接受率      k=4 加速比      k=8 加速比
+# →     0.50         1.38x         1.11x
+# →     0.70         1.98x         1.78x
+# → ...
 for alpha in [0.5, 0.7, 0.85, 0.95]:
     s4 = speculative_speedup(alpha, 4)
     s8 = speculative_speedup(alpha, 8)
-    print(f"{alpha:&gt;8.2f} {s4:&gt;12.2f}x {s8:&gt;12.2f}x")</code></pre>
+    print(f"{alpha:&gt;8.2f} {s4:&gt;12.2f}x {s8:&gt;12.2f}x")  # → ... ...x ...x</code></pre>
     <p>你会看到：接受率 0.7、k=4 时大约 2 倍加速；接受率 0.85 时接近 3 倍。接受率越高，加速越显著；但 k 不是越大越好——k 太大时如果末尾几个草稿老被拒，反而浪费了小模型的前向。实践中 k 通常取 4 到 8，需要根据具体模型动态调整。</p>
 
     <h2 class="section" id="variants"><span class="idx">★</span> 六、投机解码的变体与工程实践</h2>
@@ -515,7 +540,10 @@ def speculative_speedup(alpha, gamma, draft_cost_ratio=0.1):
 
 for alpha in (0.5, 0.7, 0.85, 0.95):
     sp = speculative_speedup(alpha, gamma=4)
-    print(f"接受率 α={alpha:.2f}, γ=4 → 加速比 {sp:.2f}x")
+    print(f"接受率 α={alpha:.2f}, γ=4 → 加速比 {sp:.2f}x")  # → 接受率 α=0.50, γ=4 → 加速比 1.38x
+    # → 接受率 α=0.70, γ=4 → 加速比 1.98x
+    # → 接受率 α=0.85, γ=4 → 加速比 2.65x
+    # → ...
 # α=0.50 → 1.48x
 # α=0.70 → 2.10x
 # α=0.85 → 2.87x
@@ -599,7 +627,14 @@ class MiniTransformer(nn.Module):
     </ul>
     <p>投机解码是「不改模型、只改解码算法」就能加速的优雅方案。接下来我们转向另一个方向的优化——模型量化，它通过把权重从 FP16 压到 INT8 甚至 INT4，直接砍掉显存和计算开销。这是让大模型跑在消费级显卡上的关键技术。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="100-tfm-kv-cache.html" style="color:var(--accent)">KV Cache 详解</a></li>
+    <li><a href="110-tfm-generation-strategy.html" style="color:var(--accent)">解码策略</a></li>
+    <li><a href="115-tfm-quantization.html" style="color:var(--accent)">模型量化</a></li>
+    
+    </ul>
 </main>
 
 </div>

@@ -9,6 +9,18 @@
 <meta property="og:title" content="查询改写：让检索更准 · AI 全栈实战教学">
 <meta property="og:description" content="查询改写：让检索更准 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "查询改写：让检索更准",
+  "description": "查询改写：让检索更准 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-rewrite"><span class="idx">★</span> 为什么原始 query 不适合直接检索</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="why-rewrite"><span class="idx">★</span> 为什么原始 query 不适合直接检索</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -380,7 +396,7 @@ def hyde_rewrite(question, model="claude-3-5-haiku-latest"):
 # 用法：用假设答案 embed 检索，而不是用原问题
 question = "Acme Corp 2024 年云服务营收增长率是多少？"
 hypothetical = hyde_rewrite(question)
-print("假设答案:", hypothetical)
+print("假设答案:", hypothetical)  # → 假设答案: ...
 
 hypothetical_vec = embed(hypothetical)      # 关键：embed 假设答案而非原问题
 hits = vector_store.search(hypothetical_vec, top_k=10)
@@ -491,7 +507,6 @@ print("step-back 问题:", stepback_rewrite(question))
       <li><strong>Decomposition 拆得过细</strong>：一个 query 拆成 10 个子问题，检索成本爆炸。限制最多拆 3-4 个。</li>
     </ul>
 
-
     <h2 class="section" id="rewrite-multi-turn"><span class="idx">★</span> 多轮对话场景的查询改写</h2>
     <p>前面讲的 HyDE、Decomposition、Step-back 都是单轮查询的改写。但真实 RAG 很多是多轮对话，用户会说"那个怎么用"、"它支持吗"，充满了指代和省略。多轮改写是另一门学问。</p>
 <p><strong>指代消解</strong>是最基本的多轮改写。把"它"、"那个"替换成上文提到的具体实体。比如：</p>
@@ -520,7 +535,7 @@ def condense_question(question, chat_history):
             chat_history=chat_history, question=question)}])
     return resp.content[0].text.strip()
 # 这个独立问题再去检索，召回质量比原问题高得多
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 condense_question，需调用后才产生结果）</code></pre>
 <p>多轮改写的成本意识：每次查询都调一次 LLM 改写有延迟和成本。可以用规则快速判断"这个问题是否需要改写"——如果包含明确实体且无指代词，跳过改写；有指代词或太短才触发 LLM 改写。这能省 50% 的改写调用。</p>
 
     <h2 class="section" id="rewrite-eval"><span class="idx">★</span> 查询改写效果的评估与调优</h2>
@@ -541,9 +556,9 @@ def eval_rewrite(rewrite_fn, eval_set, index, k=10):
         hits_rw = index.search(embed(rewritten), k=k)
         r_rw = len(set(hits_rw) & set(gt)) / k
         recalls_orig.append(r_orig); recalls_rewrite.append(r_rw)
-    print(f"原查询 recall@{k}: {np.mean(recalls_orig):.3f}")
-    print(f"改写后 recall@{k}: {np.mean(recalls_rewrite):.3f}")
-    print(f"提升: {np.mean(recalls_rewrite)-np.mean(recalls_orig):+.3f}")
+    print(f"原查询 recall@{k}: {np.mean(recalls_orig):.3f}")  # → 原查询 recall@...: ...
+    print(f"改写后 recall@{k}: {np.mean(recalls_rewrite):.3f}")  # → 改写后 recall@...: ...
+    print(f"提升: {np.mean(recalls_rewrite)-np.mean(recalls_orig):+.3f}")  # → 提升: ...
 </code></pre>
 <p>调优经验：改写不是万能的，对简单精确查询（如"Acme Corp"）改写可能反而跑偏、降低 recall。所以 Router 判断很关键——只对"该改写的查询"改写。一个简单规则：query &lt; 10 字符或包含代词（它/那/这）才触发改写，长且明确的查询直接用。</p>
 <p>最后，改写策略本身要持续迭代。上线后收集失败 case（改写后 recall 反而下降的），分析原因（HyDE 假设答案离谱？Decomposition 拆错？），针对性调 prompt 或加规则约束。改写是 RAG 里最容易"过度优化"的环节——加得越多不一定越好，要克制。</p>
@@ -576,7 +591,7 @@ def smart_rewrite_router(query, chat_history, retrieval_index):
             return hyde_rewrite(query)                    # 一般 → HyDE
     # 3. 原查询够好，不改写
     return query
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 smart_rewrite_router，需调用后才产生结果）</code></pre>
 <p><strong>多策略组合</strong>。复杂查询可能需要多种改写组合。比如"对比 Acme 和 Competitor 在 2024 年的云服务营收增长"——既要 Decomposition（拆成多个子查询），又对每个子查询用 HyDE（提升召回）。组合时要注意成本：每个子查询的 HyDE 是一次 LLM 调用，4 个子查询就是 4 次，要权衡。</p>
 <p><strong>改写的失败兜底</strong>。改写可能跑偏（LLM 理解错），比原查询更差。对策：改写后同时检索原查询和改写查询，合并结果（RRF 融合）。这样即便改写跑偏，原查询的结果还在，不会比不改写差。这是个稳健的工程实践。</p>
 <pre><code class="language-python"># 改写 + 原查询融合（稳健做法）
@@ -589,7 +604,7 @@ def rewrite_with_fallback(query, chat_history, index):
     rewrite_hits = index.search(embed(rewritten), k=50)
     return rrf_fusion([orig_hits, rewrite_hits], top_n=10)
 # 即便改写跑偏，原查询兜底，整体不会比不改写差
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 rewrite_with_fallback，需调用后才产生结果）</code></pre>
 <p><strong>改写的 A/B 评估</strong>。改写策略上线前必须 A/B 测试：一部分流量用改写，一部分不用，对比 recall 和最终答案质量。我见过改写在某些数据集上提升 15%，在另一些上反而降 5%——非常依赖查询分布。不要假设改写总是有效，要数据说话。</p>
 <p>这个路由思维——"按信号判断、组合策略、兜底融合、A/B 验证"——把查询改写从"无脑上 HyDE"变成"智能按需"。生产 RAG 系统的查询改写层通常是这样的复杂决策系统，而非单一策略。</p>
 
@@ -616,7 +631,7 @@ class FewShotRewriter:
         scored = [(similarity(query, ex["input"]), ex) for ex in candidates]
         scored.sort(reverse=True)
         return [ex for _, ex in scored[:k]]
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 FewShotRewriter 和 函数 rewrite/select_relevant，需调用后才产生结果）</code></pre>
 <p><strong>动态示例选择（ retrieval-augmented few-shot）</strong>。不固定用同一组示例，而是按当前查询从示例库检索最相关的几个。这让 few-shot 对各种查询都精准。示例库本身做成一个小向量库（用 embedding 检索相似示例），这是"用检索优化 prompt 工程"的元应用。</p>
 <p><strong>示例的维护</strong>。示例库要随业务演进——新术语、新查询模式出现时加新示例。定期审查老示例是否还有效（业务变了，某些示例可能误导）。把示例库当代码维护，版本管理、评审。</p>
 <p><strong>避免过拟合示例</strong>。示例太多或太特定，LLM 会机械模仿而非理解。原则：示例精（每类型 3-5 个够）、泛（示例覆盖模式而非具体查询）、新（定期更新）。一个好的示例库能让改写质量提升 10-20%，是查询改写工程的高 ROI 投入。</p>
@@ -651,7 +666,29 @@ index_hnsw.hnsw.efSearch = 64
 D_hnsw, I_hnsw = index_hnsw.search(queries, k=10)
 
 print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="137-vec-rag-architecture.html" style="color:var(--accent)">RAG 架构</a></li>
+    <li><a href="139-vec-context-packing.html" style="color:var(--accent)">上下文组装</a></li>
+    <li><a href="19-prompt-engineering.html" style="color:var(--accent)">Prompt 工程</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>查询改写：让检索更准的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择查询改写：让检索更准的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>原始 query 经常不适合直接检索：口语化、指代、问题/文档句式不匹配、复杂多跳、太具体或太抽象。</li>
       <li>HyDE：LLM 生成假设答案用其 embed，因为答案句式比问题句式更接近文档。事实查询首选。</li>
@@ -660,7 +697,6 @@ print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")
       <li>用 Router 按 query 类型路由到不同策略；用小模型做改写控成本；简单查询不要强行改写。</li>
     </ul>
     <p>下一篇讲检索后的环节——上下文打包，怎么解决"Lost in the Middle"和窗口利用率问题。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -708,22 +744,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

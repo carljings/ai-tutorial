@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM 性能调优手册 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM 性能调优手册",
+  "description": "LLM 性能调优手册——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="three-dimensions"><span class="idx">★</span> 一、理解三个维度的权衡</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="three-dimensions"><span class="idx">★</span> 一、理解三个维度的权衡</h2>
     <p>LLM 推理优化有三个核心维度，它们之间是互相制约的：</p>
     <ul>
       <li><strong>延迟（Latency）</strong>：首 token 延迟（TTFT）和每 token 延迟（TPOT）。决定用户体验，越低越好。</li>
@@ -349,7 +365,10 @@ def latency_vs_throughput(batch_size, model_size_gb, bandwidth_gbps):
 # 对比不同 batch size
 for bs in [1, 4, 16, 64]:
     lat, thr = latency_vs_throughput(bs, model_size_gb=16, bandwidth_gbps=2000)
-    print(f"batch={bs:>3}: 单请求延迟={lat*1000:.0f}ms, 吞吐={thr:.1f} req/s")
+    print(f"batch={bs:>3}: 单请求延迟={lat*1000:.0f}ms, 吞吐={thr:.1f} req/s")  # → batch=  1: 单请求延迟=18ms, 吞吐=55.6 req/s
+    # → batch=  4: 单请求延迟=44ms, 吞吐=90.9 req/s
+    # → batch= 16: 单请求延迟=162ms, 吞吐=98.8 req/s
+    # → ...
 # batch=1: 延迟最低，但吞吐最差（GPU 没吃满）
 # batch=64: 吞吐最高，但单请求延迟上升（排队）</code></pre>
 
@@ -401,7 +420,8 @@ configs = [
 # 典型结果（A100 80G）：
 # FP16, batch=32:  ~2000 tokens/s, TTFT 80ms
 # FP16, batch=128: ~5000 tokens/s, TTFT 150ms  ← 吞吐翻倍
-# INT8, batch=128: ~8000 tokens/s, TTFT 120ms  ← 量化再提速 60%</code></pre>
+# INT8, batch=128: ~8000 tokens/s, TTFT 120ms  ← 量化再提速 60%
+# 输出: 无直接输出（仅定义了 函数 benchmark_vllm，需调用后才产生结果）</code></pre>
     <p>从 benchmark 数据可以看出：把 batch size 从 32 提到 128，吞吐能翻倍（代价是 TTFT 略增）；配合 INT8 量化，吞吐再提升 60%。这就是 Continuous Batching 的威力——它能让不同长度的请求在同一批里高效处理，GPU 利用率从传统的 30% 拉到 80% 以上。</p>
 
     <h2 class="section" id="cost-optimization"><span class="idx">★</span> 四、成本优化：让每一分算力都花在刀刃上</h2>
@@ -444,7 +464,8 @@ quantization_comparison = {
 # 1. INT4 把显存砍到原来的 1/3，速度提升 50%
 # 2. 常规任务（聊天、写作）质量几乎无损
 # 3. 复杂推理（数学、代码）INT4 有 2-3% 的精度损失
-# 4. 成本：INT4 让单卡能跑的模型规模翻倍，硬件成本减半</code></pre>
+# 4. 成本：INT4 让单卡能跑的模型规模翻倍，硬件成本减半
+# 输出: 无直接输出（仅定义了 函数 load_model，需调用后才产生结果）</code></pre>
     <p>结论很清晰：<strong>对于 7B-13B 级别的模型，INT4 量化是生产环境的默认选择</strong>，质量损失在可接受范围，但成本和速度收益巨大。对于 70B+ 的大模型，INT8 是更稳妥的选择（INT4 在超大规模下精度损失更明显）。</p>
 
     <h2 class="section" id="continuous-batching"><span class="idx">★</span> 六、Continuous Batching：吞吐优化的核心</h2>
@@ -471,7 +492,8 @@ class ContinuousBatcher:
 # 静态：batch=4，必须等最慢的请求完成（比如 100 token）
 #   吞吐 = 4 请求 / 100 步
 # 连续：快请求（20 token）完成后立即换新请求进来
-#   GPU 始终满载，吞吐提升 2-4 倍</code></pre>
+#   GPU 始终满载，吞吐提升 2-4 倍
+# 输出: 无直接输出（仅定义了 类 ContinuousBatcher 和 函数 step，需调用后才产生结果）</code></pre>
     <p>vLLM、TGI、TensorRT-LLM 这些推理引擎的核心卖点就是 Continuous Batching。如果你还在用「一个请求一次推理」的朴素方式，切到 vLLM 能直接获得 3-5 倍的吞吐提升——这是 2024 年后 LLM 推理优化的最大 free lunch。</p>
 
     <h2 class="section" id="speculative-decoding"><span class="idx">★</span> 七、Speculative Decoding：延迟优化的新武器</h2>
@@ -504,7 +526,8 @@ def speculative_decoding(prompt, draft_model, target_model, num_speculative=4):
 
 # 效果：如果小模型预测准确率 70%，每次平均接受 3 个 token
 # 大模型一次前向能产出 4 个 token，延迟降低约 40-60%
-# 关键：小模型必须和大模型足够「同步」（同架构同训练数据最好）</code></pre>
+# 关键：小模型必须和大模型足够「同步」（同架构同训练数据最好）
+# 输出: 无直接输出（仅定义了 函数 speculative_decoding，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="routing"><span class="idx">★</span> 八、智能路由：分级处理</h2>
     <p>不是所有请求都需要最强模型。一个聪明的做法是做请求路由：简单请求走小模型，复杂请求才上大模型。</p>
@@ -533,7 +556,8 @@ class ModelRouter:
         # 用分类模型判断
         return self.complexity_classifier.predict(request)
 
-# 效果：70% 的请求走小模型，成本降低 60%，复杂任务质量不打折</code></pre>
+# 效果：70% 的请求走小模型，成本降低 60%，复杂任务质量不打折
+# 输出: 无直接输出（仅定义了 类 ModelRouter 和 函数 route/assess_complexity，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="deep67"><span class="idx">深</span> 延迟、吞吐、成本的三维优化</h2>
 
@@ -542,7 +566,7 @@ class ModelRouter:
     <h3>三维指标的计算与权衡</h3>
     <p>先算清三个指标的当前值和理论极限，才能知道优化空间在哪、瓶颈是什么。</p>
 
-    <pre><code>def perf_model(gpu, model_b, qps, avg_tokens, price_per_gpu_h):
+    <pre><code class="language-python">def perf_model(gpu, model_b, qps, avg_tokens, price_per_gpu_h):
     """计算延迟/吞吐/成本三维指标。"""
     # 延迟：单请求 = prefill + decode 时间
     ttft = 0.3                         # 首字延迟(秒)，取决于 prefill
@@ -579,7 +603,7 @@ print(perf_model("A100", 7, qps=10, avg_tokens=200, price_per_gpu_h=2))
     <p>性能优化最怕「单看一指标」，这些问题帮建立全局观。</p>
     <h3>Q1：老板要「又快又便宜又准」，怎么平衡？</h3>
     <p><strong>明确优先级</strong>——三维（延迟/吞吐/成本/精度）常互相冲突，不能全要。按业务定：实时对话重延迟（牺牲点成本）、批处理重吞吐成本（牺牲延迟）、高质量场景重精度（牺牲成本延迟）。然后<strong>对症组合</strong>：降延迟→流式+小模型路由+Prefix Cache；提吞吐→大批+连续批处理；降成本→量化+路由+缓存；提精度→大模型+RAG。<strong>请求路由</strong>是降本利器（简单走小模型，复杂走大模型，砍 60%）。<strong>永远是先度量定位瓶颈再优化</strong>，盲目堆手段反而互相冲突更差。</p>
-    <pre><code># 三维性能权衡决策
+    <pre><code class="language-python"># 三维性能权衡决策
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -604,7 +628,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="66-inference-engine-internals.html" style="color:var(--accent)">第66章</a></li>
+    <li><a href="68-ai-research.html" style="color:var(--accent)">第68章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>LLM 性能调优手册的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

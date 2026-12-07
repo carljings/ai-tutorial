@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Codex Guardian AI 审批 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Codex Guardian AI 审批",
+  "description": "Codex Guardian AI 审批——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 44 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 160 · Agent 源码深挖系列</span>
       <h1>Codex Guardian 守护进程<br>网络审计与 auto-approve 规则引擎</h1>
       <p class="lead">沙箱能挡住越权的文件和网络访问，但挡不住「合法但可疑」的行为——比如 Agent 在被允许的网络白名单内，把源码上传到一个看起来合法但其实陌生的域名。Codex 的 Guardian 是一个独立运行的守护进程，它不阻止操作，而是 <strong>审计</strong> 每一次网络访问、维护一套 auto-approve 规则引擎，让 Agent 的行为可追溯、可治理。本章我们拆解 Guardian 的架构和规则引擎的设计。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-guardian"><span class="idx">★</span> 一、沙箱之外，还需要一个审计层</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>Codex Guardian AI 审批的读Agent源码的价值不在于学API，而在于学「别人怎么解决工程问题」——错误恢复、上下文管理、权限控制的思路可以直接复用到你的项目。。</blockquote>
+<h2 class="section" id="why-guardian"><span class="idx">★</span> 一、沙箱之外，还需要一个审计层</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -373,7 +394,7 @@
                               │
                               ▼
                          外部网络</code></pre>
-    <p>实际实现里，Guardian 作为本地 HTTP/HTTPS 代理运行。沙箱内的进程被配置成 <code>HTTP_PROXY=http://localhost:&lt;guardian-port&gt;</code>，所有出站请求先到 Guardian，由它审计后再转发。这种「代理模式」是透明的——Agent 的代码不需要改，网络库（curl、node fetch）自动尊重环境变量。</p>
+    <p>实际实现里，Guardian 作为本地 HTTP/HTTPS 代理运行。沙箱内的进程被配置成 <code>HTTP_PROXY=http://localhost:&lt;guardian-port&gt;</code></pre>，所有出站请求先到 Guardian，由它审计后再转发。这种「代理模式」是透明的——Agent 的代码不需要改，网络库（curl、node fetch）自动尊重环境变量。</p>
 
     <h2 class="section" id="audit-log"><span class="idx">★</span> 三、审计日志：记录每一次网络访问</h2>
     <p>Guardian 的核心输出是一份审计日志，记录 Agent 会话期间所有出站请求。我们看它的数据结构：</p>
@@ -616,7 +637,7 @@ class GuardianDecision:
         if ctx.deviation_score > 0.8:
             reasons.append("偏离常规命令模式")
         return "；".join(reasons) or "风险较高，建议人工确认"
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 GuardianDecision 和 函数 decide/_explain，需调用后才产生结果）</code></pre>
 
     <p>Guardian 相比纯规则的优势在于<strong>能理解上下文和意图</strong>。规则只能机械匹配"是否含 rm"，Guardian 能综合"这次 rm 是否符合本次任务模式、目标路径是否敏感、与历史命令是否一致"做判断。它的短板是<strong>可解释性</strong>——AI 决策必须给出理由，否则用户无法信任，这也是上面代码强调 _explain 的原因。</p>
 
@@ -690,7 +711,14 @@ class AgentLoop:
     </ul>
     <p>下一章（161 章）是 Codex 系列的最后一篇——配置系统。我们会看到 config.toml 如何把所有这些机制（沙箱、权限、Guardian 规则、模型选择）统一管理，以及 profiles 如何让一套配置适配多种场景。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="159-agent-codex-exec.html" style="color:var(--accent)">第159章</a></li>
+    <li><a href="161-agent-codex-config.html" style="color:var(--accent)">第161章</a></li>
+    
+    </ul>
 </main>
 
 </div>

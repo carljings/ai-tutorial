@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SKILL.md 的解剖：一个技能的最小契约 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "SKILL.md 的解剖：一个技能的最小契约",
+  "description": "SKILL.md 的解剖：一个技能的最小契约——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,12 +323,12 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 201 章 · Skills 技能体系</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第179章 · Skills 技能体系</span>
     <h1>SKILL.md 的解剖</h1>
     <p class="lead">SKILL.md 的解剖</p>
     <div class="meta"><span class="chip">Skills 技能体系</span><span class="chip">源码深挖</span><span class="chip">★★★ 进阶</span></div></section>
-    <h2><span class="idx"></span>SKILL.md 是什么：技能的入口契约</h2>
+    <h2 class="section" id="sec-1-SKILLmd是什么技能的入口契约"><span class="idx"></span>SKILL.md 是什么：技能的入口契约</h2>
     <p>在 Claude、ZCode、以及任何支持 Skills 的 agent 里，一个"技能"本质上是一个文件夹，里面装着指令、模板、参考文件。而这个文件夹的灵魂是一个叫 SKILL.md 的文件——它是 agent 认识这个技能的唯一入口。agent 启动时不会把整个技能文件夹塞进上下文（那样太占 token），而是只读每个 SKILL.md 的头部元信息（name + description），等真正需要用这个技能时才加载完整内容。这就是"渐进式披露"（progressive disclosure）的第一层。</p>
     <p>可以把 SKILL.md 理解成"技能的名片 + 使用说明书"。名片部分（YAML frontmatter）告诉 agent"我叫什么、我擅长什么"，让 agent 在遇到相关任务时能想起我；说明书部分（正文）告诉 agent"具体该怎么做"。前者必须精简（占用最少 token），后者可以详尽（只在需要时加载）。</p>
     <h3>YAML frontmatter：技能的元信息</h3>
@@ -339,10 +351,10 @@ description: 生成专业的 PDF 报告。适用于月度总结、项目汇报�
 ...</code></pre>
     <p>注意 description 的写法：它不只是描述技能"是什么"，更要描述"什么时候该用"。好的 description 像一个精准的触发器——当用户的请求匹配时，agent 能毫不犹豫地选中这个技能；写得含糊的话，agent 要么漏选、要么误选。</p>
     <div class="callout"><strong>💡 要点</strong><br>description 是 SKILL.md 里最关键的一行。它决定了 agent 能否在正确的时机激活这个技能。写法秘诀：包含"做什么"+"适用场景关键词"，让语义匹配既精准又宽覆盖。</div>
-    <h2><span class="idx"></span>正文的分层结构</h2>
+    <h2 class="section" id="sec-2-正文的分层结构"><span class="idx"></span>正文的分层结构</h2>
     <p>SKILL.md 的正文是技能的"操作手册"。它的写法直接影响 agent 执行技能的质量。好的正文应该分层：先给决策指引（什么时候用/不用），再给操作步骤（怎么做），最后给参考资料（遇到细节去哪查）。</p>
     <p>一个常见的误区是把所有细节都堆进 SKILL.md 正文。但这样会让技能在加载时占用大量 token。更好的做法是正文只放"决策级"和"流程级"的内容，把"细节级"的模板、示例、参数表拆到同目录的独立文件里，正文里用"详见 TEMPLATES.md"来引用。这就是渐进式披露的第二层：按需深入。</p>
-    <h2><span class="idx"></span>技能文件夹的完整结构</h2>
+    <h2 class="section" id="sec-3-技能文件夹的完整结构"><span class="idx"></span>技能文件夹的完整结构</h2>
     <pre class="code"><code class="language-text">my-skill/
 ├── SKILL.md            ← 入口：元信息 + 操作指引（agent 启动时只读头部）
 ├── TEMPLATES.md        ← 模板集合（需要时才加载）
@@ -355,7 +367,7 @@ description: 生成专业的 PDF 报告。适用于月度总结、项目汇报�
 └── assets/
     └── logo.png        ← 技能用到的资源</code></pre>
     <p>这个结构让 agent 可以"逐层打开"技能：先读 SKILL.md 决定是否用、怎么用；执行中需要模板就读 TEMPLATES.md；遇到报错就去 troubleshooting.md。每一层只在需要时加载，避免上下文爆炸。</p>
-    <h2><span class="idx"></span>完整 SKILL.md 模板：拿来即用的标准结构</h2>
+    <h2 class="section" id="sec-4-完整SKILLmd模板拿来即用的标准结构"><span class="idx"></span>完整 SKILL.md 模板：拿来即用的标准结构</h2>
     <p>前面拆解了 SKILL.md 的 frontmatter 和正文结构，现在给一个完整的、可直接套用的模板。这个模板涵盖了生产级技能应该具备的所有要素——元信息、触发条件、使用流程、边界声明、辅助文件引用。你可以把它当成写技能的"脚手架"。</p>
     <pre class="code"><code class="language-yaml">---
 # ═══════════ frontmatter（agent 启动时扫描，必须精简）═════════════
@@ -413,7 +425,7 @@ tags: [documentation, api, code]
 - v1.2.0: 支持 GraphQL 接口文档生成
 - v1.1.0: 增加 HTML 格式输出
 - v1.0.0: 初始版本，支持 REST API + Markdown</code></pre>
-    <h2><span class="idx"></span>frontmatter 字段详解：每个字段的作用</h2>
+    <h2 class="section" id="sec-5-frontmatter字段详解每个字段的"><span class="idx"></span>frontmatter 字段详解：每个字段的作用</h2>
     <p>上面的模板用了很多 frontmatter 字段，每个都有特定作用。理解它们能让你的技能被更精准地匹配、更安全地执行、更好地管理版本。下面逐一详解关键字段。</p>
     <pre class="code"><code class="language-text">SKILL.md frontmatter 字段详解
 
@@ -457,7 +469,7 @@ requires_agent (string)
 author / tags / category
   元信息，用于技能市场的搜索、分类、展示。
   示例：tags: [documentation, api, code]</code></pre>
-    <h2><span class="idx"></span>渐进式披露三层：省 token 的精妙设计</h2>
+    <h2 class="section" id="sec-6-渐进式披露三层省token的精妙设计"><span class="idx"></span>渐进式披露三层：省 token 的精妙设计</h2>
     <p>渐进式披露（Progressive Disclosure）是 Skills 体系的核心设计哲学——它让 agent 在不同阶段只加载需要的内容，避免一次性把整个技能塞进上下文。这套机制分三层，每层加载的信息量和时机都不同。理解这三层，你就能设计出既功能完整又 token 高效的技能。</p>
     <pre class="code"><code class="language-text">渐进式披露的三层架构
 
@@ -544,7 +556,7 @@ class ProgressiveSkillLoader:
 #   总计：~6,000 token ✓ 可控（省了 95%+）</code></pre>
     <div class="callout"><strong>💡 设计心法</strong><br>渐进式披露的本质是<strong>"用多少加载多少"</strong>——这和操作系统的虚拟内存分页思想一致：不可能把所有数据都装进内存（上下文），而是按需调入需要的页。设计技能时要主动分层：把"决策级"信息放第一层（什么时候用）、"流程级"放第二层（怎么做）、"细节级"放第三层（模板/参数/示例）。这样既保证功能完整，又把 token 占用控制在可接受范围。判断标准：如果某信息不是每次执行都需要，就别放前两层——下沉到辅助文件按需加载。</div>
     
-    <h2><span class="idx"></span>技能版本治理与热更新：线上不停机的演进之道</h2>
+    <h2 class="section" id="sec-7-技能版本治理与热更新线上不停机的演进之道"><span class="idx"></span>技能版本治理与热更新：线上不停机的演进之道</h2>
     <p>技能一旦上线就会持续演进——修复 bug、补充边界 case、升级 prompt 模板。但 agent 往往是长驻进程，技能内容在启动时已加载进上下文，直接改文件并不会让正在运行的会话感知到。这就是"技能版本治理"要解决的核心矛盾：<strong>如何在不重启 agent、不打断用户会话的前提下，让技能更新安全生效</strong>。</p>
 <p>工程上的标准做法是<strong>分层版本控制</strong>。第一层是文件级版本：每个技能目录维护一个 <code>VERSION</code> 文件（语义化版本号）和 <code>CHANGELOG.md</code>，记录每次变更。第二层是会话级版本：agent 为每个活跃会话快照"本次会话用到的技能版本"，会话内一律使用快照版本，避免中途变更导致行为漂移。第三层是注册表级版本：一个中央 registry 记录"某技能当前推荐版本"，新会话启动时拉取最新推荐版本。</p>
 <p>热更新（hot reload）要解决的是"技能已加载但内容变了怎么办"。安全策略是<strong>会话内不热更，新会话才生效</strong>——正在进行的对话继续用旧版本，保证一致性；新对话自动用新版本。只有当技能变更涉及安全修复（如修补了 prompt 注入漏洞）时，才强制终止受影响会话并提示用户重启。这种"读时快照 + 写时不变"的思路，和数据库的 MVCC、容器的不可变镜像 philosophy 一脉相承。</p>
@@ -578,7 +590,7 @@ $ skill-publish check my-skill/
 ✓ 安全扫描无新增告警
 → 可发布</code></pre>
 
-    <h2><span class="idx"></span>技能的可测试性设计：从 prompt 单测到行为回归</h2>
+    <h2 class="section" id="sec-8-技能的可测试性设计从prompt单测到行"><span class="idx"></span>技能的可测试性设计：从 prompt 单测到行为回归</h2>
     <p>技能本质是"给 LLM 的指令"，这带来一个独特挑战：<strong>指令的执行结果是概率性的</strong>——同样的输入，模型偶尔会跑偏。传统软件的单测断言"输入 X 必出 Y"，但技能断言不了"输入 X 必出某个确定输出"，只能断言"输出满足某些约束"。所以技能测试的范式必须重新设计。</p>
 <p>业界逐渐沉淀出三层测试金字塔。最底层是<strong>结构校验</strong>：SKILL.md 的 frontmatter 合法、必填字段齐全、引用的辅助文件存在、YAML 语法正确。这层是确定性的，可当 CI 门禁。中间层是<strong>约束断言</strong>：给定一批典型输入，检查输出是否满足硬性约束（如"必须调用某工具""输出必须是合法 JSON""不能包含某敏感词"）。这层用规则匹配，快但覆盖窄。最顶层是<strong>行为回归</strong>：维护一个"黄金用例集"（golden cases），每个用例是 (输入, 期望行为描述)，用 LLM-as-judge 评估当前技能版本在这些用例上的表现是否退化。这层最接近真实质量，但成本高、有评估噪声。</p>
 <p>关键是把三层组合用对：CI 跑结构校验（必过）+ 约束断言（必过）+ 行为回归（设阈值，低于阈值报警而非阻塞）。行为回归用 LLM-as-judge 时要固定评估模型、固定 prompt、多次采样取平均，把噪声压到可接受范围。这样既能在 prompt 改动后快速发现退化，又不会被评估噪声卡住迭代节奏。</p>
@@ -622,7 +634,7 @@ def run_regression(skill_output_fn, samples=3, threshold=0.85):
         scores.append(1.0 if sum(trial) == samples else sum(trial)/samples)
     overall = statistics.mean(scores)
     status = "PASS" if overall >= threshold else "REGRESSION"
-    print(f"行为回归得分 {overall:.2f}（阈值 {threshold}）→ {status}")
+    print(f"行为回归得分 {overall:.2f}（阈值 {threshold}）→ {status}")  # → 行为回归得分 ...（阈值 ...）→ ...
     return overall >= threshold
 # 关键：固定 judge 模型 + 多次采样 + 阈值报警而非阻塞，
 # 让 prompt 迭代不被噪声卡死，又能抓住真实退化。</code></pre>
@@ -630,15 +642,29 @@ def run_regression(skill_output_fn, samples=3, threshold=0.85):
     <p>从职业发展角度，建议你选 1-2 个专题深入实践，而不是浅尝辄止地了解所有。AI 工程师的竞争力不在于"知道多少概念"，而在于"能把某个方向做到多深"。选你最感兴趣的方向（RAG / Agent / 微调 / 推理优化），动手做一个完整项目——从数据准备到部署上线——这个过程比读 100 篇文章更有价值。纸上得来终觉浅，绝知此事要躬行。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Skills就像给AI一本菜谱：模型本身会做饭（基础能力），但不知道你想吃什么。Skill告诉它「用户想做红烧肉，步骤是1-2-3」，模型照着做就能出好菜。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="180-skills-progressive-disclosure.html" style="color:var(--accent)">第180章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>SKILL.md 的解剖：一个技能的最小契约的Skills让AI从「会做事」变成「懂怎么做」——写好SKILL.md的关键是提供可执行的步骤，而不是抽象的描述。。</blockquote>
+<h2 class="section" id="sec-9-本章小结"><span class="idx"></span>本章小结</h2>
     <p>SKILL.md 是技能体系的最小契约：YAML 头部是"触发器"，正文是"说明书"，同目录的辅助文件是"参考库"。理解了这个三层结构，你就能设计出既精准触发、又高效执行的技能。下一章我们看 agent 是如何加载和匹配这些技能的。</p>
     <div class="chapter-nav">
     <a href="178-agent-sourcecode-testing.html"><div class="lbl">← 上一章</div><div class="ttl">178 · 源码级启示：Agent 测试</div></a>
     <a href="180-skills-progressive-disclosure.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">180 · 渐进式披露：技能如何省着用上下文</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 201 章 · SKILL.md 的解剖：一个技能的最小契约</p><p>Skills 技能体系深度系列 · 覆盖 SKILL.md 契约 · 渐进式披露 · MCP 对比 · 技能生态</p></footer>
+    <footer><p>AI 全栈实战教学 · 第179章 · SKILL.md 的解剖：一个技能的最小契约</p><p>Skills 技能体系深度系列 · 覆盖 SKILL.md 契约 · 渐进式披露 · MCP 对比 · 技能生态</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

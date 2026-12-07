@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tree of Thoughts：像下棋一样探索多条推理路径 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Tree of Thoughts：像下棋一样探索多条推理路径",
+  "description": "Tree of Thoughts：像下棋一样探索多条推理路径——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,13 +323,13 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 214 章 · Agent 设计模式</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第190章 · Agent 设计模式</span>
     <h1>Tree of Thoughts</h1><p class="lead">树状探索 + 评估回溯</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>CoT 是一条路，ToT 是一棵树</h2>
+    <h2 class="section" id="sec-1-CoT是一条路ToT是一棵树"><span class="idx"></span>CoT 是一条路，ToT 是一棵树</h2>
     <p>Chain of Thought（CoT）让 LLM"一步步想"，但它只走一条路——如果中间某步想错了，后面全错。Tree of Thoughts（ToT）解决这个问题：在关键决策点生成多个候选思路，评估哪个更有希望，深入有希望的、放弃没希望的，必要时回溯。这就像下棋时的"博弈树搜索"——不是只想一步，而是探索多条可能，择优而行。</p>
-    <h2><span class="idx"></span>ToT 的四步循环</h2>
+    <h2 class="section" id="sec-2-ToT的四步循环"><span class="idx"></span>ToT 的四步循环</h2>
     <table class="data-table"><thead><tr><th>步骤</th><th>做什么</th><th>类比</th></tr></thead><tbody><tr><td>Decompose</td><td>把问题分解成可独立思考的子问题</td><td>棋局的几个走法</td></tr><tr><td>Generate</td><td>为每个子问题生成多个候选思路</td><td>每种走法的多个分支</td></tr><tr><td>Evaluate</td><td>评估每个候选的"前景"（打分）</td><td>评估每步棋的好坏</td></tr><tr><td>Search</td><td>用 BFS/DFS 搜索，深入高分的、回溯低分的</td><td>博弈树搜索</td></tr></tbody></table>
     <pre class="code"><code class="language-python">def tree_of_thoughts(problem, llm, max_depth=5, branching=3):
     """ToT: 树状搜索推理路径。"""
@@ -347,9 +359,9 @@
 
     return frontier[0]["state"]  # 最佳路径</code></pre>
     <div class="callout"><strong>💡 要点</strong><br>ToT 的代价是 LLM 调用次数爆炸（每个节点要 generate + evaluate，分支越多调用越多）。但它带来的提升也是数量级的：在经典"24 点"游戏上，Tree of Thoughts 达到 74% 成功率，而 Chain of Thought 仅 4%——因为这类问题需要试错和回溯，线性推理无能为力。ToT 适合"解谜题、24点、创意写作"等需要深度探索的任务，不适合简单的问答——那种用 CoT 就够。</div>
-    <h2><span class="idx"></span>CoT vs ToT vs ReAct 怎么选</h2>
+    <h2 class="section" id="sec-3-CoTvsToTvsReAct怎么选"><span class="idx"></span>CoT vs ToT vs ReAct 怎么选</h2>
     <table class="data-table"><thead><tr><th>模式</th><th>探索方式</th><th>适合任务</th><th>成本</th></tr></thead><tbody><tr><td>CoT</td><td>单条线性推理</td><td>简单推理、数学</td><td>低（1 次调用）</td></tr><tr><td>ReAct</td><td>线性 + 工具反馈</td><td>需要外部信息的任务</td><td>中（每步 1 次）</td></tr><tr><td>ToT</td><td>树状搜索 + 回溯</td><td>需要试错的难题</td><td>高（指数级调用）</td></tr></tbody></table>
-    <h2><span class="idx"></span>BFS 与 DFS：两种树搜索策略的实现</h2>
+    <h2 class="section" id="sec-4-BFS与DFS两种树搜索策略的实现"><span class="idx"></span>BFS 与 DFS：两种树搜索策略的实现</h2>
     <p>ToT 的搜索算法借鉴自经典 AI 搜索理论，主要有两种策略：BFS（广度优先，逐层展开，适合解在浅层）和 DFS（深度优先，一条路走到底，适合解在深层）。前面示例里的 beam search 是 BFS 的一种变体——每层只保留评分最高的几个节点。下面分别实现完整的 BFS 和 DFS 版本，并说明各自的适用场景。</p>
     <pre class="code"><code class="language-python"># ToT 的两种搜索策略：BFS（广度）和 DFS（深度）
 from dataclasses import dataclass
@@ -419,7 +431,7 @@ class TreeOfThoughts:
             return None  # 所有候选都失败
         return _dfs(ThoughtNode(problem, 1.0, [], 0)) or "未找到解"</code></pre>
     <p>BFS 和 DFS 的选择取决于问题特征：<strong>BFS 适合解在浅层、且每步选择影响大的问题</strong>（如规划类任务，前几步走错全盘皆输，所以要每层都仔细评估择优）；<strong>DFS 适合解在深层、且能快速判断死路的问题</strong>（如解谜，需要深入探索某条路，走到死胡同快速回溯）。实践中 BFS（beam search）更常用，因为它通过剪枝控制了宽度，成本可预测；DFS 在最坏情况可能指数爆炸。</p>
-    <h2><span class="idx"></span>状态评估函数：ToT 的"裁判"</h2>
+    <h2 class="section" id="sec-5-状态评估函数ToT的裁判"><span class="idx"></span>状态评估函数：ToT 的"裁判"</h2>
     <p>ToT 的效果好坏，70% 取决于 Evaluate 阶段的状态评估函数——它判断"当前这个推理状态有没有希望"。评估函数太松（什么都说有希望），退化成盲目搜索，浪费调用；太严（动不动判死刑），可能剪掉真正有希望的分支。设计一个好的评估函数是 ToT 的核心难点。</p>
     <pre class="code"><code class="language-python"># 状态评估函数：判断推理状态的前景
 class StateEvaluator:
@@ -477,7 +489,7 @@ class ExternalEvaluator:
         result = run_tests(extract_code(state), problem)
         return result.pass_rate  # 通过率作为分数</code></pre>
     <p>评估函数有两个层次：<strong>LLM 自评</strong>（通用，适合没有客观标准的任务如创意写作）和<strong>外部信号评估</strong>（精确，适合数学/编程等有验证方法的任务）。一个重要技巧是"相对评估优于绝对评估"——让 LLM 同时看多个候选并排序，比逐个打分更准，因为比较能迫使它拉开差距。对数学题，直接代入验算；对编程题，跑测试用例。外部信号永远是比 LLM 自评更可靠的评估器。</p>
-    <h2><span class="idx"></span>ToT vs CoT 对比实验：何时值得用 ToT</h2>
+    <h2 class="section" id="sec-6-ToTvsCoT对比实验何时值得用ToT"><span class="idx"></span>ToT vs CoT 对比实验：何时值得用 ToT</h2>
     <p>ToT 比 CoT 强，但贵得多。到底什么场景值得为 ToT 付出指数级的调用成本？下面用一个对比实验说明：在"需要试错"的任务上 ToT 完胜，在"线性推理"的任务上 CoT 更划算（用 ToT 是浪费）。</p>
     <pre class="code"><code class="language-text">ToT vs CoT 对比实验（GPT-4 级模型）
 
@@ -516,7 +528,7 @@ ToT：展开树搜索... 杀鸡用牛刀，30 次调用得到同样答案
           「CoT 成功率低」且「单次调用成本可接受」。</code></pre>
     <div class="callout"><strong>💡 实用建议</strong><br>不要把 ToT 当万能锤。它的成本是 CoT 的 10-30 倍，只有当 CoT 在你的任务上成功率明显不够（比如低于 50%）时才考虑。而且 ToT 可以<strong>按需升级</strong>：先用 CoT 试，失败了再上 ToT——这样大部分简单问题用便宜的 CoT 解决，只有难题才付出 ToT 的成本。这种"渐进式投入"是生产环境控制成本的常用策略。</div>
     
-    <h2><span class="idx"></span>Tree of Thoughts 的剪枝与资源分配</h2>
+    <h2 class="section" id="sec-7-TreeofThoughts的剪枝与资源"><span class="idx"></span>Tree of Thoughts 的剪枝与资源分配</h2>
     <p>Tree of Thoughts（ToT）通过显式探索多条思维路径来提升复杂推理质量，但它的致命弱点是<strong>计算成本爆炸</strong>——每个节点分支 b 个子节点、探索深度 d，总节点数是 O(b^d)。不加控制的话，哪怕 b=3、d=5 也有 243 个节点，每个节点都要调一次模型，成本和延迟都难以承受。生产里用 ToT，剪枝和资源分配是命门。</p>
 <p>剪枝的核心是<strong>"早砍差枝，把资源留给好枝"</strong>。在每个节点展开子节点后，立刻评估每个子节点的"前景分"（value），只保留 top-K 个继续深入，其余砍掉。前景分的评估可以用单独的 value model（轻量、快），也可以让生成模型自评。关键trade-off是评估的准确度与成本——评估太糙会砍错好枝，评估太细又增加成本。实践中 value model 用小模型（便宜快），生成用大模型（质量高），是常见的分工。</p>
 <p>资源分配的进阶是<strong>动态预算</strong>。不均等地给每个分支分配探索深度——前景好的分支给更多深度继续挖，前景差的早停。这比固定深度更高效。更激进的是<strong>迭代深化</strong>：先广度优先浅探索所有分支一轮，识别最有希望的几个，再对它们做深度优先深挖。这避免了在无望分支上浪费深度。</p>
@@ -568,9 +580,10 @@ class ToTSearcher:
         return best
 # 关键：value model 用小模型（评估便宜），gen 用大模型（生成质量高），
 # max_nodes 硬性封顶防止成本失控。b=3,d=5 的朴素 ToT 243 节点，
-# 加 beam=3 + max_nodes=50 后实际只展开 ~50 节点，成本降 80%。</code></pre>
+# 加 beam=3 + max_nodes=50 后实际只展开 ~50 节点，成本降 80%。
+# 输出: 无直接输出（仅定义了 类 ToTSearcher 和 函数 search，需调用后才产生结果）</code></pre>
 
-    <h2><span class="idx"></span>ToT 与其他模式的融合：何时该用树搜索</h2>
+    <h2 class="section" id="sec-8-ToT与其他模式的融合何时该用树搜索"><span class="idx"></span>ToT 与其他模式的融合：何时该用树搜索</h2>
     <p>ToT 不是万能的，它的成本决定了只在"值得"的场景用。理解 ToT 与 ReAct、CoT、Reflection 的关系，才能在合适的场景选对工具，而不是"手里拿锤子看什么都是钉子"。</p>
 <p>ToT 适合的场景有三个特征：<strong>解空间大且需要回溯</strong>（一条路走不通要换另一条）、<strong>单步质量难判断</strong>（要走了几步才知道好不好）、<strong>错误代价高</strong>（值得花更多计算避免错误）。典型如数学证明、复杂规划、创意生成。反之，如果<strong>解空间小或线性</strong>（一条路就够）、<strong>单步即可判断好坏</strong>、<strong>错误代价低</strong>（错了重做也便宜），用 CoT 甚至直接生成就够，ToT 是过度设计。</p>
 <p>ToT 与其他模式的融合能兼顾质量和成本。常见组合：ToT 做宏观探索（找出有希望的大方向）→ 选定方向后用 CoT 深入（在这个方向上细致推理）→ Reflection 复核结果。这样把昂贵的树搜索用在最关键的"方向选择"上，而非全程都搜索。另一种组合是 ToT + ReAct：把"调工具"作为 ToT 的一个节点动作，遇到需要外部信息时分支展开不同查询，选最优结果继续。</p>
@@ -616,15 +629,31 @@ def select_pattern(task):
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
     <p>Tree of Thoughts（ToT）在实践中的最大教训是 **"复杂性的边际收益递减"**。ToT 在理论上比 CoT 强——它探索多条思维路径取最优。但实际使用中，ToT 的延迟是 CoT 的 5-10 倍（要生成多条路径+评估+选择），而准确率提升往往只有 5-10%。在 80% 的场景下，CoT（简单线性推理）的性价比远高于 ToT。ToT 更适合"解空间有限但每步都很关键"的任务（如数学竞赛/下棋），而非"解空间很大但容错率高"的任务（如写文章/聊天）。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent设计模式就像武术套路：ReAct是「出招前想一想」，Plan-Execute是「先规划再打」，Reflection是「打完复盘」，Multi-Agent是「多人配合」——不同场景用不同套路。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="187-pat-react.html" style="color:var(--accent)">第187章</a></li>
+    <li><a href="189-pat-reflection.html" style="color:var(--accent)">第189章</a></li>
+    <li><a href="191-pat-multiagent.html" style="color:var(--accent)">第191章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>Tree of Thoughts：像下棋一样探索多条推理路径的Agent设计模式是前人踩坑的结晶——没有最好的模式，只有最适合场景的模式。从ReAct起步，按需引入更复杂的模式。。</blockquote>
+<h2 class="section" id="sec-9-本章小结"><span class="idx"></span>本章小结</h2>
     <p>Tree of Thoughts 把推理从"一条路"升级为"一棵树"：生成多个候选、评估择优、搜索回溯。它适合需要深度探索的难题（解谜、规划、创意），代价是高昂的 LLM 调用成本。理解了 CoT→ReAct→ToT 的演进，你就掌握了 agent 推理能力的三个层次。</p>
     <div class="chapter-nav">
     <a href="189-pat-reflection.html"><div class="lbl">← 上一章</div><div class="ttl">189 · Reflection 自我反思：让 agent 批判并改进自己</div></a>
     <a href="191-pat-multiagent.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">191 · 多 Agent 协作：分工合作的智能体团队</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 214 章 · Tree of Thoughts：像下棋一样探索多条推理路径</p></footer>
+    <footer><p>AI 全栈实战教学 · 第190章 · Tree of Thoughts：像下棋一样探索多条推理路径</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

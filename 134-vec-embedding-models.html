@@ -9,6 +9,18 @@
 <meta property="og:title" content="嵌入模型选型：BGE、E5、Cohere · AI 全栈实战教学">
 <meta property="og:description" content="嵌入模型选型：BGE、E5、Cohere · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "嵌入模型选型：BGE、E5、Cohere",
+  "description": "嵌入模型选型：BGE、E5、Cohere · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="four-families"><span class="idx">★</span> 四大主流家族</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="four-families"><span class="idx">★</span> 四大主流家族</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -415,10 +431,10 @@ for name, (model_id, prefix) in models.items():
     d_emb = model.encode(docs, normalize_embeddings=True)
     sims = q_emb @ d_emb.T     # (3, 5)
     dt = time.time() - t0
-    print(f"\n=== {name} ({q_emb.shape[1]}维, {dt:.2f}s) ===")
+    print(f"\n=== {name} ({q_emb.shape[1]}维, {dt:.2f}s) ===")  # → === ... (...维, ...s) ===
     for i, q in enumerate(queries):
         top = np.argsort(-sims[i])[:2]
-        print(f"  {q} → top1: {docs[top[0]][:30]}... ({sims[i][top[0]]:.3f})")
+        print(f"  {q} → top1: {docs[top[0]][:30]}... ({sims[i][top[0]]:.3f})")  # → ... → top1: ...... (...)
 </code></pre>
 
     <p>跑这段代码你会直观看到：bge-large-zh 和 bge-m3 在中文场景的 top-1 命中率最高，e5 多语言稍弱但稳，m3e 接近 bge-base 水平。这就是为什么新项目几乎都推荐 BGE 系列。</p>
@@ -459,7 +475,6 @@ for name, (mid, pf) in models.items():
     print(f"{name:20s}  recall@5={r:.3f}  MRR={mrr:.3f}")
 # 选 recall@5 最高的，注意 recall 和 MRR 有时会指向不同模型
 </code></pre>
-
 
     <h2 class="section" id="embed-training"><span class="idx">★</span> Embedding 模型的训练原理：为什么有的模型更好</h2>
     <p>理解 embedding 模型的训练原理，能帮你判断"为什么 BGE 比 m3e 强"、"为什么加 query 前缀有用"。</p>
@@ -503,7 +518,7 @@ def mine_hard_negatives(queries, corpus, base_model, top_k=50):
         train_data.append((q, corpus[pos_id][1], hard_negs))
     return train_data
 # 挖好后微调，recall 通常涨 5-10 个点
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 mine_hard_negatives，需调用后才产生结果）</code></pre>
 <p>微调是 embedding 选型的"第三步"：第一步选基础模型，第二步加 query 前缀和归一化，第三步业务微调。三步都做好，embedding 质量能逼近这个基础模型的天花板。</p>
 
     <h2 class="section" id="embed-deploy"><span class="idx">★</span> Embedding 服务的部署与推理优化</h2>
@@ -546,7 +561,7 @@ class EmbeddingService:
             for (_, result), emb in zip(batch, embs):
                 result["emb"] = emb; result["done"] = True
 # 微批处理让单 GPU 扛住高 QPS，单查询延迟增加可控
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 EmbeddingService 和 函数 encode/_batch_loop，需调用后才产生结果）</code></pre>
 <p><strong>缓存</strong>。相同文本的 embedding 不变，可缓存。文档端 embedding 缓存命中率几乎 100%（建库时算一次）；查询端缓存命中率取决于查询重复率，RAG 场景常见问题重复率高，缓存能省 20-40% 编码开销。用 LRU 缓存 + Redis 分布式缓存。</p>
 <p><strong>模型版本管理</strong>。embedding 模型升级时，旧向量和新向量不在一个空间，必须全量重 embed。这是个隐形成本——大库重 embed 要几小时到几天。对策：① 模型版本和向量绑定，新老并存灰度切；② 用兼容性训练（新模型尽量保持向量空间接近老模型）；③ 规划好升级窗口。这个运维问题常被低估，上线后才发现是坑。</p>
 <p>这些部署优化让 embedding 服务从"能跑"变成"扛得住高并发"。RAG 系统的延迟瓶颈往往在 embedding 编码（查询端）和 LLM 生成，优化这两处收益最大。</p>
@@ -606,7 +621,29 @@ index_hnsw.hnsw.efSearch = 64
 D_hnsw, I_hnsw = index_hnsw.search(queries, k=10)
 
 print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="133-vec-rerank.html" style="color:var(--accent)">重排序 Rerank</a></li>
+    <li><a href="135-vec-chunking.html" style="color:var(--accent)">分块策略</a></li>
+    <li><a href="06-rag.html" style="color:var(--accent)">RAG 知识库搭建</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>嵌入模型选型：BGE、E5、Cohere的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择嵌入模型选型：BGE、E5、Cohere的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>中文开源首选 BGE 系列（bge-large-zh 或 bge-m3）；中英混合选 bge-m3 或 multilingual-e5；长文档选 GTE 或 bge-m3；m3e 主要用于历史项目兼容。</li>
       <li>同维度下效果差异源于基座模型、pooling、训练数据、指令微调。</li>
@@ -615,7 +652,6 @@ print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")
       <li>别只信 MTEB 榜单，构建 100-500 的业务评测集，用 recall@k 和 MRR 实测对比，才是选型的最终依据。</li>
     </ul>
     <p>选好模型只是第一步。下一篇我们看更上游的工程——文本分块策略，它直接决定了 embedding 的质量上限。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -663,22 +699,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

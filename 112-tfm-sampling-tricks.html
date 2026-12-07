@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>典型采样与 mirostat：动态截断 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "典型采样与 mirostat：动态截断",
+  "description": "典型采样与 mirostat：动态截断——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 12 · Transformer 深度系列</span>
+      <span class="eyebrow">◆ CHAPTER 112 · Transformer 深度系列</span>
       <h1>高级采样技巧<br>Top-k / Top-p / Min-p / Typical / Mirostat 全对比</h1>
       <p class="lead">前一章我们聊了 top-k 和 top-p 这两员老将，但采样的世界远不止于此。Min-p 用相对阈值过滤噪声词，Typical Sampling 从信息论角度挑「不意外」的词，Mirostat 则像恒温器一样动态调节熵。本章把这五种采样方法放在一起做一次完整的原理剖析与代码对比，让你知道在不同场景下该祭出哪一件武器。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="recap"><span class="idx">★</span> 一、为什么需要更多采样方法</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>典型采样与 mirostat：动态截断的Transformer的每个组件都有明确的工程权衡——理解「为什么这么设计」比记住公式更重要，动手实现一遍胜过读十遍论文。。</blockquote>
+<h2 class="section" id="recap"><span class="idx">★</span> 一、为什么需要更多采样方法</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -381,7 +402,7 @@ for name, logits in [("尖锐分布", sharp_logits), ("平坦分布", flat_logit
         if cum &gt;= 0.9:
             break
     min_p_set = (probs &gt;= 0.05 * probs.max()).sum().item()
-    print(f"{name}: top-k(5)={top_k_set}, top-p(0.9)={top_p_set}, min-p(0.05)={min_p_set}")</code></pre>
+    print(f"{name}: top-k(5)={top_k_set}, top-p(0.9)={top_p_set}, min-p(0.05)={min_p_set}")  # → ...: top-k(5)=..., top-p(0.9)=0, min-p(0.05)=...</code></pre>
     <p>运行这个对比，你会直观看到：尖锐分布下 min-p 的候选集比 top-p 更宽，平坦分布下 min-p 比 top-p 更窄。这正是 min-p 作为 top-p 补充的价值所在。</p>
 
     <h2 class="section" id="typical"><span class="idx">★</span> 三、Typical Sampling：信息论视角的采样</h2>
@@ -428,10 +449,10 @@ def typical_sampling(logits, p=0.9):
 torch.manual_seed(0)
 logits = torch.tensor([3.0, 2.8, 2.5, 2.0, 1.5, 1.0, 0.5, 0.0, -0.5, -1.0])
 probs = F.softmax(logits, dim=-1)
-print("原始概率分布:", [f"{x:.3f}" for x in probs.tolist()])
-print("Typical 采样（p=0.9）结果:", typical_sampling(logits.clone(), 0.9).item())
+print("原始概率分布:", [f"{x:.3f}" for x in probs.tolist()])  # → 原始概率分布: ...
+print("Typical 采样（p=0.9）结果:", typical_sampling(logits.clone(), 0.9).item())  # → Typical 采样（p=0.9）结果: ...
 print("Top-p 采样（p=0.9）结果:", torch.multinomial(
-    F.softmax(logits, dim=-1), num_samples=1).item())</code></pre>
+    F.softmax(logits, dim=-1), num_samples=1).item())  # → Top-p 采样（p=0.9）结果: ...</code></pre>
     <p>Typical Sampling 在创意写作任务上口碑不错，但实现略复杂，且在某些分布下效果与 top-p 接近。它的主要价值在于提供了「按信息熵而非绝对概率」筛选候选的新思路。</p>
 
     <h2 class="section" id="mirostat"><span class="idx">★</span> 四、Mirostat：恒定熵的「恒温器」</h2>
@@ -479,7 +500,7 @@ tau = 3.0       # 目标困惑度
 for step in range(8):
     logits = torch.randn(100) * 2   # 假装是模型输出
     word, mu = mirostat_v2_step(logits.clone(), tau, mu)
-    print(f"step {step}: 选中词 {word}, 当前 mu={mu:.3f}")
+    print(f"step {step}: 选中词 {word}, 当前 mu={mu:.3f}")  # → step 100: 选中词 ..., 当前 mu=2.000
 # 观察 mu 如何随实际困惑度围绕 tau 波动</code></pre>
     <p>你会看到 mu 在 tau 附近上下波动，形成一个负反馈闭环。Mirostat 的最大优点是<strong>全局长程稳定</strong>——即使生成几千个 token，困惑度也不会大幅漂移，有效避免了长文本后期的退化。llama.cpp 已经原生支持 mirostat。</p>
 
@@ -525,8 +546,8 @@ for name in ["top-k=40", "top-p=0.9", "typical_p=0.9"]:
     out = model.generate(inputs, **kwargs)
     text = tokenizer.decode(out[0], skip_special_tokens=True)
     results[name] = text
-    print(f"\n=== {name} ===")
-    print(f"distinct-2: {distinct_n(text, 2):.2%}")
+    print(f"\n=== {name} ===")  # → === ... ===
+    print(f"distinct-2: {distinct_n(text, 2):.2%}")  # → distinct-2: ...
     print(text[len(prompt):])</code></pre>
     <p>对比 distinct-2 指标和实际文本，你通常会发现：top-k 偏保守（distinct 较低），top-p 居中，typical_p 在保持连贯性的同时 distinct 略高。没有绝对的赢家，关键是匹配任务需求。</p>
 
@@ -573,7 +594,7 @@ class Mirostat:
 # 关键：mu 是动态的。生成太"平淡"时 mu 上升，引入更多惊喜；
 # 生成太"跳脱"时 mu 下降，回到平稳。整段文本的困惑度被锁定在 tau 附近。
 m = Mirostat(target_surprise=3.0)
-print("初始 mu:", m.mu, "目标 surprise:", m.tau)
+print("初始 mu:", m.mu, "目标 surprise:", m.tau)  # → 初始 mu: ... 目标 surprise: ...
 </code></pre>
 
     <p>这套机制的本质是一个<strong>比例-积分控制器</strong>：把"目标困惑度"当作设定值，把"每步实际困惑度"当作反馈，用误差驱动 μ 的调整。它的优势在于<strong>对全文长度自适应</strong>——短文本不会过采样，长文本不会陷入重复，全程困惑度平滑。这是固定 top-k/top-p 做不到的。</p>
@@ -654,7 +675,14 @@ class MiniTransformer(nn.Module):
     </ul>
     <p>采样技巧讲完了，接下来我们回到模型内部，看一个更底层但同样关键的话题——注意力掩码。causal mask 我们已经提过，但还有 padding mask、prefix mask 等多种掩码协同工作，下一章会完整拆解。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="110-tfm-generation-strategy.html" style="color:var(--accent)">解码策略</a></li>
+    <li><a href="111-tfm-repetition-penalty.html" style="color:var(--accent)">重复惩罚</a></li>
+    <li><a href="113-tfm-attention-mask.html" style="color:var(--accent)">注意力掩码</a></li>
+    
+    </ul>
 </main>
 
 </div>

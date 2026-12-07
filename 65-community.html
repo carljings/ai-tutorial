@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 开源社区参与 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 开源社区参与",
+  "description": "AI 开源社区参与——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-community"><span class="idx">★</span> 一、社区是开源项目的生命线</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="why-community"><span class="idx">★</span> 一、社区是开源项目的生命线</h2>
     <p>很多人以为开源就是「把代码放 GitHub 上」，这是最大的误解。开源项目的核心价值在于社区——贡献者、使用者、传播者组成的生态。一个没有社区的项目，代码再好也只是作者的私人作品。</p>
     <p>社区的价值体现在几个方面：<strong>贡献者</strong>帮你写代码、修 Bug、做测试，放大你的产出；<strong>使用者</strong>提供反馈、发现边界情况、验证设计；<strong>传播者</strong>写文章、做分享、扩大影响力。这三类人共同构成了项目的飞轮。运营社区就是让这个飞轮转起来。</p>
 
@@ -424,7 +440,8 @@ pr_review_checklist = {
 }
 
 # 关键原则：对代码严格，对人友善
-# 一个差的 review 能直接劝退一个潜在长期贡献者</code></pre>
+# 一个差的 review 能直接劝退一个潜在长期贡献者
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h3 class="section">3.2 用 AI 辅助 PR Review</h3>
     <p>对于活跃的项目，PR 太多 review 不过来。可以用 AI 做第一道筛选，把明显的问题（缺测试、风格问题、潜在 Bug）先标记出来，人工再聚焦在设计和架构层面。</p>
@@ -512,7 +529,8 @@ def decide_version_bump(current_version, changes):
 # 2. 破坏性变更是否在文档里显眼标注
 # 3. 迁移指南是否写好
 # 4. 测试是否全部通过
-# 5. 版本号是否在代码里同步更新</code></pre>
+# 5. 版本号是否在代码里同步更新
+# 输出: 无直接输出（仅定义了 函数 decide_version_bump，需调用后才产生结果）</code></pre>
 
     <h3 class="section">5.2 Release Notes 怎么写</h3>
     <p>Release Notes 是用户决定升不升级的依据。好的 Release Notes 应该按变更类型分组，突出重点，附带迁移指南。</p>
@@ -605,7 +623,7 @@ jobs:
     <h3>项目健康度看板</h3>
     <p>用数据量化项目健康度，比“感觉还行”靠谱。下面是一个健康度指标采集脚本。</p>
 
-    <pre><code>import json, datetime
+    <pre><code class="language-python">import json, datetime
 
 def health_report(metrics):
     """评估开源项目健康度，红黄绿三色预警。"""
@@ -644,7 +662,7 @@ health_report(metrics)
     <p>开源项目活下来比开源本身难，这些问题最关键。</p>
     <h3>Q1：为什么我的开源项目没人贡献？</h3>
     <p>通常是<strong>门槛太高+响应太慢</strong>。改进：<strong>good-first-issue 标签</strong>（标出适合新人的简单 issue，配指引，是贡献者最大入口）；<strong>贡献指南</strong>（写清环境搭建/规范/流程，别让人卡在配置）；<strong>快速响应</strong>（新人 PR 一周没回应基本就不来了，48 小时内给反馈，哪怕「本周 review」）；<strong>文档让 5 分钟能跑通 demo</strong>（没有这个门槛再好的项目无人问津）。贡献者是<strong>经营来的</strong>，不是等来的——主动降低门槛、热情响应，社区才会生长。</p>
-    <pre><code># 贡献者转化分析
+    <pre><code class="language-python"># 贡献者转化分析
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -687,7 +705,17 @@ demo()</code></pre>
          
     </section>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="64-advanced-coding.html" style="color:var(--accent)">第64章</a></li>
+    <li><a href="66-inference-engine-internals.html" style="color:var(--accent)">第66章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>AI 开源社区参与的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

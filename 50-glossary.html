@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>50 · LLM 术语表与速查手册 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "50",
+  "description": "50——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,7 +323,7 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero">
       <span class="eyebrow">◆ CHAPTER 50 · 参考手册 · 全书终章</span>
       <h1>LLM 术语表与速查手册<br>一本在手，概念我有</h1>
@@ -319,7 +331,11 @@
       <div class="meta"><span class="chip">收藏向</span><span class="chip">参考手册</span></div>
     </section>
 
-    <h2 class="section" id="model"><span class="idx">★</span> 模型基础术语</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="model"><span class="idx">★</span> 模型基础术语</h2>
     <table>
       <thead><tr><th>术语</th><th>解释</th><th>章节</th></tr></thead>
       <tbody>
@@ -374,7 +390,7 @@
         <tr><td><strong>Plan-and-Execute</strong></td><td>先规划后执行</td><td>05</td></tr>
         <tr><td><strong>CoT</strong></td><td>思维链，逐步推理</td><td>17</td></tr>
         <tr><td><strong>Few-shot</strong></td><td>给几个示例引导</td><td>19</td></tr>
-        <tr><td><strong>RAG</strong></td><td>检索增强生成</td><td>06</td></tr>
+        <tr><td><strong>RAG</strong></td><td>检索增强生成生成</td><td>06</td></tr>
         <tr><td><strong>Agentic RAG</strong></td><td>智能体驱动的多轮 RAG</td><td>06/36</td></tr>
       </tbody>
     </table>
@@ -463,7 +479,7 @@
         <tr><td>SFT</td><td>Supervised Fine-Tuning</td><td>监督微调</td></tr>
         <tr><td>RLHF</td><td>Reinforcement Learning from Human Feedback</td><td>人类反馈强化学习</td></tr>
         <tr><td>DPO</td><td>Direct Preference Optimization</td><td>直接偏好优化</td></tr>
-        <tr><td>RAG</td><td>Retrieval-Augmented Generation</td><td>检索增强生成</td></tr>
+        <tr><td>RAG</td><td>Retrieval-Augmented Generation</td><td>检索增强生成生成</td></tr>
         <tr><td>MCP</td><td>Model Context Protocol</td><td>模型上下文协议</td></tr>
         <tr><td>CoT</td><td>Chain-of-Thought</td><td>思维链</td></tr>
         <tr><td>PEFT</td><td>Parameter-Efficient Fine-Tuning</td><td>参数高效微调</td></tr>
@@ -477,7 +493,7 @@
 
     <h3>Token 与 BPE：文本如何变成数字</h3>
     <p>BPE（Byte-Pair Encoding）做的事就是把一段文本切成子词，再映射成整数 id。这是所有大模型输入的起点。</p>
-    <pre><code><span class="k">from</span> transformers <span class="k">import</span> AutoTokenizer
+    <pre><code class="language-python"><span class="k">from</span> transformers <span class="k">import</span> AutoTokenizer
 
 tok = AutoTokenizer.from_pretrained(<span class="s">"THUDM/glm-4-9b"</span>)
 ids = tok(<span class="s">"多模态大模型"</span>)[<span class="s">"input_ids"</span>]        <span class="c"># [151331, 36489, 102123, 99489]</span>
@@ -486,7 +502,7 @@ print(ids, <span class="s">"→"</span>, tok.convert_ids_to_tokens(ids))
 
     <h3>Embedding：把整数 id 映射成稠密向量</h3>
     <p>Embedding 本质就是一张「查表」——用 token id 当行号，从权重矩阵里取出一行。用 numpy 三行就能模拟：</p>
-    <pre><code><span class="k">import</span> numpy <span class="k">as</span> np
+    <pre><code class="language-python"><span class="k">import</span> numpy <span class="k">as</span> np
 
 vocab_size, dim = 32000, 4096
 W = np.random.randn(vocab_size, dim).astype(np.float32) * 0.02   <span class="c"># 嵌入矩阵</span>
@@ -496,7 +512,7 @@ embedding = W[token_ids]           <span class="c"># shape=(2, 4096)，这就是
 
     <h3>Self-Attention：Q/K/V 的五行实现</h3>
     <p>整个 Transformer 的灵魂就是注意力。剥掉所有工程细节，核心公式只有一句：<code>scores = softmax(Q·Kᵀ/√d) · V</code>。</p>
-    <pre><code><span class="k">import</span> torch, torch.nn.functional <span class="k">as</span> F
+    <pre><code class="language-python"><span class="k">import</span> torch, torch.nn.functional <span class="k">as</span> F
 
 <span class="k">def</span> attention(Q, K, V):                       <span class="c"># Q,K,V: (seq, d)</span>
     d = Q.shape[-1]
@@ -514,7 +530,7 @@ embedding = W[token_ids]           <span class="c"># shape=(2, 4096)，这就是
 
     <h3>Cross-Entropy：语言模型的损失函数</h3>
     <p>语言模型的训练目标极简——预测下一个 token。损失就是预测分布和真实 token 的 one-hot 分布的交叉熵：</p>
-    <pre><code><span class="c"># logits: 模型对每个候选 token 的打分 (vocab_size,)</span>
+    <pre><code class="language-python"><span class="c"># logits: 模型对每个候选 token 的打分 (vocab_size,)</span>
 <span class="c"># target: 真实的下一个 token id</span>
 loss = F.cross_entropy(logits.unsqueeze(0), torch.tensor([target]))
 <span class="c"># 等价于 -log(logits[target] 经 softmax 后的概率)</span>
@@ -523,9 +539,9 @@ loss = F.cross_entropy(logits.unsqueeze(0), torch.tensor([target]))
     <h3>LoRA / QLoRA：参数高效微调</h3>
     <p>LoRA 把要学的权重增量 <code>ΔW</code> 分解成两个小矩阵的乘积 <code>B@A</code>，其中 <code>B∈R^(d×r)</code>、<code>A∈R^(r×k)</code>，秩 <code>r</code> 通常只有 8~64。这样要训练的参数从 <code>d×k</code> 降到 <code>r×(d+k)</code>，缩小几十倍。QLoRA 则在 LoRA 基础上把<strong>原始权重</strong>量化到 4-bit，让单张消费级显卡也能微调几十亿参数的模型。</p>
 
-    <h3>RAG：检索增强生成</h3>
+    <h3>RAG：检索增强生成生成</h3>
     <p>RAG 的核心是「先检索、再生成」。它解决的是大模型知识过期、幻觉、私有数据不知道的问题。术语表里一连串的 Embedding / Vector DB / HNSW / Rerank / RRF 都是为这条链路服务的：</p>
-    <pre><code><span class="c"># RAG 的三步骨架</span>
+    <pre><code class="language-python"><span class="c"># RAG 的三步骨架</span>
 query_vec = embed(question)                 <span class="c"># 1. 问题转向量</span>
 chunks = vector_db.search(query_vec, k=5)   <span class="c"># 2. 向量库召回 top-5 片段</span>
 chunks = rerank(question, chunks)           <span class="c"># 3. Cross-Encoder 精排（可选）</span>
@@ -599,7 +615,7 @@ services:
       <a href="49-ai-education.html"><div class="lbl">← 上一章</div><div class="ttl">49 · AI 教育</div></a>
       <a href="index.html" class="next"><div class="lbl">回到目录 ↑</div><div class="ttl">全册 50 章完结</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 50 章 · 术语表与速查手册 · 全书最终终章</p><p>全册 50 章完结 · 感谢阅读 · 2026.06</p></footer>
+    <footer><p>AI 全栈实战教学 · 第50章 · 术语表与速查手册 · 全书最终终章</p><p>全册 50 章完结 · 感谢阅读 · 2026.06</p></footer>
     <h2 class="section" id="deep50"><span class="idx">深</span> 易混淆术语辨析：从概念到直觉</h2>
 
     <p>术语表的价值不止“查定义”，更在于<strong>辨析易混概念</strong>——很多术语字面相近但含义迥异，混淆它们是新手犯错的高频原因。下面把最易混的几组用对比表和直觉说清。</p>
@@ -607,13 +623,13 @@ services:
     <h3>用脚本对比易混术语</h3>
     <p>把术语辨析做成可检索的知识库，比纯靠记忆更可靠。下面是一个最小化的术语查询工具。</p>
 
-    <pre><code>terms = {
-  "fine-tuning": {
+    <pre><code class="language-python">terms = {
+  "微调": {
     "含义": "在预训练模型上继续训练，更新全部或部分参数",
     "区别于": {"LoRA":"只训练少量低秩矩阵，参数高效",
               "继续预训练":"用领域无标注数据续训，非任务导向"}},
   "RAG": {
-    "含义": "检索增强生成，先检索外部知识再生成",
+    "含义": "检索增强生成生成，先检索外部知识再生成",
     "区别于": {"微调":"RAG不改模型，微调改权重",
               "长上下文":"RAG按需检索，长上下文全塞进去"}},
   "temperature": {
@@ -657,7 +673,7 @@ lookup("RAG")
     <p>术语表的高级用法是辨析易混概念，这些问题是高频混淆点。</p>
     <h3>Q1：RAG、微调、长上下文，到底用哪个注入知识？</h3>
     <p>看知识特性：<strong>知识常变/需溯源</strong>→RAG（不改模型、可更新、可引用）；<strong>需改风格/能力/稳定知识内化</strong>→微调；<strong>少量临时知识</strong>→长上下文（全塞 prompt，简单但贵且有限）。常<strong>组合用</strong>：微调改能力 + RAG 接动态知识。误区是「有 RAG 就不微调」——RAG 改不了风格和能力。三者不是替代而是互补，按知识类型选。长上下文还会随 token 数线性增成本和延迟，不是「万能塞」。</p>
-    <pre><code># 知识注入方式决策
+    <pre><code class="language-python"># 知识注入方式决策
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -691,8 +707,16 @@ demo()</code></pre>
          
     </section>
 
-  </main>
+  
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="49-ai-education.html" style="color:var(--accent)">第49章</a></li>
+    <li><a href="51-llm-math.html" style="color:var(--accent)">第51章</a></li>
+    
+    </ul>
+
 </main>
+
 
 </div>
 <script src="assets/main.js"></script>

@@ -9,6 +9,18 @@
 <meta property="og:title" content="05 · 智能体深度实战 · AI 全栈实战教学">
 <meta property="og:description" content="05 · 智能体深度实战 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "05",
+  "description": "05 · 智能体深度实战 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -317,7 +329,7 @@
 
   <main class="content">
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 05 · 重点章节 · Agent 工程</span>
+      <span class="eyebrow">◆ CHAPTER 5 · 重点章节 · Agent 工程</span>
       <h1>智能体深度实战<br>从 ReAct 到多智能体协作</h1>
       <p class="lead">前两章我们搭好了 Harness 与 Loop。本章在这之上，讲清智能体的<strong>架构范式</strong>——ReAct、Plan-and-Execute、Reflection、Multi-Agent；以及让它「记得住事、学得会乖」的<strong>记忆系统</strong>。看完这章，你就能设计自己的智能体了。</p>
       <div class="meta">
@@ -327,13 +339,17 @@
       </div>
     </section>
 
-    <h2 class="section" id="taxonomy"><span class="idx">★</span> 智能体范式全景</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent就像一个会自己干活的员工：你给目标（「帮我修bug」），它自己读代码、定位问题、修改、测试、提交——整个while循环不需要你盯着。</p>
+
+<h2 class="section" id="taxonomy"><span class="idx">★</span> 智能体范式全景</h2>
     <p>「智能体」不是一种东西，而是一类东西。根据<strong>决策结构</strong>的不同，主流范式有四种。它们不是互斥的，工业级系统往往是多种范式的组合。</p>
 
     <div class="grid cols-2">
       <div class="card" style="border-top:3px solid var(--accent);">
         <span class="ic">🔄</span>
-        <h4>① ReAct</h4>
+        <h3>① ReAct</h4>
         <p>边想边做，单步推进。最基础，适合大多数任务。</p>
       </div>
       <div class="card" style="border-top:3px solid var(--accent-2);">
@@ -427,7 +443,8 @@
 
     <span class="c"># ③ 基于批评修正</span>
     final = llm(f<span class="s">"原回答：{draft}\n批评：{critique}\n请给出改进版。"</span>)
-    <span class="k">return</span> final</code></pre>
+    <span class="k">return</span> final
+<span class="c"># 输出: 无直接输出（仅定义了 函数 reflect_and_improve，需调用后才产生结果）</span></code></pre>
 
     <p>就这么几行，质量往往就有可观提升。<strong>Reflection 的本质是给模型一个「跳出当前视角」的机会</strong>——它生成时是「作者」，批评时是「审稿人」，修正时又是「作者」，角色切换带来更全面的思考。</p>
 
@@ -630,7 +647,14 @@
 
     <p>评估智能体时，<strong>务必建一个「任务集」持续回归测试</strong>。每次改动 Harness/Skill/Prompt，都跑一遍任务集，确保没退化。这是工程化的基本功。</p>
 
-    <h2 class="section" id="summary"><span class="idx">08</span> <h3>实战：快速体验</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="04-agent-loop.html" style="color:var(--accent)">第4章</a></li>
+    <li><a href="06-rag.html" style="color:var(--accent)">第6章</a></li>
+    
+    </ul>
+<h2 class="section" id="summary"><span class="idx">08</span> <h3>实战：快速体验</h3>
     <pre class="code"><code class="language-bash"># 用 OpenAI API 快速体验 LLM
 pip install openai
 
@@ -724,7 +748,8 @@ embedder = SentenceTransformer(<span class="s">"BAAI/bge-m3"</span>)
     memory_ctx = <span class="s">"</span><span class="d">\n</span><span class="s">"</span>.join(m.content <span class="k">for</span> m <span class="k">in</span> relevant)
     reply = llm(f<span class="s">"相关记忆：{memory_ctx}</span><span class="d">\n</span><span class="s">用户：{user_msg}"</span>)
     store.maybe_remember(user_msg + reply, llm)      <span class="c"># 沉淀新记忆</span>
-    <span class="k">return</span> reply</code></pre>
+    <span class="k">return</span> reply
+<span class="c"># 输出: 无直接输出（仅定义了 类 Memory/MemoryStore 和 函数 chat_with_memory/add/retrieve等，需调用后才产生结果）</span></code></pre>
 
     <h2 class="section" id="multiagent-code"><span class="idx">10</span> 代码实战：多智能体层级编排</h2>
     <p>第 4 节讲了多智能体三种模式。这里实现<strong>层级模式</strong>——主 Agent 派子 Agent，子 Agent 汇报，主 Agent 综合：</p>
@@ -798,7 +823,7 @@ orchestrator(<span class="s">"做一个能查询天气的命令行小工具"</sp
     <span class="c"># 投票：取出现次数最多的答案</span>
     <span class="k">from</span> collections <span class="k">import</span> Counter
     most_common = Counter(answers).most_common(<span class="n">1</span>)[<span class="n">0</span>]
-    print(f<span class="s">"投票结果: {most_common[0]}（{most_common[1]}/{n} 票）"</span>)
+    print(f<span class="s">"投票结果: {most_common[0]}（{most_common[1]}/{n} 票）"</span>)  <span class="c"># → 投票结果: ...（.../5 票）</span>
     <span class="k">return</span> most_common[<span class="n">0</span>]
 <span class="c"># 对数学/逻辑题，self-consistency 通常比单次采样准确率高 5-15%</span></code></pre>
 
@@ -823,7 +848,7 @@ orchestrator(<span class="s">"做一个能查询天气的命令行小工具"</sp
     <h2 class="section" id="agent-design-principles"><span class="idx">12</span> 智能体设计的七条铁律</h2>
     <p>综合前几章，给你七条经过实战检验的设计原则：</p>
     <div class="steps">
-      <div class="step"><h4>简单优先</h4><p>能用单步解决别用多步，能用单 Agent 别上多 Agent。复杂度是万恶之源。</p></div>
+      <div class="step"><h3>简单优先</h4><p>能用单步解决别用多步，能用单 Agent 别上多 Agent。复杂度是万恶之源。</p></div>
       <div class="step"><h4>可验证优于可信任</h4><p>别相信模型的「我觉得对」，要让它「证明给你看」（跑测试、给引用）。PEV 思维。</p></div>
       <div class="step"><h4>上下文是稀缺资源</h4><p>每一段进上下文的内容都要「值」。用子 Agent 隔离、用 RAG 按需取。</p></div>
       <div class="step"><h4>失败是常态，要设计恢复</h4><p>假设每一步都可能失败。重试、回退、换策略。</p></div>
@@ -848,7 +873,7 @@ orchestrator(<span class="s">"做一个能查询天气的命令行小工具"</sp
     </div>
 
     <footer>
-      <p>AI 全栈实战教学 · 第 05 章 · 智能体深度实战</p>
+      <p>AI 全栈实战教学 · 第5章 · 智能体深度实战</p>
       <p>参考：ReAct/Reflexion 论文 · LangGraph · AutoGen · MetaGPT · A2A 协议</p>
     </footer>
   </main>

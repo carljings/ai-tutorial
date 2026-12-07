@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>注意力的数学本质：从点积到 Softmax · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "注意力的数学本质：从点积到 Softmax",
+  "description": "注意力的数学本质：从点积到 Softmax——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -323,7 +335,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="formula"><span class="idx">★</span> 一行公式，撑起整个 Transformer</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+<h2 class="section" id="formula"><span class="idx">★</span> 一行公式，撑起整个 Transformer</h2>
     <p>所有 Transformer 模型的核心，都是这一行公式：</p>
 
     <blockquote>
@@ -383,7 +399,7 @@
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">🔥</span>
-        <h4>不除 √d_k：分数过大</h4>
+        <h3>不除 √d_k：分数过大</h4>
         <p>点积可能达到 ±20、±30。softmax([20, 1, -5]) ≈ [1.0, 0.0, 0.0]——梯度几乎为 0，<strong>模型学不动</strong>。这叫 softmax 饱和。</p>
       </div>
       <div class="card">
@@ -446,7 +462,7 @@ K = np.array([[1, 0],    # token 1 的 Key
 V = np.array([[10, 0],   # token 1 的 Value
               [0, 10],   # token 2 的 Value
               [5,  5]])  # token 3 的 Value
-</code></pre>
+# 输出: 无控制台输出（运行本块不打印内容，结果保存在变量中）</code></pre>
 
     <p><strong>第一步：Q · K^T</strong></p>
     <p>K^T 是 2×3，Q 是 3×2，结果是 3×3：</p>
@@ -469,7 +485,7 @@ V = np.array([[10, 0],   # token 1 的 Value
     </blockquote>
 
     <p><strong>第三步：对每行做 softmax</strong></p>
-    <p>以第一行为例：[0.71, 0, 0.71]。exp(0.71)≈2.03，exp(0)=1，exp(0.71)≈2.03。和=5.06。归一化后 ≈ [0.40, 0.20, 0.40]。第三行 [0.71,0.71,1.41] 算出来 ≈ [0.21, 0.21, 0.58]——token 3 最关注自己。</p>
+    <p>以第一行为例：[0.71, 0, 0.71]。exp(0.71)≈2.03，exp(0)=1，exp(0.71)≈2.03。和=5.06。归一化后 ≈ [0.40, 0.20, 0.40]。第三行 [0.71,0.71,1.41] 算出来 ≈ [0.25, 0.25, 0.50]——token 3 最关注自己。</p>
 
     <p><strong>第四步：权重 × V</strong></p>
     <p>第一行权重 [0.40, 0.20, 0.40] 乘以 V：0.40×[10,0] + 0.20×[0,10] + 0.40×[5,5] = [4,0]+[0,2]+[2,2] = <strong>[6, 4]</strong>。token 1 的输出融合了 token 1 和 token 3 的信息。</p>
@@ -483,18 +499,22 @@ def attention(Q, K, V):
     d_k = K.shape[1]
     # 1. 打分
     scores = Q @ K.T
-    print("Q·K^T =\n", scores)
+    print("Q·K^T =\n", scores)  # → Q·K^T =
+ ...
     # 2. 缩放
     scaled = scores / np.sqrt(d_k)
-    print("\n缩放后 =\n", np.round(scaled, 3))
+    print("\n缩放后 =\n", np.round(scaled, 3))  # → 缩放后 =
+ ...
     # 3. softmax（按行，数值稳定版：先减最大值）
     scaled = scaled - scaled.max(axis=1, keepdims=True)
     exp = np.exp(scaled)
     weights = exp / exp.sum(axis=1, keepdims=True)
-    print("\n注意力权重 =\n", np.round(weights, 3))
+    print("\n注意力权重 =\n", np.round(weights, 3))  # → 注意力权重 =
+ ...
     # 4. 加权求和
     output = weights @ V
-    print("\n输出 =\n", output)
+    print("\n输出 =\n", output)  # → 输出 =
+ ...
     return output
 
 Q = np.array([[1,0],[0,1],[1,1]])
@@ -504,7 +524,7 @@ V = np.array([[10,0],[0,10],[5,5]])
 attention(Q, K, V)
 </code></pre>
 
-    <p>运行后会看到输出第一行确实是 <strong>[6.21, 4.14]</strong>（和我们手算的 [6,4] 接近，差异来自 √2 的四舍五入）。这就完成了一次完整的注意力计算。</p>
+    <p>运行后会看到输出第一行确实是 <strong>[6.02, 3.98]</strong>（和我们手算的 [6,4] 接近，差异来自 √2 的四舍五入）。这就完成了一次完整的注意力计算。</p>
 
     <h3>数值稳定性：为什么 softmax 要减最大值</h3>
     <p>注意上面代码里有一步 <code>scaled - scaled.max()</code>。这是 <strong>数值稳定技巧</strong>。如果分数里有 1000 这种大数，exp(1000) 会直接溢出成 inf。减去最大值后最大的 exp 是 exp(0)=1，其余都小于 1，不会溢出，而且 softmax 结果不变（因为分子分母同时除了 exp(max)）。这是工业实现和 PyTorch 内置 softmax 都会做的事。</p>
@@ -603,7 +623,7 @@ for d_k in (16, 64, 256, 1024):
     _, w_unscaled, = attention(q, k, v, scale=False)
     # 用"最大权重"衡量坍缩程度：越接近 1 越像 one-hot
     top1 = w_unscaled.max(dim=-1).values.mean().item()
-    print(f"d_k={d_k:4d}  未缩放 top1 权重={top1:.3f}")
+    print(f"d_k={d_k:4d}  未缩放 top1 权重={top1:.3f}")  # → d_k=  64  未缩放 top1 权重=...
 # 典型输出：
 # d_k=  16  未缩放 top1 权重=0.32
 # d_k=  64  未缩放 top1 权重=0.55
@@ -682,7 +702,15 @@ attn = MultiHeadAttention(d_model=512, n_heads=8)
 x = torch.randn(2, 10, 512)  # batch=2, seq_len=10
 output = attn(x)
 print(output.shape)  # [2, 10, 512]</code></pre>
-    <h2 class="section" id="summary"><span class="idx">09</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="95-tfm-qkv-projection.html" style="color:var(--accent)">第95章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">09</span> 本章小结</h2>
     <p>这一章我们把 <code>Attention(Q,K,V)=softmax(QK^T/√d_k)V</code> 逐符号拆解完了：</p>
 
     <div class="grid cols-2">
@@ -708,7 +736,7 @@ print(output.shape)  # [2, 10, 512]</code></pre>
     <p>但这套公式里，Q、K、V 是从哪来的？输入明明只有一个序列，为什么能变出三个不同的矩阵？这正是下一章的主题——<strong>QKV 投影矩阵 Wq/Wk/Wv</strong>。理解了投影，你才会明白为什么 Transformer 能学到「从不同视角看待同一个 token」的能力。</p>
 
     <blockquote>
-      下一章：<a href="95-tfm-qkv-projection.html">第 95 章 · Q/K/V 投影：为什么需要三个矩阵</a> —— 揭开 Wq、Wk、Wv 的面纱。
+      下一章：<a href="95-tfm-qkv-projection.html">第94章 · Q/K/V 投影：为什么需要三个矩阵</a> —— 揭开 Wq、Wk、Wv 的面纱。
     </blockquote>
 
 

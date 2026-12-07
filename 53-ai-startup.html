@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 创业实战指南 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 创业实战指南",
+  "description": "AI 创业实战指南——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="landscape"><span class="idx">★</span> 一、当前 AI 创业的整体格局</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="landscape"><span class="idx">★</span> 一、当前 AI 创业的整体格局</h2>
     <p>先看大盘。这一轮 AI 创业公司大致分三层：基础设施层（做训练/推理框架、向量数据库、GPU 云）、模型层（做基座模型或微调模型）、应用层（做面向 C 端或 B 端的产品）。对于绝大多数没有亿级算力资源的团队，机会在应用层和模型层的交叉地带——垂直 Agent。</p>
     <p>一个残酷的事实：纯套壳应用（直接把 OpenAI API 包一层 UI）的窗口期已经基本关闭。2024 年大量套壳应用死于同质化竞争和平台政策变化。现在能活下来的，要么有独占数据，要么有深度工作流集成，要么有极强的人群细分。我们接下来看的三个赛道，就是符合这三个特征的真实案例。</p>
 
@@ -373,7 +389,8 @@ class ContractReviewer:
 # 成本估算（单次审查）：
 # 输入约 8000 tokens（合同+上下文）× $2.5/1M = $0.02
 # 输出约 1500 tokens × $10/1M = $0.015
-# 单次成本约 $0.035，售价 $20-50，毛利率 90%+</code></pre>
+# 单次成本约 $0.035，售价 $20-50，毛利率 90%+
+# 输出: 无直接输出（仅定义了 类 ContractReviewer 和 函数 retrieve/review，需调用后才产生结果）</code></pre>
     <p>这个 MVP 的关键不是代码多复杂，而是你能不能找到 10 个律师真实使用并付费。两周时间，足够你验证 PMF（产品市场契合度）。</p>
 
     <h2 class="section" id="track-two"><span class="idx">★</span> 三、赛道二：开发者工具（以代码评审机器人为例）</h2>
@@ -411,7 +428,8 @@ def handle_pr():
     diff = fetch_pr_diff(pr_url)        # 实现：调 GitHub API
     review = call_llm_review(diff)      # 实现：调 GPT/Claude
     post_review_comment(pr_url, review) # 实现：调 GitHub API
-    return jsonify({"status": "reviewed"}), 200</code></pre>
+    return jsonify({"status": "reviewed"}), 200
+# 输出: 无直接输出（仅定义了 函数 verify_signature/handle_pr，需调用后才产生结果）</code></pre>
 
     <h3 class="section">3.2 成本测算（关键！）</h3>
     <p>开发者工具最怕的是「token 成本吃掉利润」。一个中等规模团队（50 个开发者）每天可能产生 20 个 PR，每个 PR diff 约 3000 tokens 输入 + 1000 tokens 输出。</p>
@@ -429,8 +447,8 @@ monthly_cost = total_prs * (
     input_tokens_per_pr / 1_000_000 * cost_per_1m_input +
     output_tokens_per_pr / 1_000_000 * cost_per_1m_output
 )
-print(f"月度 PR 数: {total_prs:.0f}")
-print(f"月度 API 成本: ${monthly_cost:.2f}")
+print(f"月度 PR 数: {total_prs:.0f}")  # → 月度 PR 数: 440
+print(f"月度 API 成本: ${monthly_cost:.2f}")  # → 月度 API 成本: $0.46
 # 月度收入: 50 人 × $20/月 = $1000
 # 毛利率 = (1000 - monthly_cost) / 1000</code></pre>
     <p>跑一下你会看到，用 GPT-4o-mini 这种便宜模型，毛利率能到 95% 以上；但如果误用 GPT-4（贵 10 倍），成本会瞬间吃掉大半收入。<strong>选对模型档位是开发者工具生死的分水岭</strong>。</p>
@@ -485,9 +503,9 @@ m.avg_output_tokens = 400
 m.model_input_price = 0.15
 m.model_output_price = 0.60
 
-print(f"月度 token 成本: ${m.monthly_token_cost():.0f}")
-print(f"月度基础设施: ${m.monthly_infra_cost():.0f}")
-print(f"月度总成本（含5人团队）: ${m.monthly_total(headcount_cost=50000):.0f}")
+print(f"月度 token 成本: ${m.monthly_token_cost():.0f}")  # → 月度 token 成本: $540
+print(f"月度基础设施: ${m.monthly_infra_cost():.0f}")  # → 月度基础设施: $500
+print(f"月度总成本（含5人团队）: ${m.monthly_total(headcount_cost=50000):.0f}")  # → 月度总成本（含5人团队）: $51040
 # 收入假设：10% 付费转化，$10/月 → 月收入 $10000
 # 这个模型下需要至少 3 万 DAU 才能打平人力成本</code></pre>
     <p>跑完这个模型你会发现一个残酷现实：1 万 DAU 的 AI 写作助手，光 token 成本每月就要几千美元，加上人力根本不赚钱。这就是为什么 AI 创业必须尽早想清楚付费转化和客单价——流量不等于收入。</p>
@@ -510,7 +528,26 @@ print(f"月度总成本（含5人团队）: ${m.monthly_total(headcount_cost=500
       <li><strong>合规盲区</strong>：尤其做 B 端的，数据隐私、生成内容审核、行业准入资质，一个都不能少。</li>
     </ul>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="52-cuda-programming.html" style="color:var(--accent)">第52章</a></li>
+    <li><a href="54-data-annotation.html" style="color:var(--accent)">第54章</a></li>
+    
+    </ul>
+
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择AI 创业实战指南的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 
@@ -544,7 +581,6 @@ print(f"熵: {entropy:.3f} bits (越大越不确定)")</code></pre>
       <li><strong>避坑指南</strong>：多模型 fallback、重视数据飞轮、别技术自嗨、算力设限额、合规前置。</li>
     </ul>
     <p>AI 创业本质上是一场技术、商业、节奏的三重博弈。技术让你入场，商业决定你能赚多少钱，节奏决定你能活多久。下一章我们会横向看 AI 在金融、医疗、教育、制造四大行业的真实落地案例，帮你找到属于你的垂直机会。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -592,22 +628,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

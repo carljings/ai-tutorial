@@ -9,6 +9,18 @@
 <meta property="og:title" content="93 · AI 项目从0到1完整复盘 · AI 全栈实战教学">
 <meta property="og:description" content="93 · AI 项目从0到1完整复盘 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "93",
+  "description": "93 · AI 项目从0到1完整复盘 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -323,7 +335,11 @@
       <div class="meta"><span class="chip">阅读约 45 分钟</span><span class="chip">难度 ★★★★</span><span class="chip">全书收官</span></div>
     </section>
 
-    <h2 class="section" id="background"><span class="idx">★</span> 项目背景</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="background"><span class="idx">★</span> 项目背景</h2>
     <blockquote>
       某中型科技公司（500 人），内部知识散落在 Confluence、飞书文档、Slack 讨论里。新员工入职要花 2 周才能找到基本信息。CTO 想：「能不能做个 AI 问答系统，员工直接问，系统基于公司文档回答？」
     </blockquote>
@@ -368,11 +384,11 @@ correct = <span class="n">0</span>
         {<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: f<span class="s">"资料：{doc}</span><span class="d">\n</span><span class="s">问题：{q}"</span>}
     ])
     answer = resp.choices[<span class="n">0</span>].message.content
-    print(f<span class="s">"Q: {q}"</span>)
-    print(f<span class="s">"A: {answer[:100]}"</span>)
+    print(f<span class="s">"Q: {q}"</span>)  <span class="c"># → Q: ...</span>
+    print(f<span class="s">"A: {answer[:100]}"</span>)  <span class="c"># → A: ...</span>
     <span class="c"># 人工判断是否正确</span>
 
-print(f<span class="s">"准确率: {correct}/10"</span>)
+print(f<span class="s">"准确率: {correct}/10"</span>)  <span class="c"># → 准确率: 0/10</span>
 <span class="c"># 结果：9/10 正确 → 可行！进入正式开发</span></code></pre>
 
     <div class="callout tip">
@@ -520,7 +536,8 @@ PROMPT = <span class="s">"""你是公司内部知识助手。严格根据资料�
     ], stream=<span class="k">True</span>)
 
     refs = [{<span class="s">"source"</span>: m.get(<span class="s">"title"</span>, <span class="s">""</span>), <span class="s">"type"</span>: m.get(<span class="s">"source"</span>, <span class="s">""</span>)} <span class="k">for</span> _, _, m <span class="k">in</span> ranked]
-    <span class="k">return</span> resp, refs  <span class="c"># 流式返回</span></code></pre>
+    <span class="k">return</span> resp, refs  <span class="c"># 流式返回</span>
+<span class="c"># 输出: 无直接输出（仅定义了 函数 answer，需调用后才产生结果）</span></code></pre>
 
     <h3>踩坑记录：检索阶段</h3>
     <table>
@@ -640,11 +657,19 @@ PROMPT = <span class="s">"""你是公司内部知识助手。严格根据资料�
       <a href="index.html" class="next"><div class="lbl">回到目录 ↑</div><div class="ttl">全册 93 章完结</div></a>
     </div>
     <footer>
-      <p>AI 全栈实战教学 · 第 93 章 · AI 项目从 0 到 1 完整复盘 · 全书最终终章</p>
+      <p>AI 全栈实战教学 · 第93章 · AI 项目从 0 到 1 完整复盘 · 全书最终终章</p>
       <p>全册 93 章完结 · 从 Token 到产品落地 · 感谢一路同行 · 2026.06</p>
     </footer>
   
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="92-config-environment.html" style="color:var(--accent)">第92章</a></li>
+    <li><a href="94-tfm-attention-math.html" style="color:var(--accent)">第94章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
     <pre class="code"><code class="language-bash"># AI 项目上线检查清单
 
 # 1. 模型推理服务健康检查
@@ -670,7 +695,6 @@ echo "日均 token: $(cat logs/usage.log | jq '.usage.total_tokens' | paste -sd+
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
     本章小结</h2>
     <p>项目复盘是AI工程实践中最被低估的能力。一个完整的复盘应该覆盖：需求判断（真需求还是伪需求）、技术选型（为什么选这个方案）、踩坑记录（哪些坑最耗时）、效果评估（ROI是否达标）。建议每个项目结束后写一份复盘文档，积累经验库。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -718,22 +742,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>98 · 多头注意力 MHA · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "98",
+  "description": "98——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -323,7 +335,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-single-head"><span class="idx">★</span> 单头的局限</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+<h2 class="section" id="why-single-head"><span class="idx">★</span> 单头的局限</h2>
     <p>先把单头注意力的算式摆出来。给定输入 X (n × d_model)，单头注意力做：</p>
 
     <blockquote>
@@ -605,45 +621,22 @@ for h in (8, 16, 32, 64, 128):
     <p>实际操作中，LLaMA-7B 通常能安全裁掉 20%~30% 的头，推理速度提升约 15%。但要注意：裁剪后 KV cache 的形状变了，推理框架的 attention kernel 需要重新编译。一个更温和的替代方案是 <strong>GQA</strong>（下一章主题），它在训练时就让若干头共享 KV，从源头消除冗余，无需训练后裁剪。</p>
 
     <h3>代码：用 PyTorch 实现核心机制</h3>
-    <pre class="code"><code class="language-python">import torch
-import torch.nn as nn
-import torch.nn.functional as F
-import math
+    
+    <ul>
+    <li><a href="94-tfm-attention-math.html" style="color:var(--accent)">第94章</a></li>
+    <li><a href="97-tfm-rope.html" style="color:var(--accent)">第97章</a></li>
+    <li><a href="99-tfm-mqa-gqa.html" style="color:var(--accent)">第99章</a></li>
+    
+    </ul>
 
-class MultiHeadAttention(nn.Module):
-    """多头注意力的最小实现。"""
-    def __init__(self, d_model=512, n_heads=8):
-        super().__init__()
-        self.d_model = d_model
-        self.n_heads = n_heads
-        self.d_k = d_model // n_heads
-        self.W_q = nn.Linear(d_model, d_model)
-        self.W_k = nn.Linear(d_model, d_model)
-        self.W_v = nn.Linear(d_model, d_model)
-        self.W_o = nn.Linear(d_model, d_model)
 
-    def forward(self, x, mask=None):
-        B, L, D = x.shape
-        # 投影到 Q/K/V，再 reshape 成多头
-        Q = self.W_q(x).view(B, L, self.n_heads, self.d_k).transpose(1, 2)
-        K = self.W_k(x).view(B, L, self.n_heads, self.d_k).transpose(1, 2)
-        V = self.W_v(x).view(B, L, self.n_heads, self.d_k).transpose(1, 2)
-        # 注意力分数: Q @ K^T / sqrt(d_k)
-        scores = Q @ K.transpose(-2, -1) / math.sqrt(self.d_k)
-        if mask is not None:
-            scores = scores.masked_fill(mask == 0, float('-inf'))
-        attn = F.softmax(scores, dim=-1)
-        # 加权求和
-        out = attn @ V  # [B, n_heads, L, d_k]
-        out = out.transpose(1, 2).contiguous().view(B, L, D)
-        return self.W_o(out)
-
-# 使用示例
-attn = MultiHeadAttention(d_model=512, n_heads=8)
-x = torch.randn(2, 10, 512)  # batch=2, seq_len=10
-output = attn(x)
-print(output.shape)  # [2, 10, 512]</code></pre>
-    <h2 class="section" id="summary"><span class="idx">10</span> 本章小结</h2>
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="97-tfm-rope.html" style="color:var(--accent)">第97章</a></li>
+    <li><a href="99-tfm-mqa-gqa.html" style="color:var(--accent)">第99章</a></li>
+    
+    </ul>
+<h2 class="section" id="summary"><span class="idx">10</span> 本章小结</h2>
     <div class="grid cols-2">
       <div class="callout note">
         <div class="head">多头的核心价值</div>
@@ -668,7 +661,7 @@ print(output.shape)  # [2, 10, 512]</code></pre>
     <p>多头注意力解决了「单头学不到多种关系」的问题，但留下了「每头独立 K/V 导致 KV cache 膨胀」的隐患。在推理（尤其是长上下文、高并发）场景下，这个隐患是致命的。下一章我们看 <strong>MQA 和 GQA</strong> 如何通过共享 K/V 投影，把推理显存砍掉一大半，而效果几乎不掉。</p>
 
     <blockquote>
-      下一章：<a href="99-tfm-mqa-gqa.html">第 99 章 · 从 MHA 到 MQA、GQA：推理加速的关键</a>
+      下一章：<a href="99-tfm-mqa-gqa.html">第98章 · 从 MHA 到 MQA、GQA：推理加速的关键</a>
     </blockquote>
 
 
@@ -688,7 +681,8 @@ print(output.shape)  # [2, 10, 512]</code></pre>
             return "glm-flash", tokens // 2  # 降级
         self.used += tokens
         return "glm-5", tokens
-    </code></pre>
+    
+# 输出: 无直接输出（仅定义了 类 BudgetGuard 和 函数 check，需调用后才产生结果）</code></pre>
     <h3>Q3: 常见错误有哪些？</h3>
     <p>五个坑：(1)过度信任Agent输出 (2)忽略token成本 (3)上下文管理不当 (4)错误处理缺失 (5)安全边界模糊。每个坑都可能导致生产事故。</p>
     <table>

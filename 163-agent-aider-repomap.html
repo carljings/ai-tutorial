@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aider 的 Repo Map · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Aider 的 Repo Map",
+  "description": "Aider 的 Repo Map——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 46 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 163 · Agent 源码深挖系列</span>
       <h1>Aider Repo Map<br>tree-sitter 抽取符号 → PageRank 排序 → 注入 context</h1>
       <p class="lead">Aider 是一个用 Python 写的终端 AI 编程助手，它的招牌特性之一是 repo map——能把一个几万文件的大仓库，压缩成一份几百 token 的「地图」塞进 context，让 LLM 知道整个项目的结构，而不是只能看到当前文件。这张地图的生成经过了三步：tree-sitter 抽取符号、基于引用关系建图、PageRank 排序选出最重要的节点。本章我们拆解这三步，看 Aider 是怎么把 Google 网页排序的经典算法用在代码仓库上的。</p>
       <div class="meta">
@@ -323,7 +335,11 @@
     </section>
 
     
-    <h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+<h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
     
     <h3>Q1: 这个工具的核心设计决策是什么？为什么这么选？</h3>
     <p>每个Agent工具都有一个"灵魂设计决策"。OpenCode的灵魂是"配置即代码"——所有行为（权限、工具、技能）都通过声明式配置定义。Codex的灵魂是"安全第一"——Rust内核+双层沙箱+Guardian审批。Aider的灵魂是"Git原生"——每次修改自动commit，diff格式编辑。Continue的灵魂是"双模式"——autocomplete和chat共享同一套模型配置但走不同的推理路径。理解灵魂决策，就理解了整个工具的架构方向。</p>
@@ -357,7 +373,8 @@ class BudgetGuard:
 
 guard = BudgetGuard(daily_limit=500_000)
 model, tokens = guard.check_and_deduct(8000, "glm-5")
-    </code></pre>
+    
+# 输出: 无直接输出（仅定义了 类 BudgetGuard 和 函数 check_and_deduct，需调用后才产生结果）</code></pre>
     
     <h3>Q3: 与竞品相比，优势和劣势分别是什么？</h3>
     <p>客观对比是选型的关键。以Agent工具为例：Claude Code在推理深度上最强但只支持Anthropic模型；Cursor在IDE集成上最好但是闭源且价格高；OpenCode在开放性和可定制性上最优但文档不如商业产品；Codex在安全性上最严格但配置复杂。选型时先确定你的第一优先级（安全/体验/开放/成本），再匹配工具。</p>
@@ -372,7 +389,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
     </table>
     
     <h3>Q4: 有哪些常见的错误用法和踩坑经验？</h3>
-    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进context window，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
+    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进上下文窗口，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
     
     <h3>Q5: 未来的演进方向是什么？</h3>
     <p>Agent工具的三个演进趋势：(1)<strong>多模态Agent</strong>——不只处理文本，还能理解截图、UI布局、视频流（如Computer Use）。(2)<strong>长时自治Agent</strong>——从"完成单轮任务"到"持续运行、自我管理、定期报告"（如 Devin 的自主开发模式）。(3)<strong>Agent协作网络</strong>——多个专业化Agent通过A2A协议协作，每个Agent负责自己擅长的领域（前端/后端/测试/部署），像人类团队一样分工。</p>
@@ -382,7 +399,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
 </td><td>核心概念与实现</td><td>★★★★</td></tr>
           
     </table>
-    <p>Aider 的核心场景是「帮我改这个项目里的某个功能」。要做到这点，LLM 需要知道整个项目的结构——哪些模块存在、它们之间怎么依赖、关键类和函数叫什么。最朴素的做法是把所有文件内容塞进 context，但一个中型项目（比如 Django 框架本身）就有几万个文件、几百万行代码，远超任何模型的 context window。</p>
+    <p>Aider 的核心场景是「帮我改这个项目里的某个功能」。要做到这点，LLM 需要知道整个项目的结构——哪些模块存在、它们之间怎么依赖、关键类和函数叫什么。最朴素的做法是把所有文件内容塞进 context，但一个中型项目（比如 Django 框架本身）就有几万个文件、几百万行代码，远超任何模型的 上下文窗口。</p>
     <p>另一种做法是只给当前文件，让 LLM 自己探索。但这要求 LLM 反复调用 read_file，每个文件都要一轮交互，效率极低，而且 LLM 不知道该读哪些文件——它可能在一个无关的目录里转半天。</p>
     <p>Aider 的洞察是：<strong>LLM 需要的不是文件内容，而是「项目里有什么」的高层视图</strong>。就像你接手一个项目时，第一件事不是读所有代码，而是看目录结构、看主要类名和函数名，建立心智模型。repo map 就是给 LLM 建立这种心智模型的「项目导航图」。</p>
 
@@ -428,8 +445,9 @@ class RepoMap:
                 walk(child, scope)
 
         walk(tree.root_node)
-        return definitions</code></pre>
-    <p>这段代码的核心是 <strong>tree-sitter 的 AST 遍历</strong>。tree-sitter 把代码解析成一棵语法树，每种语言有自己的节点类型（Python 的 class_definition、JavaScript 的 function_declaration 等）。Aider 遍历这棵树，把所有定义节点收集起来，同时维护 scope（类内部的方法要带上类名前缀，如 <code>Auth.login</code>）。</p>
+        return definitions
+# 输出: 无直接输出（仅定义了 类 RepoMap 和 函数 get_tree_contexts/walk，需调用后才产生结果）</code></pre>
+    <p>这段代码的核心是 <strong>tree-sitter 的 AST 遍历</strong>。tree-sitter 把代码解析成一棵语法树，每种语言有自己的节点类型（Python 的 class_definition、JavaScript 的 function_declaration 等）。Aider 遍历这棵树，把所有定义节点收集起来，同时维护 scope（类内部的方法要带上类名前缀，如 <code>Auth.login</code></pre>）。</p>
     <p>tree-sitter 的另一个价值是 <strong>容错解析</strong>。真实代码里常有正在编辑的不完整片段（比如半个 if 语句），传统解析器会失败，tree-sitter 能解析出已识别的部分，标记 ERROR 节点但不崩溃。这让 Aider 能对工作区里的「脏代码」也生成 map。</p>
 
     <h2 class="section" id="rank-graph"><span class="idx">★</span> 三、第二步：基于引用关系建图</h2>
@@ -464,7 +482,8 @@ class RepoMap:
 
     # 示例：如果 auth.py 里出现了 "User"（定义在 models.py），
     # 就有一条边 auth.py -&gt; models.py，权重 1
-    # 如果 auth.py 引用了 5 次 User，权重 5</code></pre>
+    # 如果 auth.py 引用了 5 次 User，权重 5
+# 输出: 无直接输出（仅定义了 类 RepoMap 和 函数 build_reference_graph，需调用后才产生结果）</code></pre>
     <p>注意这里用 <strong>正则提取标识符</strong> 而不是精确的语义分析（如 LSP 的 find references）。这是一个关键的速度/精度权衡——正则快但会有误判（比如注释里的 "User" 也被算作引用）。Aider 的判断是：在统计意义上，误判会平均掉（一个文件如果只在注释里提到另一个文件的符号，引用次数通常很少），而 PageRank 的排序对少量噪声不敏感。这种「容忍噪声换速度」的工程取舍，让 repo map 能在几秒内生成，而不是几分钟。</p>
 
     <h2 class="section" id="pagerank"><span class="idx">★</span> 四、第三步：PageRank 排序选最重要的节点</h2>
@@ -499,7 +518,8 @@ class RepoMap:
             r = new_r
 
         # 返回 node -&gt; rank 的字典
-        return {all_nodes[i]: r[i] for i in range(n)}</code></pre>
+        return {all_nodes[i]: r[i] for i in range(n)}
+# 输出: 无直接输出（仅定义了 类 RepoMap 和 函数 pagerank，需调用后才产生结果）</code></pre>
     <p>跑完 PageRank，每个文件（和文件里的符号）都有一个重要性分数。Aider 把分数排序，选出 top N，把它们作为 repo map 的内容。结果往往是项目核心模块（如 Django 的 models.py、views.py）排在最前面，因为它们被到处引用；而一次性脚本或测试辅助文件排在后面。</p>
     <p>这种排序的妙处在于 <strong>它是数据驱动的，不依赖人工标注</strong>。一个新项目接入 Aider，不需要预先告诉它「哪些是核心文件」，PageRank 自动从引用结构里发现。这也是为什么 Aider 能支持任何语言、任何结构的项目——它的算法是语言无关的。</p>
 
@@ -558,7 +578,8 @@ class RepoMap:
     def adaptive_budget(self, used_tokens, model_limit):
         remaining = model_limit - used_tokens
         # 把剩余空间的 10-20% 给 map，留足对话空间
-        return min(2048, max(256, int(remaining * 0.15)))</code></pre>
+        return min(2048, max(256, int(remaining * 0.15)))
+# 输出: 无直接输出（仅定义了 类 RepoMap 和 函数 get_repo_map/adaptive_budget，需调用后才产生结果）</code></pre>
     <p>这种「按预算选 top N」的策略保证了 repo map 永远不会挤爆 context。如果对话还很短（剩余空间多），map 会大一点，给 LLM 更全的视图；如果对话已经很长（剩余空间少），map 自动缩小到只保留最重要的核心符号。</p>
 
 <h2 class="section" id="deep-repomap-algo"><span class="idx">D1</span> 深度剖析：Repo Map 的图构建算法</h2>
@@ -588,7 +609,7 @@ def extract_symbols(file_path, lang):
 # 然后用 PageRank 类算法给符号打分，按 token 预算取 top-N
 # 关键：不是随机选符号，而是按"被引用重要性"排序
 # 这让有限的 token 窗口承载最具结构信息的符号子集
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 extract_symbols/walk，需调用后才产生结果）</code></pre>
 
     <p>Repo Map 的精妙之处在于<strong>把代码库建模成图，用排名算法选最重要的符号</strong>。被大量引用的核心函数（如 main、init）排名高，孤立的小工具排名低。在有限 token 预算下，优先展示高排名符号，让 LLM 用最少的 token 理解代码库的骨架。这比"随机塞几个文件"的信息密度高得多。</p>
 
@@ -600,7 +621,7 @@ def extract_symbols(file_path, lang):
         <tr><td>全局变量</td><td>赋值节点</td><td>低</td><td>仅名称</td></tr>
         <tr><td>导入关系</td><td>import 节点</td><td>中（建边）</td><td>模块间依赖</td></tr>
       </tbody>
-    </table>
+    
 
     <h2 class="section" id="deep-repomap-pitfall"><span class="idx">D2</span> 生产避坑：Repo Map 的维护成本</h2>
     <div class="callout warn">
@@ -648,7 +669,17 @@ class AgentLoop:
 
 # OpenCode/Claude Code/Codex 的核心都是这个循环
 # 区别在于：工具集、权限模型、上下文管理、错误恢复
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="162-agent-aider-edit-formats.html" style="color:var(--accent)">第162章</a></li>
+    <li><a href="164-agent-aider-git.html" style="color:var(--accent)">第164章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <p>Aider 的 repo map 是把经典算法（PageRank）创造性应用到代码理解上的典范。要点回顾：</p>
     <ul>
       <li><strong>问题</strong>：大仓库塞不进 context，LLM 需要「项目导航图」而非文件内容。</li>

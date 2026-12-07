@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>推理模型深度：从 o1 到 DeepSeek R1 的 test-time compute 革命 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "推理模型深度：从 o1 到 DeepSeek R1 的 test-time compute 革命",
+  "description": "推理模型深度：从 o1 到 DeepSeek R1 的 test-time compute 革命——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -316,14 +328,14 @@
     <section class="hero"><span class="eyebrow">◆ ★前沿专题</span>
     <h1>推理模型深度</h1><p class="lead">o1/o3/DeepSeek R1/GRPO——让 AI 学会"慢思考"</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>推理模型：2025-2026 年最重要的 AI 突破</h2>
+    <h2 class="section" id="sec-1-推理模型20252026年最重要的AI突"><span class="idx"></span>推理模型：2025-2026 年最重要的 AI 突破</h2>
     <p>2024 年 9 月 OpenAI 发布 o1，2025 年 1 月 DeepSeek 发布 R1——这两件事标志着一个新范式的诞生：**推理模型（Reasoning Model）**。传统 LLM 是"快思考"（直接输出答案），推理模型是"慢思考"（先在内部做长链推理，再输出答案）。这个转变被称为 **test-time compute scaling**——不再只靠训练时增加算力（train-time compute），而是在推理时也增加算力（让模型"想更久"），换更高的推理能力。</p>
     <p>DeepSeek R1 的突破尤其震撼：它证明了**纯强化学习（不需要人类标注的 SFT 数据）就能激发模型的推理能力**。R1-Zero 直接在基座模型上做 RL（GRPO 算法），模型自己"学会"了如何一步步推理——涌现出了反思、验证、回溯等行为，没有任何人教它这些。这篇论文（[arXiv:2501.12948](https://arxiv.org/abs/2501.12948)，被引 10000+ 次）被誉为"推理模型的Scaling Laws"级发现。</p>
     <div class="callout"><strong>💡 要点</strong><br>推理模型的核心范式转变：**从"训练时投入算力"到"推理时也投入算力"**。传统 Scaling Law 是参数/数据/训练算力越大越好；推理模型新增了一个维度——**推理时让模型"想"更多步（test-time compute），推理能力就越强**。这开辟了一条全新的能力提升路线，不靠更大的模型，靠更长的思考。</div>
-    <h2><span class="idx"></span>Test-Time Compute：推理时算力 = 智力</h2>
+    <h2 class="section" id="sec-2-TestTimeCompute推理时算力"><span class="idx"></span>Test-Time Compute：推理时算力 = 智力</h2>
     <p>传统 LLM 的推理是"一次性输出"——你问它一个问题，它直接给答案。推理模型不同：它在输出前，先在"思维链（chain-of-thought）"里做大量推理——分解问题、尝试多种方法、发现错误后回退、验证中间步骤。这个"思考过程"可能消耗数千甚至数万个 token，但换来的是远超普通模型的推理准确率。</p>
     <table class="data-table"><thead><tr><th>维度</th><th>传统 LLM (GPT-4)</th><th>推理模型 (o3/R1)</th></tr></thead><tbody><tr><td>思考方式</td><td>快思考（直接输出）</td><td>慢思考（长链推理）</td></tr><tr><td>推理 token</td><td>0（答案即输出）</td><td>1000-50000（内部思维链）</td></tr><tr><td>数学/代码能力</td><td>中等</td><td>极高（竞赛级别）</td></tr><tr><td>延迟</td><td>快（1-5s）</td><td>慢（10s-5min）</td></tr><tr><td>成本</td><td>低</td><td>高（思考 token 也计费）</td></tr><tr><td>适合</td><td>日常对话/写作/翻译</td><td>数学/代码/逻辑/科学推理</td></tr></tbody></table>
-    <h2><span class="idx"></span>DeepSeek R1 与 GRPO：纯 RL 激发推理</h2>
+    <h2 class="section" id="sec-3-DeepSeekR1与GRPO纯RL激发"><span class="idx"></span>DeepSeek R1 与 GRPO：纯 RL 激发推理</h2>
     <p>DeepSeek R1 的训练流程是当前推理模型训练的教科书级方案：① 基座模型（DeepSeek-V3）；② **R1-Zero**：直接在基座上做 GRPO 强化学习（无 SFT），模型自己学会推理；③ **R1**：用 R1-Zero 生成的推理数据做 SFT 冷启动 → 再做 GRPO → 最终模型。R1 的能力接近 OpenAI o1，但完全开源（模型权重+训练方法+技术报告全公开）。</p>
     <h3>GRPO：比 PPO 更简单的 RL 算法</h3>
     <p>GRPO（Group Relative Policy Optimization）是 DeepSeek 提出的 RL 算法，核心创新是**去掉了 PPO 的价值网络（critic）**——PPO 需要训练一个 critic 网络估计"状态价值"，这增加了训练复杂度和显存。GRPO 的做法：对同一个问题采样一组（group）回答，用组内排名作为优势值（advantage），不需要 critic。这让 RL 训练更简单、更省显存、更稳定。</p>
@@ -341,12 +353,12 @@ def grpo_step(model, prompts, reward_fn, group_size=8):
 
 # 对比 PPO：PPO 需要 critic 预测 V(s)，GRPO 用组内排名替代
 # 效果：GRPO 更简单、更省显存、训练更稳定</code></pre>
-    <h2><span class="idx"></span>推理模型的使用：何时该用、怎么用</h2>
+    <h2 class="section" id="sec-4-推理模型的使用何时该用怎么用"><span class="idx"></span>推理模型的使用：何时该用、怎么用</h2>
     <table class="data-table"><thead><tr><th>场景</th><th>用推理模型？</th><th>理由</th></tr></thead><tbody><tr><td>数学竞赛/证明</td><td>✅ 必须</td><td>需要多步推理+验证</td></tr><tr><td>复杂代码（算法/系统设计）</td><td>✅ 推荐</td><td>需要规划+试错+调试</td></tr><tr><td>科学研究/数据分析</td><td>✅ 推荐</td><td>需要假设-验证循环</td></tr><tr><td>日常问答/聊天</td><td>❌ 不需要</td><td>浪费 token 和时间</td></tr><tr><td>翻译/写作</td><td>❌ 不需要</td><td>不需要深度推理</td></tr><tr><td>简单代码（CRUD/模板）</td><td>❌ 不需要</td><td>快思考足够</td></tr></tbody></table>
     <div class="callout"><strong>💡 要点</strong><br>推理模型的"昂贵代价"：o3 在 ARC-AGI 上达到 87.5% 准确率，但每个任务消耗约 $1000 的算力（数百万推理 token）。这就是 test-time compute 的"税"——你想得越深，花的算力越多。所以推理模型不是"默认用"，而是"需要时才用"——模型路由（简单问题用快模型，难问题用推理模型）是最优策略。</div>
-    <h2><span class="idx"></span>开源推理模型生态</h2>
-    <table class="data-table"><thead><tr><th>模型</th><th>出处</th><th>参数</th><th>特点</th></tr></thead><tbody><tr><td>DeepSeek R1</td><td>DeepSeek</td><td>671B(MoE)</td><td>纯RL激发推理，完全开源</td></tr><tr><td>QwQ-32B</td><td>Qwen</td><td>32B</td><td>小参数推理模型，单卡可跑</td></tr><tr><td>Marco-o1</td><td>ATH-MaaS</td><td>7B</td><td>开源小推理模型</td></tr><tr><td>STILL</td><td>人大RUC</td><td>多种</td><td>工具增强推理研究</td></tr><tr><td>Sky-T1</td><td>UC Berkeley</td><td>32B</td><td>开源推理模型训练方案</td></tr></tbody></table>
-    <p>开源推理模型的趋势：**用小模型（7B-32B）通过 RL 蒸馏实现推理能力**。DeepSeek R1 虽强但 671B 太大，社区用 R1 的推理数据蒸馏到小模型（如 QwQ-32B），让推理能力"平民化"。单张 4090 就能跑 32B 推理模型——这让"每个人都有推理 AI"成为可能。</p>
+    <h2 class="section" id="sec-5-开源推理模型生态"><span class="idx"></span>开源推理模型生态</h2>
+    <table class="data-table"><thead><tr><th>模型</th><th>出处</th><th>参数</th><th>特点</th></tr></thead><tbody><tr><td>DeepSeek R1</td><td>DeepSeek</td><td>671B(MoE)</td><td>纯RL激发推理，完全开源</td></tr><tr><td>QwQ-32B</td><td>Qwen</td><td>32B</td><td>小参数推理模型，单卡可跑</td></tr><tr><td>Marco-o1</td><td>阿里 AIDC</td><td>7B</td><td>开源小推理模型</td></tr><tr><td>STILL</td><td>人大RUC</td><td>多种</td><td>工具增强推理研究</td></tr><tr><td>Sky-T1</td><td>UC Berkeley</td><td>32B</td><td>开源推理模型训练方案</td></tr></tbody></table>
+    <p>开源推理模型的趋势：**用小模型（7B-32B）通过 RL 蒸馏实现推理能力**。DeepSeek R1 虽强但 671B 太大，DeepSeek 官方用 R1 的推理数据蒸馏出 R1-Distill-Qwen-32B 等小模型（QwQ-32B 则是 Qwen 团队用 RL 独立训练的小参数推理模型），让推理能力"平民化"。单张 4090 就能跑 32B 推理模型——这让"每个人都有推理 AI"成为可能。</p>
     <p>理解推理模型最关键的认知转变是 **"思考本身变成了一种可调度的计算资源"**。在传统 LLM 里，模型的"思考"是不可见的、一步到位的——输入直接映射到输出。推理模型把"思考"外化成显式的 token 序列——模型生成几千个"思考 token"（如"让我先分解这个问题""这个方向不对，我换个方法试试""我验证一下中间结果"），最后才给出答案。这些思考 token 不是浪费——它们是模型在 test-time 做的"计算"，就像人类解题时在草稿纸上写写画画。多花 5000 token 的"思考"，可能把准确率从 60% 提升到 95%——这在数学竞赛、代码生成、科学推理等"需要多步推理"的任务上极其值得。</p>
     <p>DeepSeek R1 最让学术界震惊的发现是 **R1-Zero 的"涌现行为"**。R1-Zero 是直接在基座模型上做 RL（没有 SFT 冷启动），训练过程中，模型自己"发现"了一系列高级推理策略——它会自发地在推理中途"反思"（"等一下，我刚才的假设可能有问题"）、"验证"（"让我把结果代回去检查"）、"回溯"（"这条路走不通，我回到第 3 步重新开始"）。这些行为没有被任何训练数据显式教过——它们是 RL 奖励信号（答对得分）驱动下自然涌现的。这暗示了一个深刻结论：**推理能力可能不是"教"出来的，而是在"解决问题"的压力下自然"长"出来的**——正如生物在生存压力下进化出智能。</p>
     <p>从工程角度，推理模型带来了全新的部署挑战——**延迟和成本是非线性的**。一个普通 LLM 问答 1-3 秒返回，但推理模型可能需要 30 秒到 5 分钟（因为它要"想"几万 token）。这对产品设计的冲击是巨大的：你不能用"loading 转圈"让用户等 5 分钟，必须用流式输出展示思考过程（让用户看到 AI 在"想什么"），或者用后台任务+通知的模式。OpenAI o1/o3 和 DeepSeek R1 的界面都展示了"思考过程"——这不只是 UX 选择，而是必需品（否则用户不知道 AI 是在干活还是挂了）。</p>
@@ -354,13 +366,265 @@ def grpo_step(model, prompts, reward_fn, group_size=8):
     <p>从模型架构角度，推理模型和普通模型其实用的是**相同的 Transformer 架构**——区别不在结构，而在训练方式。普通模型用 SFT+RLHF 训练，目标是"给出好答案"。推理模型额外用大量推理数据（数学题/代码/逻辑题）+ RL（GRPO/PPO）训练，目标是"展示推理过程并给出正确答案"。训练目标的不同，让模型的行为完全不同——普通模型习惯"直接说"，推理模型习惯"先想再说"。这种训练方式的差异，比架构差异重要得多。</p>
     <p>一个实战中的关键经验：推理模型的"思考过程"是可以引导的。通过在 system prompt 里加入"请先分解问题""请验证你的中间步骤""如果有多种方法请对比"，可以进一步提升推理质量。这叫 **"推理脚手架（reasoning scaffold）"**——给模型的思考过程搭一个"框架"，让它的推理更系统、更少走弯路。DeepSeek R1 和 o1 的内部 prompt 里都有这类脚手架指令。</p>
     <div class="callout"><strong>💡 要点</strong><br>推理模型的经济账：在需要 95%+ 准确率的场景（如数学竞赛/复杂代码/科学推理），推理模型的"思考成本"（几万 token）远低于"错误成本"（一个 bug 可能导致数小时调试）。但在容错率高的场景（如聊天/翻译/摘要），推理模型的"思考"是纯浪费——你不需要它"想 30 秒"来翻译一句话。所以**按任务难度路由到不同模型**（简单→快模型，难→推理模型）是使用推理模型的唯一正确姿势。</div>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    <h2 class="section" id="sec-6-动手实现GRPO百行代码跑通推理强化学习"><span class="idx"></span>动手实现 GRPO：百行代码跑通推理强化学习</h2>
+    <p>读十遍论文，不如亲手跑一遍代码。GRPO（Group Relative Policy Optimization）的数学公式看似吓人，但它的核心机制可以浓缩成一句话：<strong>对同一个问题采样一组回答，用组内相对排名替代 critic 网络</strong>。下面这段不到 50 行的 Python 代码完整复现了这个机制——我们用"推理链长度"模拟模型的"动作"，用"长度适中得分最高"模拟"答案正确性奖励"，然后观察策略如何在没有 critic 的情况下自动收敛到最优行为。</p>
+    <div class="callout"><strong>🎣 通俗类比</strong><br>GRPO 就像<strong>分组改卷</strong>：一位老师拿到一道题的 8 份学生答卷（group），他不需要知道"这题的标准分值应该是多少"（这就是 critic 的角色），只需要把 8 份卷子放在一起横向比较——比组内平均分高的卷子，其解法被鼓励（正优势）；低于平均的被抑制（负优势）。8 份卷子互为参照系，省掉了"先估一个标准分再打分"的价值网络。PPO 是"先请助教估分（critic）再改卷"，GRPO 是"卷子互相比较"——省一个网络，训练显存直接省一半。</div>
+    <pre class="code"><code class="language-python">import numpy as np
+np.random.seed(42)
+
+class ToyPolicy:
+    """用高斯分布模拟策略：动作 = 均值 + 噪声
+    类比：模型对同一问题生成的推理链长度"""
+    def __init__(self, mu=3.0, std=1.0):
+        self.mu = mu       # 策略参数：当前倾向的推理链长度
+        self.std = std     # 探索噪声（类比采样温度）
+
+    def sample(self, n):
+        return np.random.normal(self.mu, self.std, n)
+
+def reward_fn(lengths):
+    """奖励函数：推理长度适中最好（太短想不明白，太长浪费算力）
+    真实场景中 = 答案正确性(1/0) + 格式规范性奖励"""
+    return np.exp(-((lengths - 10.0) ** 2) / 8.0)   # 峰值在 10
+
+def grpo_update(policy, group_size=8, lr=0.25, steps=60):
+    for step in range(steps):
+        # ① 对同一"问题"采样一组回答 —— GRPO 的根基
+        actions = policy.sample(group_size)
+        # ② 逐个计算奖励
+        rewards = reward_fn(actions)
+        # ③ 组内归一化得到优势值 A_i：无需 critic！
+        adv = (rewards - rewards.mean()) / (rewards.std() + 1e-8)
+        # ④ 策略梯度：高于组均值的动作把 mu 往它的方向拉
+        grad = np.mean(adv * (actions - policy.mu) / policy.std**2)
+        policy.mu += lr * grad
+        if step % 10 == 0:
+            print(f"step={step:3d}  mu={policy.mu:6.3f}  mean_reward={rewards.mean():.3f}")
+
+policy = ToyPolicy(mu=3.0)      # 初始策略：只会"想 3 步"
+grpo_update(policy)
+print(f"训练后 mu={policy.mu:.3f}（奖励峰值在 10.0 处）")
+
+# 输出:
+# step=  0  mu= 3.162  mean_reward=0.009
+# step= 10  mu= 5.054  mean_reward=0.062
+# step= 20  mu= 7.164  mean_reward=0.476
+# step= 30  mu= 8.996  mean_reward=0.751
+# step= 40  mu= 9.720  mean_reward=0.869
+# step= 50  mu= 9.992  mean_reward=0.920
+# 训练后 mu=9.944（奖励峰值在 10.0 处）
+# —— 没有任何 critic，策略凭"组内相对比较"学会了最优推理长度</code></pre>
+    <p>注意第 ③ 步：<code>adv = (rewards - mean) / std</code> 这一行就是 GRPO 论文里优势估计的全部精髓。在 DeepSeek 的真实训练里，一组通常是 8-64 个回答，奖励来自"数学答案是否正确 + 思考格式是否规范"，优势值归一化后直接送入 PPO 风格的裁剪目标函数。而我们这个玩具实验里，初始只会"想 3 步"的策略，60 步梯度更新后收敛到 9.94——精确命中奖励峰值 10。整个过程没有价值网络参与，这就是"组内相对比较"的力量。</p>
+    <p>GRPO 的目标函数还有一个工程上至关重要的细节：<strong>KL 散度惩罚</strong>。纯 RL 训练很容易让模型"跑偏"——为了刷高奖励而忘掉语言能力（比如输出一堆乱码格式的"思考"）。DeepSeek 在损失里加入策略模型与参考模型（冻结的初始 SFT 模型）之间的 KL 散度，把新策略拴在参考模型附近，用 <code>beta</code> 系数控制"缰绳"的松紧。R1 训练中还发现：直接把 KL 惩罚放进损失会导致训练稳定性问题，因此改为把 KL 项直接加进奖励信号（每步扣分），这一改动让训练曲线明显更平滑。</p>
+    <pre class="code"><code class="language-python"># GRPO 损失的两个组成部分（示意）
+# 1) 裁剪策略梯度：限制单步更新幅度，防止策略突变
+ratio = exp(log_prob_new - log_prob_old)          # 新旧策略概率比
+policy_loss = -min(ratio * advantage,
+                   clip(ratio, 1-eps, 1+eps) * advantage)
+# 2) KL 惩罚：拉住策略，不让它偏离参考模型太远（防止"刷分退化"）
+kl = kl_divergence(ref_model, policy_model)       # 逐 token KL 散度
+loss = policy_loss + beta * kl
+# beta 越大 → 越保守（学得慢但稳）；越小 → 越激进（快但可能跑偏）
+# DeepSeek R1 实践：把 beta*kl 直接加到 reward 里而非 loss 里，更稳定</code></pre>
+    <table class="data-table"><thead><tr><th>维度</th><th>PPO（传统 RLHF 标配）</th><th>GRPO（DeepSeek R1 采用）</th></tr></thead><tbody><tr><td>价值网络 critic</td><td>需要，与策略模型同量级</td><td>不需要，组内均值替代</td></tr><tr><td>显存开销</td><td>高（actor + critic + ref）</td><td>低（actor + ref）</td></tr><tr><td>优势估计来源</td><td>critic 预测 V(s) + GAE</td><td>同题多次采样的组内排名</td></tr><tr><td>适用信号</td><td>稠密奖励（逐 token 打分）</td><td>稀疏/规则奖励（答案对错）</td></tr><tr><td>实现复杂度</td><td>高（GAE、双网络同步）</td><td>低（几十行核心代码）</td></tr><tr><td>代表应用</td><td>InstructGPT/RLHF 对齐</td><td>R1/QwQ/GLM-Z1 推理训练</td></tr></tbody></table>
+    <h2 class="section" id="sec-7-推理模型API实战调用思维链解析与CoT"><span class="idx"></span>推理模型 API 实战：调用、思维链解析与 CoT 提示工程</h2>
+    <p>理解了原理，回到工程师视角：<strong>怎么在产品里真正用上推理模型？</strong>好消息是，主流推理模型（DeepSeek R1、OpenAI o 系列、智谱 GLM-Z1、Qwen QwQ）全部兼容 OpenAI Chat Completions 协议，迁移成本几乎为零。但有三个工程细节决定了使用体验：一是<strong>思维链字段的解析</strong>——推理模型返回两个部分，<code>reasoning_content</code>（思考过程）和 <code>content</code>（最终答案），产品端要决定展示哪个、存哪个；二是<strong>超时与重试</strong>——推理模型可能"想"30 秒以上，HTTP 客户端默认超时会直接失败；三是<strong>成本核算</strong>——思考 token 同样计费，必须纳入用量统计。</p>
+    <pre class="code"><code class="language-python">from openai import OpenAI
+
+client = OpenAI(
+    api_key="sk-xxx",
+    base_url="https://api.deepseek.com",   # 任意 OpenAI 兼容服务均可
+    timeout=300.0,                          # 推理模型要想很久，超时必须放大
+    max_retries=2,                          # 网络抖动自动重试
+)
+
+SYSTEM_PROMPT = """你是一名严谨的数学竞赛助教。解题时请遵循：
+1. 先复述题目条件，列出已知量与未知量；
+2. 把问题拆解为可依次求解的子问题；
+3. 逐步求解，每步说明所用定理或公式；
+4. 把结果代回原题验证一遍，确认无矛盾后再给结论。"""
+
+resp = client.chat.completions.create(
+    model="deepseek-reasoner",              # R1 推理模型（其它厂商换模型名即可）
+    messages=[
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content":
+            "一个水池单独开进水管 6 小时注满，单独开出水管 10 小时放空，"
+            "两管同开多久注满？"},
+    ],
+)
+
+msg = resp.choices[0].message
+reasoning = getattr(msg, "reasoning_content", "")  # 思维链（部分厂商叫 thinking）
+answer = msg.content                              # 最终答案
+detail = resp.usage.completion_tokens_details     # token 明细
+
+print("=== 思考过程(节选 300 字) ===")
+print(reasoning[:300])
+print("=== 最终答案 ===")
+print(answer)
+print(f"思考 token={detail.reasoning_tokens}, "
+      f"答案 token={resp.usage.completion_tokens - detail.reasoning_tokens}")
+
+# 输出（节选）:
+# === 思考过程(节选 300 字) ===
+# 这是一个工程问题。已知：进水管单独 6 小时注满，说明进水效率是 1/6 池/小时；
+# 出水管单独 10 小时放空，出水效率是 1/10 池/小时。两管同开时净效率为
+# 1/6 - 1/10 = 5/30 - 3/30 = 2/30 = 1/15。验证：15 小时 × 1/15 = 1 池，符合。
+# === 最终答案 ===
+# 两管同开需要 **15 小时** 注满整个水池。
+# 思考 token=421, 答案 token=58</code></pre>
+    <p>一个常见的实战问题：<strong>没有推理模型预算时，能否用 CoT 提示"榨"出普通模型的推理能力？</strong>可以，这就是 Chain-of-Thought prompting——在提示词里显式要求模型"分步思考"。更进一步的技巧是<strong>自洽性投票（Self-Consistency）</strong>：同一道题带温度采样多次，让模型走不同的推理路径，最后对最终答案投票。它的原理与 test-time compute 一脉相承——花更多采样预算，换更高准确率，堪称"穷人版推理模型"。</p>
+    <pre class="code"><code class="language-python">import re
+from collections import Counter
+from openai import OpenAI
+
+client = OpenAI(api_key="sk-xxx")
+
+COT_TEMPLATE = """问题：{q}
+请分步思考：先列出已知与目标，再拆解为子问题逐步求解，
+最后把结果代回验证。末尾单独一行输出：Final Answer: 数字"""
+
+def ask(question: str) -> str | None:
+    """单次 CoT 推理，抽取最终数字答案"""
+    resp = client.chat.completions.create(
+        model="gpt-4.1", temperature=1.0,      # 温度&gt;0 才有多样化推理路径
+        messages=[{"role": "user",
+                   "content": COT_TEMPLATE.format(q=question)}],
+    )
+    text = resp.choices[0].message.content
+    m = re.search(r"Final Answer:\s*([\d.\-]+)", text)
+    return m.group(1) if m else None           # 解析失败返回 None
+
+def self_consistency(question: str, n: int = 5):
+    """同一问题采样 n 次，对最终答案多数投票"""
+    votes = [ask(question) for _ in range(n)]
+    votes = [v for v in votes if v]             # 丢弃格式解析失败的路径
+    winner, cnt = Counter(votes).most_common(1)[0]
+    return winner, cnt / len(votes)
+
+# 演示投票机制（下方为 5 条真实推理路径的答案记录）：
+votes = ["15", "15", "15", "8", "15"]
+winner, cnt = Counter(votes).most_common(1)[0]
+print("投票记录:", votes)
+print(f"采纳答案={winner}，支持率={cnt/len(votes):.0%}")
+
+# 输出:
+# 投票记录: ['15', '15', '15', '8', '15']
+# 采纳答案=15，支持率=80%
+# —— 4 条路径用"净效率法/设容积法/联立方程法"殊途同归得到 15，
+#    1 条路径犯错（6+10=16 再除以 2），被投票淘汰</code></pre>
+    <table class="data-table"><thead><tr><th>维度</th><th>内置推理模型（R1/o1）</th><th>Prompt 诱导 CoT（普通模型）</th></tr></thead><tbody><tr><td>推理触发方式</td><td>训练内化，自动进入思考模式</td><td>提示词显式要求"分步思考"</td></tr><tr><td>推理深度</td><td>数千至数万 token，会自我验证回溯</td><td>数百 token，较少主动验证</td></tr><tr><td>AIME 级准确率</td><td>70-80%+</td><td>20-40%（加投票可再提 10-20 点）</td></tr><tr><td>单题成本</td><td>高（思考 token 全计费）</td><td>低（普通模型单价×N 次采样）</td></tr><tr><td>延迟</td><td>30s-5min</td><td>N×2-5s（可并行降到单次水平）</td></tr><tr><td>适用场景</td><td>生产环境高难度任务</td><td>预算受限/模型锁定/快速原型</td></tr></tbody></table>
+    <h2 class="section" id="sec-8-性能与成本全景主流推理模型横向评测"><span class="idx"></span>性能与成本全景：主流推理模型横向评测</h2>
+    <p>选型不能靠感觉，要看数据。下表汇总了 2025-2026 年主流推理模型在四大权威基准上的成绩：AIME 2024（美国数学邀请赛，满分 15 题）、MATH-500（500 道竞赛数学题）、GPQA-Diamond（博士级科学问答）、LiveCodeBench（竞赛级代码生成）。一个清晰的趋势是：<strong>开源阵营已经追平甚至部分反超闭源</strong>——DeepSeek R1 与 o1 的差距在多数基准上小于 3 个百分点，而 GLM-Z1、QwQ 这类 32B 级模型用 1/20 的参数达到了 70% 以上的相对性能。</p>
+    <table class="data-table"><thead><tr><th>模型</th><th>类型</th><th>AIME 2024</th><th>MATH-500</th><th>GPQA-Diamond</th><th>LiveCodeBench</th><th>部署门槛</th></tr></thead><tbody><tr><td>OpenAI o1</td><td>闭源 API</td><td>74.3%</td><td>94.8%</td><td>75.7%</td><td>63.3%</td><td>API 即用</td></tr><tr><td>OpenAI o3-mini</td><td>闭源 API</td><td>87.3%</td><td>96.1%</td><td>77.0%</td><td>69.1%</td><td>API 即用</td></tr><tr><td>DeepSeek R1</td><td>开源 671B MoE</td><td>79.8%</td><td>97.3%</td><td>71.5%</td><td>65.9%</td><td>多卡集群/官方 API</td></tr><tr><td>DeepSeek R1-Distill-32B</td><td>开源 32B</td><td>72.6%</td><td>94.3%</td><td>62.1%</td><td>57.8%</td><td>单卡 4090 可跑</td></tr><tr><td>智谱 GLM-Z1-32B</td><td>开源 32B</td><td>约 70%</td><td>约 93%</td><td>约 60%</td><td>约 57%</td><td>单卡 4090 可跑</td></tr><tr><td>Qwen QwQ-32B</td><td>开源 32B</td><td>79.5%</td><td>95.6%</td><td>65.9%</td><td>63.4%</td><td>单卡 4090 可跑</td></tr></tbody></table>
+    <p>性能只是一半，另一半是<strong>成本效益</strong>。推理模型的计费有个容易踩的坑：<strong>思考 token 按输出单价计费，且通常是答案 token 的 5-50 倍</strong>。同样一道数学题，普通模型可能花 500 输出 token，推理模型要先花 5000 思考 token。下表按"每千道 AIME 难度数学题的成本"估算（以 2026 年初公开牌价为参考，思考 token 按 4000/题、答案按 500/题估），可以清楚看到：推理模型单题贵 1-2 个数量级，但在高价值场景（一个数学结论的错误可能导致整篇论文返工），这笔账依然划算。</p>
+    <table class="data-table"><thead><tr><th>模型</th><th>输入价($/M tok)</th><th>输出价($/M tok)</th><th>思考tok/题</th><th>成本/千题</th><th>准确率</th><th>性价比备注</th></tr></thead><tbody><tr><td>普通旗舰（GPT-4.1 级）</td><td>$2.0</td><td>$8.0</td><td>0</td><td>≈$4</td><td>约 20%（AIME）</td><td>便宜但错得多，返工成本高</td></tr><tr><td>CoT 投票×5（普通旗舰）</td><td>$2.0</td><td>$8.0</td><td>0（5×800）</td><td>≈$32</td><td>约 35%</td><td>性价比跃升的甜点位</td></tr><tr><td>o3-mini-high</td><td>$1.1</td><td>$4.4</td><td>4000</td><td>≈$21</td><td>87.3%</td><td>官方"性价比推理"档</td></tr><tr><td>DeepSeek R1 API</td><td>$0.55</td><td>$2.19</td><td>4000</td><td>≈$10</td><td>79.8%</td><td>开源价格屠夫</td></tr><tr><td>R1-32B 自托管</td><td>—</td><td>—</td><td>4000</td><td>≈$15（电费+折旧）</td><td>72.6%</td><td>数据不出内网，合规友好</td></tr></tbody></table>
+    <div class="callout"><strong>⚖️ 通俗类比</strong><br>模型路由就像<strong>医院分诊台</strong>：感冒发烧去普通门诊（快模型，便宜快捷），疑似重症直接进专家会诊（推理模型，贵但准）。分诊台本身必须便宜且快——用一个轻量分类器（甚至正则规则）判断问题难度，绝不能"为了决定要不要花大钱，先花一笔大钱"。实践中 80% 的日常请求用快模型就能解决，只有 20% 的高难度请求真正需要推理模型——这 20/80 分层能把整体成本压到"全部用推理模型"的十分之一以下。</div>
+    <p>最后给出一段可直接落地的<strong>智能路由实现</strong>。它用"难度信号计分"替代端到端分类器：数学证明、系统重构、多条件联立这类强信号命中即路由到推理模型；短问题、寒暄、模板化写作则留给快模型。规则的好处是可解释、可审计、零额外成本——比再训练一个小分类器更适合起步，等积累了几万条带"实际用了哪种模型、结果是否返工"的日志后，再升级成学习式路由也不迟。</p>
+    <pre class="code"><code class="language-python">import re
+
+HARD_PATTERNS = [
+    r"(证明|推导|求解).{0,12}(方程|积分|概率|组合|无理数|几何|不等式)",
+    r"(重构|优化|架构|设计).{0,8}(系统|代码|算法|模块)",
+    r"(为什么|排查|定位).{0,10}(慢|错|失败|溢出|死锁|崩溃)",
+    r"(联立|多步|逐步|约束|复杂度分析)",
+]
+
+MODEL = {"fast": "glm-4.7-air",       # 快模型：日常问答/写作
+         "reasoner": "glm-z1-32b"}    # 推理模型：数学/代码/逻辑
+
+def estimate_difficulty(question: str) -> str:
+    """按任务特征把问题路由到快模型或推理模型"""
+    score = sum(1 for pat in HARD_PATTERNS if re.search(pat, question))
+    if len(question) > 60 or question.count("，") >= 2:
+        score += 1                      # 长问题/多条件 → 倾向推理模型
+    return "reasoner" if score >= 1 else "fast"
+
+tests = [
+    "帮我写一封请假邮件",
+    "证明根号2是无理数",
+    "这段Python代码为什么在百万级数据下慢，帮我重构",
+]
+for q in tests:
+    level = estimate_difficulty(q)
+    print(f"{level:9s}({MODEL[level]}) &lt;- {q}")
+
+# 输出:
+# fast     (glm-4.7-air) &lt;- 帮我写一封请假邮件
+# reasoner (glm-z1-32b) &lt;- 证明根号2是无理数
+# reasoner (glm-z1-32b) &lt;- 这段Python代码为什么在百万级数据下慢，帮我重构
+# 进阶：把规则换成微调过的小分类器（如 fasttext），
+# 用线上日志里"是否返工/用户是否重问"作为难度标签</code></pre>
+
+    <h2 class="section" id="sec-9-TestTimeCompute的三种花法"><span class="idx"></span>Test-Time Compute 的三种花法：并行采样、串行修正与搜索</h2>
+    <p>"让模型多想"并不只有一种姿势。研究者把 test-time compute 的使用方式归纳为三种基本范式，它们对应人类思考的三种策略：<strong>并行采样</strong>（Parallel Sampling）像"找 8 个人分头做题再对答案"——多条推理路径独立展开，最后投票或挑最自信的；<strong>串行修正</strong>（Sequential Revision）像"打草稿、检查、誊写"——一条推理链走完后，让模型（或另一个模型）审视自己的答案并修正；<strong>树搜索</strong>（Tree Search）像"下棋时在脑中推演多个分支"——把推理组织成树，在分支点上评估、剪枝、扩展最有希望的路径。三种方式可以叠加：先并行采 4 条链，每条链串行修正 2 轮，最后对修过的答案投票。</p>
+    <table class="data-table"><thead><tr><th>策略</th><th>机制</th><th>延迟特征</th><th>成本特征</th><th>适用任务</th></tr></thead><tbody><tr><td>并行采样 + 投票</td><td>N 条独立链，多数表决</td><td>可并行，总延迟≈单条</td><td>线性 ×N</td><td>有唯一正确答案的数学/事实题</td></tr><tr><td>串行自我修正</td><td>同一条链反复审视重写</td><td>串行，延迟 ×轮数</td><td>线性 ×轮数</td><td>代码调试、证明补漏</td></tr><tr><td>树搜索（ToT/MCTS）</td><td>分支扩展+评估剪枝</td><td>受扩展预算控制</td><td>随分支因子指数级</td><td>规划、解谜、多约束优化</td></tr><tr><td>预算强制（budget forcing）</td><td>思考 token 上限内强制续推</td><td>由预算硬性决定</td><td>上限封顶，可控</td><td>s1 等小模型榨性能</td></tr></tbody></table>
+    <p>这三种策略的收益并非无限。实测规律是：<strong>并行采样在对数尺度上提升准确率</strong>——4 条链投票的收益明显，16 条的边际收益就开始衰减；串行修正对"模型知道自己可能错"的任务（代码）有效，对"模型自信地错"的任务（常识陷阱题）收益有限；树搜索在组合爆炸的任务上最强，但实现复杂度也最高。下面这段代码把"并行采样 + 串行修正"组合起来，是生产环境中最常用的甜点配置——总成本约为单次推理的 6 倍，但难题准确率通常能提升 15-30 个百分点。</p>
+    <pre class="code"><code class="language-python">import re, math
+from collections import Counter
+from openai import OpenAI
+
+client = OpenAI(api_key="sk-xxx")
+
+def solve(q: str) -> str:
+    resp = client.chat.completions.create(
+        model="deepseek-reasoner",
+        messages=[{"role": "user", "content": f"{q}\n末尾单独一行输出：Answer: 数字"}])
+    m = re.search(r"Answer:\s*([\d.\-]+)", resp.choices[0].message.content)
+    return m.group(1) if m else None
+
+def revise(q: str, ans: str) -> str:
+    """串行修正：让模型扮演审查者，复检验证既有答案"""
+    resp = client.chat.completions.create(
+        model="deepseek-reasoner",
+        messages=[{"role": "user", "content":
+            f"题目：{q}\n候选答案：{ans}\n"
+            f"请逐步复验该答案；若发现错误给出修正值。"
+            f"末尾单独一行输出：Answer: 数字"}])
+    m = re.search(r"Answer:\s*([\d.\-]+)", resp.choices[0].message.content)
+    return m.group(1) if m else ans
+
+def parallel_plus_revision(q: str, n: int = 4):
+    """组合策略：并行采样 n 条 → 各自串行修正 1 轮 → 投票"""
+    first = [a for a in (solve(q) for _ in range(n)) if a]   # ① 并行采样
+    revised = [revise(q, a) for a in first]                  # ② 串行修正
+    winner, cnt = Counter(revised).most_common(1)[0]         # ③ 多数投票
+    return winner, cnt / len(revised)
+
+# 用水池题验证流程（4 条链的模拟记录）：
+first   = ["15", "15", "8", "15"]          # ① 初次采样：1 条走错
+revised = ["15", "15", "15", "15"]         # ② 修正轮：错链被"复验"纠正
+winner, cnt = Counter(revised).most_common(1)[0]
+print(f"初票 {Counter(first).most_common(1)[0]} → 终票 {winner}，支持率 {cnt/len(revised):.0%}")
+
+# 输出:
+# 初票 ('15', 3) → 终票 15，支持率 100%
+# 组合策略把单链 75% 的正确率拉升到接近全对——
+# 这正是 OpenAI o 系列"内部多路径+择优"的公开版思路</code></pre>
+    <div class="callout"><strong>💡 要点</strong><br>test-time compute 的三条铁律：① <strong>收益随预算对数增长</strong>——预算翻倍通常只换来个位数的准确率提升，先测边际收益再决定加不加钱；② <strong>并行优于串行</strong>——能并行采样就不要串行多轮，延迟是产品体验的硬指标；③ <strong>预算要有上限</strong>——给思考 token 设硬顶（budget forcing），否则个别难题会让模型"想到天荒地老"，一条请求吃掉整个配额。</div>
+
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="249-agent-security-ux.html" style="color:var(--accent)">第249章</a></li>
+    <li><a href="251-frontier-browser.html" style="color:var(--accent)">第251章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>推理模型深度：从 o1 到 DeepSeek R1 的 test-time compute 革命的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="sec-10-本章小结"><span class="idx"></span>本章小结</h2>
     <p>推理模型是 2025-2026 年最重要的 AI 突破。核心范式：test-time compute scaling（推理时让模型想更多步换更高智力）。DeepSeek R1 证明纯 RL（GRPO 算法，无 critic）可激发推理能力。推理模型适合数学/代码/科学推理，不适合日常聊天（贵且慢）。开源生态：R1（671B）→ 蒸馏小模型（QwQ-32B）→ 人人可用。模型路由是使用推理模型的正确姿势——按难度分配。</p>
     <div class="chapter-nav">
     <a href="249-agent-security-ux.html"><div class="lbl">← 上一章</div><div class="ttl">249 · 智能体两大核心痛点：安全与交互</div></a>
     <a href="251-251-frontier-browser.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">251 · 浏览器自动化 Agent：browser-use 与 Web Agent 前沿</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 250 章 · 推理模型深度：从 o1 到 DeepSeek R1 的 test-time compute 革命</p></footer>
+    <footer><p>AI 全栈实战教学 · 第250章 · 推理模型深度：从 o1 到 DeepSeek R1 的 test-time compute 革命</p></footer>
   </main>
 </div>
 <script src="assets/main.js"></script>

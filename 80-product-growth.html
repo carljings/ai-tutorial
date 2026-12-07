@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 产品运营与增长 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 产品运营与增长",
+  "description": "AI 产品运营与增长——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="growth-fundamentals"><span class="idx">★</span> 一、AI 产品增长的特殊性</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="growth-fundamentals"><span class="idx">★</span> 一、AI 产品增长的特殊性</h2>
     <p>AI 产品的增长和传统互联网产品有共性（都要拉新、促活、留存），但也有特殊性：<strong>AI 产品的价值是渐进式展现的</strong>。用户第一次用可能觉得惊艳，但如果没形成习惯，很快就会遗忘。所以 AI 产品的增长核心是「让用户把 AI 融入日常工作流」。</p>
     <pre><code class="language-python"># AI 产品的增长模型
 ai_growth_model = {
@@ -425,7 +441,8 @@ retention_strategies = {
     - 使用量可视化（"本周已节省 X 小时"）
     - 社区互动（让用户看到其他人的用法）
     """,
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="ab-testing"><span class="idx">★</span> 三、A/B 测试：用数据做决策</h2>
     <p>A/B 测试是数据驱动决策的核心工具。不要靠直觉判断哪个方案好——让真实用户的数据告诉你。但 AI 产品的 A/B 测试比传统产品复杂，因为输出质量本身是模糊的。</p>
@@ -476,7 +493,8 @@ test_scenarios = [
         "指标": "Day 7 留存率",
         "注意": "给新功能足够的曝光时间再评估",
     },
-]</code></pre>
+]
+# 输出: 无直接输出（仅定义了 类 ABTestFramework 和 函数 design_test/calculate_sample_size，需调用后才产生结果）</code></pre>
 
     <h3 class="section">3.2 A/B 测试结果分析 SQL</h3>
     <pre><code class="language-sql">-- A/B 测试结果分析
@@ -607,7 +625,8 @@ growth_loops = {
     体验更好 → 吸引更多用户 → ...
     关键：合规地利用用户数据改善个性化
     """,
-}</code></pre>
+}
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="deep80"><span class="idx">深</span> AI 产品的增长与留存：数据驱动决策</h2>
 
@@ -616,7 +635,7 @@ growth_loops = {
     <h3>AI 产品的核心增长指标</h3>
     <p>除了常规的 DAU/留存，AI 产品要盯几个<strong>质量相关的领先指标</strong>，它们比活跃度更早预示留存变化。</p>
 
-    <pre><code>growth_metrics = {
+    <pre><code class="language-python">growth_metrics = {
   "北极星": "周有效使用次数(WAU×次/周)",       # 真实价值创造的代理
   "获客":   {"注册转化率": "访问→注册", "首单激活": "注册→首次有效使用"},
   "激活":   {"首值时刻(TTV)": "多久体验到第一次价值", "引导完成率": ""},
@@ -651,7 +670,7 @@ report()
     <p>AI 产品增长的核心是「质量即增长」，这些问题最关键。</p>
     <h3>Q1：DAU 涨了但留存掉，怎么回事？</h3>
     <p><strong>看质量领先指标</strong>。DAU 涨可能是拉新带来的，但留存掉说明<strong>产品质量出问题</strong>——用户来了留不住。查质量指标：低质率、重试率、赞踩比是否恶化。这些是留存的<strong>领先指标</strong>，比 DAU 更早报警。常见原因：模型升级引入质量回归、用户增长导致输入分布变化（新用户问题模型不擅长）、成本优化牺牲了质量。<strong>解法</strong>：优先修质量（质量是留存的根本），而非继续拉新（拉来也留不住）。<strong>留存才是真增长</strong>，DAU 涨留存掉是「虚假繁荣」。</p>
-    <pre><code># 留存领先指标监控
+    <pre><code class="language-python"># 留存领先指标监控
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -676,7 +695,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="79-debugging-handbook.html" style="color:var(--accent)">第79章</a></li>
+    <li><a href="81-source-code-reading.html" style="color:var(--accent)">第81章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>AI 产品运营与增长的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>运维与检查清单</h3>
     <pre class="code"><code class="language-bash"># AI 项目上线检查清单
 
 # 1. 模型推理服务健康检查

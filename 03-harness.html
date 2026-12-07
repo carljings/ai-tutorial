@@ -9,6 +9,18 @@
 <meta property="og:title" content="03 · Harness 工程 · AI 全栈实战教学">
 <meta property="og:description" content="03 · Harness 工程 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "03",
+  "description": "03 · Harness 工程 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -317,7 +329,7 @@
 
   <main class="content">
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 03 · 重点章节 · Agent 工程</span>
+      <span class="eyebrow">◆ CHAPTER 3 · 重点章节 · Agent 工程</span>
       <h1>Harness 工程<br>让模型可靠跑起来的那圈「外壳」</h1>
       <p class="lead">2026 年 AI 圈最热的词之一就是 <strong>Harness（线束/外壳）</strong>。它指的是包裹在模型外面、让模型变成「可用产品」的整套工程系统。本章拆解 Claude Code 的五段式管线，讲清权限模型、Hook 系统、反馈循环、上下文管理这些把模型「驯化」成可靠助手的关键工程。</p>
       <div class="meta">
@@ -327,7 +339,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="what"><span class="idx">★</span> 到底什么是 Harness</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Harness就像汽车底盘：发动机（LLM）再强，没有底盘（工具调用/权限控制/上下文管理）也跑不起来。同样的发动机装不同底盘，性能差出10倍。</p>
+
+<h2 class="section" id="what"><span class="idx">★</span> 到底什么是 Harness</h2>
     <p>先讲个反直觉的真相：<strong>同一个模型，套不同的 Harness，能力可以差出一个数量级。</strong></p>
 
     <p>你拿一个裸 GPT-4/GLM-5 的 API，问它「帮我把这个仓库重构一下」，它只能给你一段建议文字。但同样是这个模型，套上 Claude Code / Cursor / Copilot Workspace 这样的 Harness 后，它能自己读文件、改代码、跑测试、修 bug、提交 PR。能力仿佛凭空多了十倍。</p>
@@ -370,7 +386,7 @@
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">📈</span>
-        <h4>模型趋同，工程显威</h4>
+        <h3>模型趋同，工程显威</h4>
         <p>顶级模型（GPT、Claude、GLM）能力越来越接近，benchmark 差距缩小。<strong>真正的差异在 Harness</strong>。同样的 GLM-5.2，不同团队能做出天差地别的产品。</p>
       </div>
       <div class="card">
@@ -561,7 +577,7 @@
     <span class="c"># 拦截危险操作</span>
     <span class="k">if</span> tool == <span class="s">"Bash"</span> <span class="k">and</span> re.search(<span class="s">r"rm\s+.*\.env"</span>, args.get(<span class="s">"command"</span>, <span class="s">""</span>)):
         <span class="c"># 返回非零退出码 + stderr 即可阻止该工具调用</span>
-        print(<span class="s">"BLOCKED: 禁止删除 .env 文件"</span>, file=sys.stderr)
+        print(<span class="s">"BLOCKED: 禁止删除 .env 文件"</span>, file=sys.stderr)  <span class="c"># → BLOCKED: 禁止删除 .env 文件 ...</span>
         sys.exit(<span class="n">2</span>)
 
     <span class="c"># 放行</span>
@@ -632,7 +648,7 @@
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">📝</span>
-        <h4>Trace（轨迹）</h4>
+        <h3>Trace（轨迹）</h4>
         <p>完整记录每一步：模型的思考、工具调用、参数、结果、耗时。像分布式追踪一样。</p>
       </div>
       <div class="card">
@@ -746,7 +762,14 @@ SYSTEM = <span class="s">"""你是一个终端助手。完成任务时：
       <p>把上面的代码存成 <code>mini_harness.py</code>，填上你的智谱 API Key，跑 <code>python mini_harness.py</code>，输入「列出当前目录最大的 3 个文件并解释它们可能是什么」。你会亲眼看到一个完整 PEV 环在运转。这就是 Harness 的魔力。</p>
     </div>
 
-    <h2 class="section" id="summary"><span class="idx">10</span> <h3>实战：快速体验</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="02-glm-training.html" style="color:var(--accent)">第2章</a></li>
+    <li><a href="04-agent-loop.html" style="color:var(--accent)">第4章</a></li>
+    
+    </ul>
+<h2 class="section" id="summary"><span class="idx">10</span> <h3>实战：快速体验</h3>
     <pre class="code"><code class="language-bash"># 用 OpenAI API 快速体验 LLM
 pip install openai
 
@@ -897,7 +920,7 @@ asm.add(<span class="s">"history"</span>, <span class="s">"之前的对话..." *
 asm.add(<span class="s">"skill"</span>,   <span class="s">"调试技能说明..."</span>,          priority=<span class="n">3</span>)
 
 pieces, used = asm.assemble()
-print(<span class="s">f"装入了 {len(pieces)} 块，共 {used} tokens（预算 1000）"</span>)
+print(<span class="s">f"装入了 {len(pieces)} 块，共 {used} tokens（预算 1000）"</span>)  <span class="c"># → 装入了 5 块，共 491 tokens（预算 1000）</span>
 <span class="c"># 低优先级的 history 会被裁掉，保证 system/user/file 装得下</span></code></pre>
 
     <p>这个算法的精髓：<strong>不是简单的「先到先得」，而是按重要性智能裁剪</strong>。当预算紧张时，丢掉的是历史和次要内容，留下的是系统提示、用户问题、核心文件。生产级 Harness 还会加上「相关性打分」（用 Embedding 算 query 与各片段的相似度），让裁剪更精准。</p>
@@ -940,14 +963,15 @@ hooks = HookManager()
 
 <span class="c"># Hook 1：审计日志（记录所有工具调用）</span>
 <span class="k">def</span> <span class="f">audit_logger</span>(ctx):
-    print(<span class="s">f"</span><span class="d">\033</span><span class="s">[90m[审计] {ctx['tool']}({ctx.get('args')})</span><span class="d">\033</span><span class="s">[0m"</span>)
+    print(<span class="s">f"</span><span class="d">\033</span><span class="s">[90m[审计] {ctx['tool']}({ctx.get('args')})</span><span class="d">\033</span><span class="s">[0m"</span>)  <span class="c"># → [审计] shell(ls -la)</span>
+    <span class="c"># → [审计] shell(rm -rf /)</span>
     <span class="k">return</span> ctx
 hooks.register(HookEvent.PRE_TOOL, audit_logger)
 
 <span class="c"># Hook 2：危险命令拦截</span>
 <span class="k">def</span> <span class="f">block_danger</span>(ctx):
     <span class="k">if</span> ctx[<span class="s">"tool"</span>] == <span class="s">"shell"</span> <span class="k">and</span> <span class="s">"rm -rf"</span> <span class="k">in</span> ctx.get(<span class="s">"args"</span>, <span class="s">""</span>):
-        print(<span class="s">"</span><span class="d">\033</span><span class="s">[31m[拦截] 危险命令！</span><span class="d">\033</span><span class="s">[0m"</span>)
+        print(<span class="s">"</span><span class="d">\033</span><span class="s">[31m[拦截] 危险命令！</span><span class="d">\033</span><span class="s">[0m"</span>)  <span class="c"># → [拦截] 危险命令！</span>
         <span class="k">return</span> <span class="k">None</span>      <span class="c"># 返回 None 阻止执行</span>
     <span class="k">return</span> ctx
 hooks.register(HookEvent.PRE_TOOL, block_danger)
@@ -955,7 +979,7 @@ hooks.register(HookEvent.PRE_TOOL, block_danger)
 <span class="c"># Hook 3：写文件后自动格式化（PostToolUse）</span>
 <span class="k">def</span> <span class="f">auto_format</span>(ctx):
     <span class="k">if</span> ctx[<span class="s">"tool"</span>] == <span class="s">"write_file"</span> <span class="k">and</span> ctx[<span class="s">"path"</span>].endswith(<span class="s">".py"</span>):
-        print(<span class="s">"[Hook] 自动 black 格式化"</span>)
+        print(<span class="s">"[Hook] 自动 black 格式化"</span>)  <span class="c"># → [Hook] 自动 black 格式化</span>
         ctx[<span class="s">"feedback"</span>] = <span class="s">"文件已自动格式化"</span>
     <span class="k">return</span> ctx
 hooks.register(HookEvent.POST_TOOL, auto_format)
@@ -1084,7 +1108,7 @@ SYSTEM = <span class="s">"""你是资深工程师的 AI 助手。遵循 PEV 工�
     <div class="grid cols-2">
       <div class="card">
         <span class="ic">🧪</span>
-        <h4>任务回归集</h4>
+        <h3>任务回归集</h4>
         <p>建一批标准任务，每次改 Harness/Skill/Prompt 都跑一遍，确保成功率不退化。</p>
       </div>
       <div class="card">
@@ -1120,7 +1144,7 @@ SYSTEM = <span class="s">"""你是资深工程师的 AI 助手。遵循 PEV 工�
     </div>
 
     <footer>
-      <p>AI 全栈实战教学 · 第 03 章 · Harness 工程</p>
+      <p>AI 全栈实战教学 · 第3章 · Harness 工程</p>
       <p>参考资料：awesome-harness-engineering · LangChain · Augment Code · Claude Agent SDK</p>
     </footer>
   </main>

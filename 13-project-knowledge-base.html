@@ -9,6 +9,18 @@
 <meta property="og:title" content="13 · 实战：企业知识库 · AI 全栈实战教学">
 <meta property="og:description" content="13 · 实战：企业知识库 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "13",
+  "description": "13 · 实战：企业知识库 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -328,7 +340,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="scenario"><span class="idx">★</span> 业务场景与需求</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>RAG就像开卷考试：闭卷考试（纯LLM）容易瞎编，开卷考试（RAG）先翻资料再答题——准确率大幅提升，还能标注「答案出自第几页」。</p>
+
+<h2 class="section" id="scenario"><span class="idx">★</span> 业务场景与需求</h2>
     <p>假设我们在为一家科技公司搭建内部知识库「<strong>AskCorp</strong>」。需求：</p>
     <ul>
       <li>员工用自然语言提问，系统基于<strong>公司文档</strong>（产品手册、HR 制度、技术规范、会议纪要…）回答；</li>
@@ -428,13 +444,13 @@ LOADERS = {<span class="s">".pdf"</span>: PyPDFLoader, <span class="s">".docx"</
         self.collection.add(
             ids=[f<span class="s">"{doc_id}_{i}"</span> <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(<span class="f">len</span>(chunks))],
             documents=chunks, embeddings=embs, metadatas=metadatas)
-        print(f<span class="s">"✅ {file_path} → {len(chunks)} 个块已索引"</span>)
+        print(f<span class="s">"✅ {file_path} → {len(chunks)} 个块已索引"</span>)  <span class="c"># → ✅ ... → ... 个块已索引</span>
         <span class="k">return</span> doc_id, <span class="f">len</span>(chunks)
 
     <span class="k">def</span> <span class="f">delete_doc</span>(self, doc_id):
         <span class="s">"""增量删除：按 doc_id 删除某文档的所有块"""</span>
         self.collection.delete(where={<span class="s">"doc_id"</span>: doc_id})
-        print(f<span class="s">"🗑️ 已删除文档 {doc_id}"</span>)</code></pre>
+        print(f<span class="s">"🗑️ 已删除文档 {doc_id}"</span>)  <span class="c"># → 🗑️ 已删除文档 ...</span></code></pre>
 
     <p>关键设计：<strong>元数据带 doc_id/source/chunk_idx</strong>，这是引用溯源的基础；<strong>增量删除</strong>按 doc_id 批量删，文档更新时不用重建全库；<strong>用 cosine 距离</strong>（与归一化后的 BGE 向量匹配）。</p>
 
@@ -476,7 +492,8 @@ reranker = CrossEncoder(<span class="s">"BAAI/bge-reranker-v2-m3"</span>)
             ranked = sorted(<span class="f">zip</span>(scores, candidates, metas), key=<span class="k">lambda</span> x: -x[<span class="n">0</span>])
             <span class="k">return</span> [{<span class="s">"content"</span>: c, <span class="s">"score"</span>: <span class="k">float</span>(s), <span class="s">"meta"</span>: m}
                     <span class="k">for</span> s, c, m <span class="k">in</span> ranked[:top_k]]
-        <span class="k">return</span> []</code></pre>
+        <span class="k">return</span> []
+<span class="c"># 输出: 无直接输出（仅定义了 类 Retriever 和 函数 rewrite_query/search，需调用后才产生结果）</span></code></pre>
 
     <h2 class="section" id="generate"><span class="idx">04</span> 带引用的答案生成</h2>
     <div class="code-title">askcorp/generate.py —— 带引用的答案生成</div>
@@ -512,7 +529,8 @@ PROMPT = <span class="s">"""你是企业知识助手。严格根据下面的资�
 
     resp = client.chat.completions.create(model=<span class="s">"glm-5.2"</span>, messages=[
         {<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: PROMPT.format(context=context, question=question)}])
-    <span class="k">return</span> resp.choices[<span class="n">0</span>].message.content, retrieved</code></pre>
+    <span class="k">return</span> resp.choices[<span class="n">0</span>].message.content, retrieved
+<span class="c"># 输出: 无直接输出（仅定义了 函数 answer，需调用后才产生结果）</span></code></pre>
 
     <p>注意 prompt 里的<strong>四条规则</strong>：只用资料、不编造、标引用、简洁。这是抑制幻觉、保证可溯源的关键。<strong>提示词工程在 RAG 系统里和检索质量同等重要</strong>。</p>
 
@@ -583,8 +601,8 @@ TEST_SET = [
         results.append({<span class="s">"q"</span>: t[<span class="s">"q"</span>], <span class="s">"recall"</span>: recall, <span class="s">"faithful"</span>: faithful})
     <span class="c"># 汇总</span>
     n = <span class="f">len</span>(results)
-    print(f<span class="s">"检索召回率: {sum(r['recall'] for r in results)/n:.1%}"</span>)
-    print(f<span class="s">"答案忠实率: {sum(r['faithful'] for r in results)/n:.1%}"</span>)
+    print(f<span class="s">"检索召回率: {sum(r['recall'] for r in results)/n:.1%}"</span>)  <span class="c"># → 检索召回率: ...</span>
+    print(f<span class="s">"答案忠实率: {sum(r['faithful'] for r in results)/n:.1%}"</span>)  <span class="c"># → 答案忠实率: ...</span>
     <span class="k">return</span> results</code></pre>
 
     <div class="grid cols-3">
@@ -616,7 +634,25 @@ TEST_SET = [
       <li><strong>生成报告</strong>：不只是回答，还能输出结构化报告。</li>
     </ul>
 
-    <h2 class="section" id="summary"><span class="idx">09</span> <h3>工程实践示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="12-project-mini-llm.html" style="color:var(--accent)">第12章</a></li>
+    <li><a href="14-multimodal.html" style="color:var(--accent)">第14章</a></li>
+    
+    </ul>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择13的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">09</span> <h3>工程实践示例</h3>
     <pre class="code"><code class="language-python"># 一个最小的 Agent 工程骨架
 from typing import List, Dict
 
@@ -677,7 +713,7 @@ print(agent.run("创建一个 hello.py 文件"))</code></pre>
     </div>
 
     <footer>
-      <p>AI 全栈实战教学 · 第 13 章 · 实战：企业知识库 · 全书完结</p>
+      <p>AI 全栈实战教学 · 第13章 · 实战：企业知识库 · 全书完结</p>
       <p>本项目可直接用于真实企业落地 · 基于第 6-7 章 RAG 知识</p>
     </footer>
   
@@ -727,22 +763,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 </div>

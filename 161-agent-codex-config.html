@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Codex 配置：config.toml 全解 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Codex 配置：config.toml 全解",
+  "description": "Codex 配置：config.toml 全解——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 45 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 161 · Agent 源码深挖系列</span>
       <h1>Codex 配置系统<br>config.toml 与 profiles 的分层覆盖</h1>
       <p class="lead">一个复杂的 Agent 有太多可调参数：用什么模型、沙箱多严格、哪些命令自动批准、context 压缩到什么比例。如果这些全靠命令行参数传，命令会冗长到没法读。Codex 用 TOML 配置文件 + profiles 机制解决了这个问题——把配置写成文件，用命名 profile 切换场景，支持全局/项目/参数三层覆盖。本章我们拆解这套配置系统的设计。</p>
       <div class="meta">
@@ -323,7 +335,11 @@
     </section>
 
     
-    <h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+<h2 class="section" id="deep-five"><span class="idx">★</span> 五个深度问答</h2>
     
     <h3>Q1: 这个工具的核心设计决策是什么？为什么这么选？</h3>
     <p>每个Agent工具都有一个"灵魂设计决策"。OpenCode的灵魂是"配置即代码"——所有行为（权限、工具、技能）都通过声明式配置定义。Codex的灵魂是"安全第一"——Rust内核+双层沙箱+Guardian审批。Aider的灵魂是"Git原生"——每次修改自动commit，diff格式编辑。Continue的灵魂是"双模式"——autocomplete和chat共享同一套模型配置但走不同的推理路径。理解灵魂决策，就理解了整个工具的架构方向。</p>
@@ -357,7 +373,8 @@ class BudgetGuard:
 
 guard = BudgetGuard(daily_limit=500_000)
 model, tokens = guard.check_and_deduct(8000, "glm-5")
-    </code></pre>
+    
+# 输出: 无直接输出（仅定义了 类 BudgetGuard 和 函数 check_and_deduct，需调用后才产生结果）</code></pre>
     
     <h3>Q3: 与竞品相比，优势和劣势分别是什么？</h3>
     <p>客观对比是选型的关键。以Agent工具为例：Claude Code在推理深度上最强但只支持Anthropic模型；Cursor在IDE集成上最好但是闭源且价格高；OpenCode在开放性和可定制性上最优但文档不如商业产品；Codex在安全性上最严格但配置复杂。选型时先确定你的第一优先级（安全/体验/开放/成本），再匹配工具。</p>
@@ -372,7 +389,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
     </table>
     
     <h3>Q4: 有哪些常见的错误用法和踩坑经验？</h3>
-    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进context window，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
+    <p>五个常见坑：(1)<strong>过度信任Agent输出</strong>——Agent会"自信地犯错"，生产中必须有人审核。(2)<strong>忽略token成本</strong>——一个复杂任务可能消耗50K+token，不控制成本很快烧光预算。(3)<strong>上下文管理不当</strong>——把所有历史都塞进上下文窗口，导致重要信息被"稀释"。应该用摘要+检索策略。(4)<strong>错误处理缺失</strong>——工具调用失败后Agent可能进入异常状态，必须有try-catch+重试+降级。(5)<strong>安全边界模糊</strong>——给Agent过大的权限（如root执行），一次prompt injection就可能导致数据泄露。</p>
     
     <h3>Q5: 未来的演进方向是什么？</h3>
     <p>Agent工具的三个演进趋势：(1)<strong>多模态Agent</strong>——不只处理文本，还能理解截图、UI布局、视频流（如Computer Use）。(2)<strong>长时自治Agent</strong>——从"完成单轮任务"到"持续运行、自我管理、定期报告"（如 Devin 的自主开发模式）。(3)<strong>Agent协作网络</strong>——多个专业化Agent通过A2A协议协作，每个Agent负责自己擅长的领域（前端/后端/测试/部署），像人类团队一样分工。</p>
@@ -382,7 +399,7 @@ model, tokens = guard.check_and_deduct(8000, "glm-5")
 </td><td>核心概念与实现</td><td>★★★★</td></tr>
           
     </table>
-    <p>Codex 选 TOML 而非 JSON 或 YAML 作为配置格式。这个选择有几个理由。第一，<strong>TOML 的注释友好</strong>——配置文件里大量需要解释「这个选项是什么意思」，TOML 用 <code>#</code> 注释，可以紧贴每一行；JSON 不支持注释；YAML 的注释虽然支持但语法古怪。第二，<strong>TOML 的类型清晰</strong>——字符串、数字、布尔、数组的写法一目了然，不像 YAML 有隐式类型转换的坑（<code>yes</code> 被解析成布尔 true）。第三，<strong>Rust 生态对 TOML 支持极好</strong>——Cargo 本身就用 TOML，serde + toml crate 是标配，解析和序列化几乎零成本。</p>
+    <p>Codex 选 TOML 而非 JSON 或 YAML 作为配置格式。这个选择有几个理由。第一，<strong>TOML 的注释友好</strong>——配置文件里大量需要解释「这个选项是什么意思」，TOML 用 <code>#</code></pre> 注释，可以紧贴每一行；JSON 不支持注释；YAML 的注释虽然支持但语法古怪。第二，<strong>TOML 的类型清晰</strong>——字符串、数字、布尔、数组的写法一目了然，不像 YAML 有隐式类型转换的坑（<code>yes</code> 被解析成布尔 true）。第三，<strong>Rust 生态对 TOML 支持极好</strong>——Cargo 本身就用 TOML，serde + toml crate 是标配，解析和序列化几乎零成本。</p>
     <pre><code class="language-toml"># config.toml 示例
 # 用户级配置，放在 ~/.config/codex/config.toml
 
@@ -607,7 +624,7 @@ tools.timeout = 60
         <tr><td>环境变量</td><td>高</td><td>动态/秘密</td><td>API_KEY</td></tr>
         <tr><td>命令行参数</td><td>最高</td><td>临时覆盖</td><td>--no-sandbox</td></tr>
       </tbody>
-    </table>
+    
 
     <h2 class="section" id="deep-config-pitfall"><span class="idx">D2</span> 生产避坑：配置管理的常见坑</h2>
     <div class="callout warn">
@@ -655,7 +672,17 @@ class AgentLoop:
 
 # OpenCode/Claude Code/Codex 的核心都是这个循环
 # 区别在于：工具集、权限模型、上下文管理、错误恢复
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="160-agent-codex-guardian.html" style="color:var(--accent)">第160章</a></li>
+    <li><a href="162-agent-aider-edit-formats.html" style="color:var(--accent)">第162章</a></li>
+    
+    </ul>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <p>Codex 的配置系统是「强大而不混乱」的典范。要点回顾：</p>
     <ul>
       <li><strong>TOML</strong>：注释友好、类型清晰、Rust 生态支持好，优于 JSON/YAML。</li>

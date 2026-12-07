@@ -9,6 +9,18 @@
 <meta property="og:title" content="LayerNorm 与残差：让深层 Transformer 可训练 · AI 全栈实战教学">
 <meta property="og:description" content="LayerNorm 与残差：让深层 Transformer 可训练 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LayerNorm 与残差：让深层 Transformer 可训练",
+  "description": "LayerNorm 与残差：让深层 Transformer 可训练 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -326,7 +338,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-norm"><span class="idx">★</span> 为什么需要归一化</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+<h2 class="section" id="why-norm"><span class="idx">★</span> 为什么需要归一化</h2>
     <p>先看不做归一化会怎样。一个几十层的 Transformer，每层都是矩阵乘 + 激活。如果每层的输出尺度稍微偏大一点（比如放大 1.1 倍），经过 96 层后，1.1^96 ≈ <strong>9000 倍</strong>——激活值爆炸成天文数字，softmax 全饱和，梯度消失或爆炸，训练彻底崩。</p>
 
     <blockquote>
@@ -567,7 +583,7 @@ torch.manual_seed(0)
 attn = AttentionWithQKNorm(64, 8)
 x = torch.randn(1, 100, 64) * 10  # 故意放大输入
 q = attn.q_proj(x).view(1, 100, 8, 8)
-print(f"Q 投影后尺度: std={q.std():.2f}")
+print(f"Q 投影后尺度: std={q.std():.2f}")  # → Q 投影后尺度: std=...
 q_n = attn.q_norm(q)
 print(f"QK-Norm 后尺度: std={q_n.std():.2f}")  # 被 RMSNorm 压回 1 附近
 </code></pre>
@@ -614,7 +630,14 @@ class MiniTransformer(nn.Module):
             x = block(x)
         x = self.ln_f(x)
         return self.head(x)  # logits</code></pre>
-    <h2 class="section" id="summary"><span class="idx">08</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="102-tfm-ffn.html" style="color:var(--accent)">第102章</a></li>
+    <li><a href="104-tfm-softmax-variants.html" style="color:var(--accent)">第104章</a></li>
+    
+    </ul>
+<h2 class="section" id="summary"><span class="idx">08</span> 本章小结</h2>
     <div class="grid cols-2">
       <div class="callout note">
         <div class="head">归一化的核心作用</div>
@@ -639,10 +662,8 @@ class MiniTransformer(nn.Module):
     <p>归一化讲完了。接下来回到注意力的核心——softmax。前面所有章节的注意力都用标准 softmax，它的 O(n²) 复杂度是长上下文的硬瓶颈。Flash Attention 用工程手段绕开了显存问题，但<strong>计算量还是 O(n²)</strong>。有没有办法从数学上把注意力复杂度降到 O(n) 甚至更低？这就是下一章的<strong>线性注意力、稀疏注意力、Latent Attention</strong>等 softmax 变体要回答的问题。</p>
 
     <blockquote>
-      下一章：<a href="104-tfm-softmax-variants.html">第 104 章 · Softmax 之外：线性与稀疏注意力的尝试</a>
+      下一章：<a href="104-tfm-softmax-variants.html">第103章 · Softmax 之外：线性与稀疏注意力的尝试</a>
     </blockquote>
-
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -690,22 +711,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

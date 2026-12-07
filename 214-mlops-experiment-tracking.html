@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>实验追踪：让每次实验可复现 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "实验追踪：让每次实验可复现",
+  "description": "实验追踪：让每次实验可复现——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -320,7 +332,11 @@
         <span class="chip">难度 ★★★</span>
       </div>
     </section>
-    <h2 class="section" id="what-is-tracking"><span class="idx">★</span> 实验追踪到底在追踪什么</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>LLMOps就像管理一家餐厅：CI/CD是「新品试做流程」，监控是「厨房温度计」，模型注册是「菜谱档案管理」，数据飞轮是「顾客反馈改进菜品」——确保AI服务稳定运行。</p>
+
+<h2 class="section" id="what-is-tracking"><span class="idx">★</span> 实验追踪到底在追踪什么</h2>
     <p>很多人对实验追踪的理解停留在"记一下 loss 和 accuracy",其实远远不止。一次完整的实验追踪,应该能把一个模型"再生产"出来所需的所有信息都记录在案。具体来说,它追踪五类信息。</p>
     <p><strong>代码版本</strong>:这次实验用的是哪个 Git commit,有没有未提交的本地改动。这是可复现的第一道防线——代码变了,实验结果就失去意义。</p>
     <p><strong>运行环境</strong>:Python 版本、依赖库版本、CUDA/cuDNN 版本、硬件配置。深度学习里同样代码在不同环境跑出不同结果,十有八九是环境差异,所以环境必须记录。</p>
@@ -385,7 +401,7 @@ for params in grid:
         results.append((params, auc, f1))
 
 best = max(results, key=lambda x: x[1])
-print(f"Best params: {best[0]}, AUC: {best[1]:.4f}, F1: {best[2]:.4f}")
+print(f"Best params: {best[0]}, AUC: {best[1]:.4f}, F1: {best[2]:.4f}")  # → Best params: ..., AUC: ..., F1: ...
 </code></pre>
     <p>跑完之后,打开 MLflow UI(通常是 mlflow ui 启动),你能在实验视图里看到所有 run 的参数、指标对比,以及指标随时间的变化曲线。autolog 让 sklearn 自动记录了超参数和默认指标,我们额外记录了 data_version 和 author 标签。查询某个实验里最好的 run 也可以用 API 完成:</p>
     <pre><code class="language-python">from mlflow.tracking import MlflowClient
@@ -401,7 +417,7 @@ runs = client.search_runs(
 )
 for r in runs:
     print(f"run={r.info.run_id[:8]}  auc={r.data.metrics['val_auc']:.4f}  "
-          f"params={r.data.params.get('n_estimators')}/{r.data.params.get('max_depth')}")
+          f"params={r.data.params.get('n_estimators')}/{r.data.params.get('max_depth')}")  # → run=...  auc=...  params=.../...
 </code></pre>
     <p>这种"训练即记录"的习惯一旦养成,会彻底改变你的工作方式。任何一次实验都能在 UI 里找到,对比分析只需点几下鼠标,复现只需按 run ID 拉取代码和数据版本。</p>
     <h2 class="section" id="reproducibility"><span class="idx">★</span> 让实验真正可复现的三个细节</h2>
@@ -434,8 +450,8 @@ def objective(trial):
 
 study = optuna.create_study(direction="maximize")
 study.optimize(objective, n_trials=50)
-print(f"Best trial AUC: {study.best_value:.4f}")
-print(f"Best params: {study.best_params}")
+print(f"Best trial AUC: {study.best_value:.4f}")  # → Best trial AUC: ...
+print(f"Best params: {study.best_params}")  # → Best params: ...
 </code></pre>
     <p>这样跑完,你不仅有最优配置,还有整个搜索过程的全景记录:哪些区域被探索过、AUC 随 trial 的变化趋势、不同超参数对结果的影响。这些"副产品"往往比最优结果本身更有价值,它们是下次迭代的设计依据。</p>
     <h2 class="section" id="tools-compare"><span class="idx">★</span> 工具选型:不只是 MLflow</h2>
@@ -494,7 +510,7 @@ class ReproducibleExperiment:
             "data_version": dataset.version,
         }
         if run["git_dirty"]:
-            print("⚠ 警告：有未提交代码，本次实验不可复现！请先 commit。")
+            print("⚠ 警告：有未提交代码，本次实验不可复现！请先 commit。")  # → ⚠ 警告：有未提交代码，本次实验不可复现！请先 commit。
         return run
 
     def _hash_requirements(self):
@@ -576,8 +592,21 @@ def bonferroni_correct(p_values, alpha=0.05):
     n = len(p_values)
     corrected_alpha = alpha / n
     return [p < corrected_alpha for p in p_values]
-# 不校正：对比20个配置，总有1个"显著"（纯概率 = 0.05×20≈1）</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
+# 不校正：对比20个配置，总有1个"显著"（纯概率 = 0.05×20≈1）
+# 输出: 无直接输出（仅定义了 类 ExperimentComparison 和 函数 bonferroni_correct/compare/_conclude等，需调用后才产生结果）</code></pre>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="210-mlops-lifecycle.html" style="color:var(--accent)">第210章</a></li>
+    <li><a href="213-mlops-model-registry.html" style="color:var(--accent)">第213章</a></li>
+    <li><a href="215-mlops-data-flywheel.html" style="color:var(--accent)">第215章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>实验追踪：让每次实验可复现的LLMOps的关键是「监控先于优化」——没有数据支撑的优化是赌博。先建立完整的指标体系，再谈性能提升。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
     <pre class="code"><code class="language-python"># LLMOps 监控脚本示例
 import time, json
 from datetime import datetime

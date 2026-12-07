@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLMOps 工程化入门 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLMOps 工程化入门",
+  "description": "LLMOps 工程化入门——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="ops-challenges"><span class="idx">★</span> 一、LLM 运维和传统 Web 服务有什么不同</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="ops-challenges"><span class="idx">★</span> 一、LLM 运维和传统 Web 服务有什么不同</h2>
     <p>如果你做过传统 Web 服务的运维，上手 LLM 运维会遇到几个新挑战：</p>
     <ul>
       <li><strong>延迟分布特殊</strong>：LLM 的首 token 延迟（TTFT）和每 token 延迟（TPOT）是两个独立指标，传统服务的「请求延迟」概念不够用。</li>
@@ -576,7 +592,8 @@ slo_definitions = {
 # 错误预算（Error Budget）计算
 # 可用性目标 99.5% → 每月允许 0.5% 的失败
 # 一个月 43200 分钟 × 0.5% = 216 分钟的错误预算
-# 如果半个月就用完预算，说明稳定性不达标，要停止上新功能优先修问题</code></pre>
+# 如果半个月就用完预算，说明稳定性不达标，要停止上新功能优先修问题
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
     <p>SLO 的价值不只是监控，更是团队优先级的协调机制。如果错误预算没用完，可以放心上新功能；如果快用完了，整个团队要优先修稳定性问题，暂停新功能发布。这就是「error budget」哲学——用数据决定「稳定性 vs 速度」的平衡点。</p>
 
     <h2 class="section" id="deep58"><span class="idx">深</span> LLM 服务的 SLO 与故障演练</h2>
@@ -586,7 +603,7 @@ slo_definitions = {
     <h3>LLM 专属的 SLO 指标</h3>
     <p>传统互联网看 P99 延迟和错误率，LLM 服务还要看<strong>首字延迟(TTFT)、生成吞吐(TPS)、token 产出率</strong>，以及<strong>业务质量</strong>（不能只看技术指标，还得看模型输出是否靠谱）。</p>
 
-    <pre><code>import time, statistics
+    <pre><code class="language-python">import time, statistics
 from collections import deque
 
 class LLMServiceMonitor:
@@ -636,7 +653,7 @@ print(m.slo_report())</code></pre>
     <p>LLM 服务稳定性最考验这些实战经验。</p>
     <h3>Q1：线上突然大面积超时，怎么快速止血？</h3>
     <p><strong>先止血再查因</strong>。立即动作：<strong>扩容</strong>（加 GPU 实例分担流量）；<strong>降级</strong>（切到更小/更快模型兜底，牺牲质量保可用）；<strong>限流</strong>（保护核心用户，拒绝低优先请求）；<strong>回滚</strong>（若是最近发布导致，切回上版本）。同时查因：看监控是流量突增（扩容解）还是显存 OOM（降并发解）还是模型劣化（回滚解）。<strong>回滚能力是最后防线</strong>——每次上线保留上版本，5 分钟能切回。预案要预演过，真出事才不慌。事后写 postmortem 沉淀经验。</p>
-    <pre><code># 故障自动降级编排
+    <pre><code class="language-python"># 故障自动降级编排
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -661,7 +678,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="57-paper-readings.html" style="color:var(--accent)">第57章</a></li>
+    <li><a href="59-hardware-guide.html" style="color:var(--accent)">第59章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>LLMOps 工程化入门的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

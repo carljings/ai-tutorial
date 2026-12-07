@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cline 的差异编辑 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Cline 的差异编辑",
+  "description": "Cline 的差异编辑——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 52 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 169 · Agent 源码深挖系列</span>
       <h1>Cline 的 diff 策略<br>SEARCH/REPLACE vs 全文件重写与错误恢复</h1>
       <p class="lead">Agent 修改代码有两种基本策略：精确补丁（告诉工具「把这段旧代码换成新代码」）和全文件重写（把整个文件的新内容给工具）。两种各有优劣——补丁省 token 但容易匹配失败，重写可靠但浪费。Cline 同时支持两种，并根据文件大小和修改范围智能切换。本章我们看这套策略的实现，以及它独特的错误恢复机制。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="two-strategies"><span class="idx">★</span> 一、两种策略的本质权衡</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>Cline 的差异编辑的读Agent源码的价值不在于学API，而在于学「别人怎么解决工程问题」——错误恢复、上下文管理、权限控制的思路可以直接复用到你的项目。。</blockquote>
+<h2 class="section" id="two-strategies"><span class="idx">★</span> 一、两种策略的本质权衡</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -452,7 +473,7 @@ function findMostSimilarSnippet(content: string, search: string): string {
   }
   return contentLines.slice(bestStart, bestStart + searchLines.length).join("\n");
 }</code></pre>
-    <p>这段代码的关键在 <strong>第 4 步的错误反馈</strong>。注意它不只是说「匹配失败」，还通过 <code>findMostSimilarSnippet</code> 找到文件里和 LLM 输出的 search 块最相似的片段，一并返回。这让 LLM 看到「我想找的 vs 文件里实际有的」对比，能立即发现差异——通常是缩进或某行细微不同。下一轮 LLM 通常就能输出正确的 search 块。这种「失败时给最相似片段作为参考」的反馈，比单纯说「失败」有效得多。</p>
+    <p>这段代码的关键在 <strong>第 4 步的错误反馈</strong>。注意它不只是说「匹配失败」，还通过 <code>findMostSimilarSnippet</code></pre> 找到文件里和 LLM 输出的 search 块最相似的片段，一并返回。这让 LLM 看到「我想找的 vs 文件里实际有的」对比，能立即发现差异——通常是缩进或某行细微不同。下一轮 LLM 通常就能输出正确的 search 块。这种「失败时给最相似片段作为参考」的反馈，比单纯说「失败」有效得多。</p>
 
     <h2 class="section" id="full-rewrite"><span class="idx">★</span> 四、全文件重写的实现</h2>
     <p>全文件重写看起来简单（直接覆盖），但有一个关键问题：<strong>LLM 输出的文件内容可能不完整或被截断</strong>。特别是长文件，模型可能输出到一半就因为 max_tokens 截断，或自己「省略」了中间部分（写个 <code>// ... 前面的代码不变 ...</code>）。Cline 必须检测并处理这种情况。</p>
@@ -613,7 +634,7 @@ def apply_diff_fuzzy(original: str, search: str, replace: str) -> str:
 
 # 关键：LLM 生成的 diff 常有细微偏差（多空格、缩进、记忆不准）
 # 模糊匹配能容忍这些偏差，把编辑成功率从 ~70% 提到 ~95%
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 apply_diff_fuzzy，需调用后才产生结果）</code></pre>
 
     <p>模糊匹配是 Cline 差异编辑的工程亮点。LLM 对文件内容的"记忆"常有细微偏差——多个空格、tab 与空格混淆、行尾差异。严格匹配下这些都会导致 patch 失败。模糊匹配用相似度阈值容忍这些偏差，把编辑成功率从约 70% 提升到 95% 以上，这是体验的关键差异。</p>
 
@@ -686,7 +707,14 @@ class AgentLoop:
     </ul>
     <p>至此 Aider/Continue/Cline 系列七篇全部完成。接下来我们进入最后一个系列——Cursor、Roo Code，以及通用 Agent 工程话题（系统提示、流式、上下文、错误恢复、并行、测试），从这些横切关注点收尾整个开源 Agent 源码分析。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="168-agent-cline-loop.html" style="color:var(--accent)">第168章</a></li>
+    <li><a href="170-agent-cursor-agent.html" style="color:var(--accent)">第170章</a></li>
+    
+    </ul>
 </main>
 
 </div>

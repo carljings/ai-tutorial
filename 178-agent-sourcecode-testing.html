@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>源码级启示：Agent 测试 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "源码级启示：Agent 测试",
+  "description": "源码级启示：Agent 测试——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 61 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 178 · Agent 源码深挖系列</span>
       <h1>Agent 测试方法<br>mock LLM、工具响应固定与工具调用序列断言</h1>
       <p class="lead">测试一个函数，你给定输入断言输出。但 Agent 的输出是不确定的——同样的输入，LLM 每次可能给出不同的回答、调用不同的工具。这让传统的单元测试方法失灵。本章我们讨论 Agent 测试的特殊方法：mock LLM 让输出可预测、固定工具响应隔离外部依赖、断言工具调用序列而非文本输出、用回归测试集追踪质量变化。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="challenge"><span class="idx">★</span> 一、Agent 测试的根本困难</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>源码级启示：Agent 测试的读Agent源码的价值不在于学API，而在于学「别人怎么解决工程问题」——错误恢复、上下文管理、权限控制的思路可以直接复用到你的项目。。</blockquote>
+<h2 class="section" id="challenge"><span class="idx">★</span> 一、Agent 测试的根本困难</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -407,7 +428,7 @@ test("Agent 先 read_file 再 write_file", async () =&gt; {
   await agent.run("修复 auth.py 里的 bug");
 });</code></pre>
     <p>MockLLM 的核心是 <strong>预设响应序列</strong>——测试编写者预先准备好「LLM 第一轮会这么回应、第二轮那么回应」的序列。这让 Agent 的行为变得完全可预测，可以断言任何细节。代价是测试编写者要手动设计这些响应，工作量大。但这是 Agent 单元测试的必要投入。</p>
-    <p>注意 <code>callLog</code> 的记录——它捕获了每次 LLM 调用的输入和输出，供后续断言。你可以断言「LLM 被调用了 3 次」「第二次调用的 input 包含 read_file 的结果」等。</p>
+    <p>注意 <code>callLog</code></pre> 的记录——它捕获了每次 LLM 调用的输入和输出，供后续断言。你可以断言「LLM 被调用了 3 次」「第二次调用的 input 包含 read_file 的结果」等。</p>
 
     <h2 class="section" id="mock-tools"><span class="idx">★</span> 三、Mock 工具：隔离外部依赖</h2>
     <p>除了 mock LLM，还要 mock 工具——特别是有副作用的工具（execute、网络请求）。否则测试会真的执行命令、真的访问网络，既慢又不可控。</p>
@@ -761,7 +782,13 @@ class AgentLoop:
     </ul>
     <p>至此，我们的 30 篇开源 Agent 源码分析系列全部完成。从 OpenCode 的 TypeScript 架构，到 Codex 的 Rust 内核，到 Aider/Continue/Cline 的各异设计，再到通用工程主题——我们系统地拆解了现代 AI Agent 的技术全貌。希望这个系列能成为你理解和构建 Agent 的实用参考。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="177-agent-sourcecode-parallel.html" style="color:var(--accent)">第177章</a></li>
+    
+    </ul>
 </main>
 
 </div>

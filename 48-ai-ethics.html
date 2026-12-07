@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 创作与版权伦理 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 创作与版权伦理",
+  "description": "AI 创作与版权伦理——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="intro"><span class="idx">★</span> 版权法撞上生成式 AI</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="intro"><span class="idx">★</span> 版权法撞上生成式 AI</h2>
     <p>现行的版权法体系诞生于印刷时代，核心假设是"作品由人类创作者创作"。但生成式 AI 打破了这个假设——AI 的训练数据来自数百万人类创作者的作品，输出又是这些作品风格的混合体。这制造了两个根本性的法律灰色地带：<strong>训练阶段</strong>（未经许可使用受版权保护的作品训练模型，是否侵权？）和<strong>生成阶段</strong>（AI 生成的作品是否受版权保护？版权归谁？）。</p>
     <p>这两个问题至今没有全球统一的答案。不同法域给出了截然不同的判断：美国倾向于"合理使用"但正在被诉讼挑战，欧盟率先立法要求"训练数据披露"，中国出现了全球首例 AI 生成图片著作权案。理解这些差异，对于 AI 产品出海、内容创作、模型训练都至关重要——一个在美国合法的操作，在欧盟可能面临巨额罚款。</p>
 
@@ -449,7 +465,7 @@ compliance_checklist = {
 
 # 核心原则：合规不是阻碍创新，而是让创新可持续
 # 越早把合规纳入产品流程，后期的法律风险和改造成本越低
-</code></pre>
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="ethics"><span class="idx">★</span> 超越法律：伦理与行业自律</h2>
     <p>法律总是滞后于技术的。在法律明确之前，行业自律和伦理考量至关重要。几个值得思考的伦理问题：AI 公司是否应该主动标注 AI 生成内容（即使法律不强制）？是否应该为训练数据的贡献者提供补偿机制（如版税分成）？是否应该限制 AI 在敏感领域（司法、医疗、军事）的自主决策权？</p>
@@ -462,7 +478,7 @@ compliance_checklist = {
     <h3>生成内容的风险检测流水线</h3>
     <p>上线前必须有一道“内容合规过滤”，拦截侵权、有害、违规内容。下面是最小化的双层过滤。</p>
 
-    <pre><code>from openai import OpenAI
+    <pre><code class="language-python">from openai import OpenAI
 import re
 client = OpenAI(base_url="https://api.z.ai/api/paas/v4", api_key="YOUR_KEY")
 
@@ -511,7 +527,7 @@ print(safety_pipeline("正常的产品介绍"))               # PASS</code></pre
     <p>合规不是法务一个人的事，这些工程问题决定能否落地。</p>
     <h3>Q1：用了公开爬取的数据训练，会有版权风险吗？</h3>
     <p><strong>有，且已有判例支持侵权</strong>。即使模型不直接输出原文，用未授权版权数据训练本身可能侵权。工程上能做：<strong>数据来源审计台账</strong>（记录每批来源/授权/采集时间）；<strong>opt-out 机制</strong>（允许数据所有者退出）；<strong>robots.txt 和版权声明检查</strong>；<strong>相似度过滤</strong>（生成与训练数据高度相似时拦截）。保留模型和数据版本记录，出事时能证明「尽到合理注意义务」是法律抗辩证据。商用务必重视，别存侥幸——版权诉讼赔偿可能远超训练节省的成本。</p>
-    <pre><code># 版权相似度过滤
+    <pre><code class="language-python"># 版权相似度过滤
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -545,7 +561,17 @@ demo()</code></pre>
          
     </section>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>实战配置示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="47-multilingual-nlp.html" style="color:var(--accent)">第47章</a></li>
+    <li><a href="49-ai-education.html" style="color:var(--accent)">第49章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>AI 创作与版权伦理的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>实战配置示例</h3>
     <pre class="code"><code class="language-yaml"># 生产级 AI 应用的典型配置
 # docker-compose.yml
 version: '3.8'

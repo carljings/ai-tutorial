@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 学习路径规划 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 学习路径规划",
+  "description": "AI 学习路径规划——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="overview"><span class="idx">★</span> 一、学习路径全景</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="overview"><span class="idx">★</span> 一、学习路径全景</h2>
     <p>这条路径分为五个阶段，每阶段 4 周，总共 20 周。每个阶段都有明确的能力目标和检验标准，不是「学完就算」，而是「做到才算」。</p>
     <pre><code class="language-text">AI 全栈学习路径总览：
 
@@ -625,7 +641,7 @@
     <h3>阶段化学习与里程碑</h3>
     <p>把学习拆成有明确里程碑的阶段，每个阶段有“能做出什么”的验收标准，避免“学了很久却不知道学到了哪”。</p>
 
-    <pre><code>roadmap = {
+    <pre><code class="language-python">roadmap = {
   "阶段1·入门(1-2月)": {
     "目标": "能调用 API 做 demo，理解基本概念",
     "学什么": ["LLM API 调用","Prompt 基础","RAG 基本原理","Python"],
@@ -673,7 +689,7 @@ import json; print(json.dumps(roadmap, ensure_ascii=False, indent=2))</code></pr
     <p>AI 学习最大的坑是「永远在零基础打转」，这些问题帮突破。</p>
     <h3>Q1：看了很多课还是不会做，怎么办？</h3>
     <p><strong>典型「只看不练」</strong>。解法：每学一个概念<strong>立刻动手</strong>——读完 RAG 就搭一个查自己文档的问答，哪怕很糙。知识在「用」中才扎根，看十遍不如做一遍。<strong>项目驱动</strong>：选一个真想解决的问题，从需求到上线完整做一遍，过程中缺什么补什么——遇到真问题（OOM、幻觉、延迟）是课程不教的，这才是真本事。产出作品集比证书有说服力。<strong>「学-练-输出」循环</strong>：学概念→用项目→写博客分享，输出倒逼输入抗遗忘。<strong>别再囤课了，去做</strong>。</p>
-    <pre><code># 学习进度与项目追踪
+    <pre><code class="language-python"># 学习进度与项目追踪
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -710,13 +726,23 @@ demo()</code></pre>
 
     <section id="boost271" class="section boost">
       <h2 class="section"><span class="idx">★</span> 学习路径中的能力验证与作品沉淀</h2>
-    <p>个性化学习路径最大的风险不是"学得慢"，而是"误判自己已经掌握"。这种达克效应式的陷阱，在没有外部验证的自学场景中尤为常见。解决方法是为每个学习阶段设计"客观验证关卡"——不是主观感觉"我懂了"，而是通过可量化、可复现的产出物来证明。例如，学完注意力机制后，验证关卡可以是"在指定数据集上从零实现多头注意力，并达到参考实现的性能基准"；学完 RAG 后，关卡可以是"构建一个能正确回答 80% 以上评测问题的检索增强系统"。这些关卡把模糊的"掌握"转化为明确的 pass/fail。</p>
+    <p>个性化学习路径最大的风险不是"学得慢"，而是"误判自己已经掌握"。这种达克效应式的陷阱，在没有外部验证的自学场景中尤为常见。解决方法是为每个学习阶段设计"客观验证关卡"——不是主观感觉"我懂了"，而是通过可量化、可复现的产出物来证明。例如，学完注意力机制后，验证关卡可以是"在指定数据集上从零实现多头注意力，并达到参考实现的性能基准"；学完 RAG 后，关卡可以是"构建一个能正确回答 80% 以上评测问题的检索增强生成系统"。这些关卡把模糊的"掌握"转化为明确的 pass/fail。</p>
     <p>作品集的沉淀是学习路径中常被低估的产出。每完成一个阶段，应当把关键产出物（代码、文档、复现报告、踩坑记录）整理成一个可展示的作品。这些作品不仅是求职时的凭证，更是未来自己回顾时的知识索引。一个结构良好的作品集，其价值远超一堆零散的学习笔记——它迫使你把碎片知识组织成连贯的叙事，而这个组织过程本身就是深度的学习。</p>
     <p>还要重视"教"这一环节。费曼学习法的核心洞察是：能把一个概念讲清楚，才是真正理解了它。因此在学习路径中主动安排"输出"环节——写技术博客、在社区回答问题、给同事做内部分享——能显著加速内化。即使初期觉得"自己还不够格去教"，这个输出的压力反而会暴露你理解中的漏洞，倒逼更扎实的掌握。把"教"作为学的手段，是高效学习者共有的特征。</p>
          
     </section>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="70-advanced-orchestration.html" style="color:var(--accent)">第70章</a></li>
+    <li><a href="72-knowledge-graph.html" style="color:var(--accent)">第72章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>AI 学习路径规划的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 
@@ -749,7 +775,7 @@ print(f"熵: {entropy:.3f} bits (越大越不确定)")</code></pre>
       <li><strong>资源分级</strong>：入门（吴恩达 + 动手学 DL）、进阶（Stanford + 论文）、前沿（arXiv + 会议）、工程（框架文档 + 开源源码）。</li>
       <li><strong>学习原则</strong>：输出倒逼输入、项目驱动、建立反馈、拥抱变化、深度优于广度。</li>
     </ul>
-    <p>这条路径不是唯一的，但它经过验证、节奏合理、产出明确。关键不是路径多完美，而是你今天就开始走第一步。下一章我们看知识图谱与 GraphRAG，把检索增强生成推向新高度。</p>
+    <p>这条路径不是唯一的，但它经过验证、节奏合理、产出明确。关键不是路径多完美，而是你今天就开始走第一步。下一章我们看知识图谱与 GraphRAG，把检索增强生成生成推向新高度。</p>
 
 </main>
 

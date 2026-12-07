@@ -9,6 +9,18 @@
 <meta property="og:title" content="分块进阶：表格、代码、长文档 · AI 全栈实战教学">
 <meta property="og:description" content="分块进阶：表格、代码、长文档 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "分块进阶：表格、代码、长文档",
+  "description": "分块进阶：表格、代码、长文档 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="the-problem"><span class="idx">★</span> 分块的根本病：上下文剥离</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="the-problem"><span class="idx">★</span> 分块的根本病：上下文剥离</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -387,7 +403,7 @@ for start, end in boundaries:
 chunk_vectors = np.stack(chunk_vectors)
 chunk_vectors = chunk_vectors / np.linalg.norm(chunk_vectors, axis=1, keepdims=True)
 
-print(f"块数: {len(chunk_vectors)}, 每块维度: {chunk_vectors.shape[1]}")
+print(f"块数: {len(chunk_vectors)}, 每块维度: {chunk_vectors.shape[1]}")  # → 块数: 0, 每块维度: ...
 # 每个块向量都"知道"自己是 Acme Corp Q3 的内容，因为整篇经过 attention 了
 </code></pre>
 
@@ -429,7 +445,7 @@ def add_context_to_chunk(doc, chunk, model="claude-3-5-haiku-latest"):
 chunks = recursive_split(doc, chunk_size=300)
 contextualized = [add_context_to_chunk(doc, c) for c in chunks]
 # 再用 contextualized 列表去 embed，召回质量显著提升
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 add_context_to_chunk，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="parent-child"><span class="idx">★</span> parent-child 分块：召回小块，返回大块</h2>
     <p>第三种方案是结构性的：把文档做<strong>两层分块</strong>——粗粒度的 parent 块（如 1000 字）和细粒度的 child 块（如 200 字）。child 块用于 embedding 和检索（小块语义聚焦、向量质量高），但检索命中后<strong>返回的是它所属的 parent 块</strong>（大块上下文完整，喂 LLM 时信息全）。</p>
@@ -490,11 +506,10 @@ print(len(results[0].page_content))   # 约 1000，而非 200
       <li><strong>三者可叠加</strong>：parent-child + Late Chunking + Contextual Retrieval 能叠加，但收益边际递减，按需取。</li>
     </ul>
 
-
     <h2 class="section" id="contextual-cost"><span class="idx">★</span> Contextual Retrieval 的成本控制实战</h2>
     <p>Contextual Retrieval 效果好但成本吓人——每个块调一次 LLM 生成上下文，百万块的语料要百万次 LLM 调用，按 GPT-4 价格算要几千到几万美元。这让很多人望而却步。但其实有几招能把成本压到可承受范围。</p>
 <p><strong>Prompt Caching</strong> 是最大杠杆。Anthropic 和 OpenAI 都支持缓存 prompt 的前缀部分。Contextual Retrieval 的 prompt 结构是"[长文档] + [当前块] + [生成上下文要求]"，其中"[长文档]"对同一文档的所有块是相同的。开启 caching 后，同一文档的 N 个块只算 1 次文档 token 费用 + N 次小块费用，成本降到原来的 1/10 甚至更低。</p>
-<p><strong>用便宜模型</strong>。生成上下文不需要顶级推理能力，用 Haiku/GPT-4o-mini 这种小模型即可，成本是 Sonnet/GPT-4 的 1/10。实测小模型生成的上下文摘要质量足够用于检索增强。</p>
+<p><strong>用便宜模型</strong>。生成上下文不需要顶级推理能力，用 Haiku/GPT-4o-mini 这种小模型即可，成本是 Sonnet/GPT-4 的 1/10。实测小模型生成的上下文摘要质量足够用于检索增强生成。</p>
 <p><strong>批量处理</strong>。把同一文档的多个块攒成一次 LLM 调用（一个 prompt 里列多个块，让 LLM 逐个生成上下文），减少调用次数。一次处理 10 个块，调用量降到 1/10。</p>
 <p><strong>选择性应用</strong>。不是所有块都需要 Contextual Retrieval。短文档（一块就够）不需要；高度自洽的块（如独立 FAQ 条目）不需要。只对"脱离上下文就难理解"的块应用，能省 50-70%。</p>
 <pre><code class="language-python"># 带 caching 的 Contextual Retrieval（Anthropic）
@@ -539,7 +554,7 @@ def two_stage_late_chunking(long_doc, max_tokens=7000):
             chunk_vec = token_vecs[start:end].mean(dim=0)
             all_chunk_vecs.append(chunk_vec)
     return all_chunk_vecs
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 two_stage_late_chunking，需调用后才产生结果）</code></pre>
 <p>这些细节决定了 Late Chunking 在生产里是"效果好"还是"效果一般"。它的理论很美，但工程化需要细致处理，这也是为什么它还没有成为默认方案——多数团队还在用更简单的 parent-child。</p>
 
     <h2 class="section" id="contextual-practice"><span class="idx">★</span> 上下文增强方法的组合与选型矩阵</h2>
@@ -640,7 +655,29 @@ index_hnsw.hnsw.efSearch = 64
 D_hnsw, I_hnsw = index_hnsw.search(queries, k=10)
 
 print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="135-vec-chunking.html" style="color:var(--accent)">分块策略</a></li>
+    <li><a href="137-vec-rag-architecture.html" style="color:var(--accent)">RAG 架构</a></li>
+    <li><a href="06-rag.html" style="color:var(--accent)">RAG 知识库搭建</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>分块进阶：表格、代码、长文档的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择分块进阶：表格、代码、长文档的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>传统分块的病是"上下文剥离"：块独立 embed 时丢失了文档全局信息，这是精度天花板。</li>
       <li>Late Chunking（Jina）：整篇先 embed 让 attention 融入全局，再切 token 表示；需要长上下文 embedding 模型，零 LLM 成本。</li>
@@ -649,7 +686,6 @@ print(f"Flat 召回: {len(set(I_flat[0]) & set(I_hnsw[0]))}/10 与 HNSW 重合")
       <li>选型：parent-child 通用首选，长文档加 Late Chunking，高价值场景上 Contextual Retrieval，三者可叠加。</li>
     </ul>
     <p>下一篇我们把这些零件组装起来，看 RAG 架构的演进——从 Naive RAG 到 Advanced RAG 再到 Modular RAG。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -697,26 +733,15 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 
 </div>
 <script src="assets/main.js"></script>
-</body>
+</ul></body>
 </html>

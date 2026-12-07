@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>源码级启示：MCP 集成 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "源码级启示：MCP 集成",
+  "description": "源码级启示：MCP 集成——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 59 · Agent 源码深挖系列</span>
+      <span class="eyebrow">◆ CHAPTER 176 · Agent 源码深挖系列</span>
       <h1>MCP 协议深度解析<br>JSON-RPC、四类能力与传输层</h1>
       <p class="lead">我们在第 151 章从 OpenCode 的角度看过 MCP 集成。本章我们从协议本身出发，深入 MCP 的细节——JSON-RPC 消息格式、initialize 握手、tools/resources/prompts/sampling 四类能力的语义差异、stdio 与 SSE（以及 streamable HTTP）三种传输的取舍。理解了这些，你不仅能用好 MCP，还能自己写一个 MCP server。</p>
       <div class="meta">
@@ -322,7 +334,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="jsonrpc"><span class="idx">★</span> 一、MCP 基于 JSON-RPC 2.0</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent工具就像一支特种部队：指挥官（LLM）下达指令，侦察兵（read_file）收集情报，工兵（write_file）执行任务，通讯员（bash）传达结果——各司其职完成复杂任务。</p>
+
+<h2 class="section" id="jsonrpc"><span class="idx">★</span> 一、MCP 基于 JSON-RPC 2.0</h2>
     <p>MCP 的消息格式基于 JSON-RPC 2.0——一个轻量级的远程过程调用协议。JSON-RPC 定义了三种消息类型：<strong>request</strong>（请求，期待响应）、<strong>response</strong>（响应，成功或失败）、<strong>notification</strong>（通知，不期待响应）。</p>
     <pre><code class="language-json">// Request（client -&gt; server）
 {
@@ -361,7 +377,7 @@
   "params": {}
 }</code></pre>
     <p>JSON-RPC 的核心是 <strong>id 的匹配机制</strong>：每个 request 有唯一 id，对应的 response 用相同 id。这让 client 能把异步收到的 response 和它发的 request 配对——即使 response 乱序到达（在 SSE 等异步传输上可能发生），也能正确匹配。notification 没有 id，因为不需要匹配。</p>
-    <p>MCP 在 JSON-RPC 之上定义了自己的 method 命名空间，如 <code>initialize</code>、<code>tools/list</code>、<code>tools/call</code>、<code>resources/read</code> 等。这些 method 构成了 MCP 协议的 API 表面。</p>
+    <p>MCP 在 JSON-RPC 之上定义了自己的 method 命名空间，如 <code>initialize</code></pre>、<code>tools/list</code>、<code>tools/call</code>、<code>resources/read</code> 等。这些 method 构成了 MCP 协议的 API 表面。</p>
 
     <h2 class="section" id="handshake"><span class="idx">★</span> 二、Initialize 握手：版本与能力协商</h2>
     <p>MCP 连接建立后的第一件事是 initialize 握手。双方交换协议版本、声明各自支持的能力（capabilities），确保兼容。这一步至关重要——MCP 协议在演进（从 2024-11-05 到 2025-03-26 等版本），client 和 server 可能支持不同版本。</p>
@@ -700,7 +716,19 @@ class AgentLoop:
 
 # OpenCode/Claude Code/Codex 的核心都是这个循环
 # 区别在于：工具集、权限模型、上下文管理、错误恢复
-    <h2 class="section" id="summary"><span class="idx">★</span> <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="146-agent-opencode-arch.html" style="color:var(--accent)">第146章</a></li>
+    <li><a href="175-agent-sourcecode-error-recovery.html" style="color:var(--accent)">第175章</a></li>
+    <li><a href="177-agent-sourcecode-parallel.html" style="color:var(--accent)">第177章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>源码级启示：MCP 集成的读Agent源码的价值不在于学API，而在于学「别人怎么解决工程问题」——错误恢复、上下文管理、权限控制的思路可以直接复用到你的项目。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
     本章小结</h2>
     <p>MCP 是 Agent 接入外部能力的开放标准。要点回顾：</p>

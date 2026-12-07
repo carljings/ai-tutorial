@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM 发展简史 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM 发展简史",
+  "description": "LLM 发展简史——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="prehistory"><span class="idx">★</span> 一、前夜：2018 年之前的世界</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="prehistory"><span class="idx">★</span> 一、前夜：2018 年之前的世界</h2>
     <p>在讲大模型之前，得先理解它解决了什么问题。2018 年之前的 NLP（自然语言处理）世界，主流方法是「特征工程 + 浅层神经网络」。词向量（word2vec、GloVe）把词变成向量，但每个词只有一个固定的向量——「苹果」在「吃苹果」和「苹果公司」里是同一个表示，这显然不对。</p>
     <p>当时的痛点叫「一词多义」：同一个词在不同语境下意思不同，但传统词向量无法区分。ELMo 的出现就是为了解决这个问题——它用一个双向 LSTM，让每个词的向量根据上下文动态变化。这是「上下文相关词向量」的开端，也是预训练范式在 NLP 里崭露头角的时刻。</p>
 
@@ -369,7 +385,8 @@ English: Thank you very much
 Chinese:"""
 
 # GPT-3 能直接续写出 "非常感谢"，不需要任何微调
-# 这就是 in-context learning 的威力</code></pre>
+# 这就是 in-context learning 的威力
+# 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</code></pre>
 
     <h2 class="section" id="key-milestones"><span class="idx">★</span> 四、关键里程碑对照表</h2>
     <p>为了让你快速建立全局认知，我把从 2018 到 2026 年的关键模型放在一张表里。这张表是理解整个 LLM 发展史的地图。</p>
@@ -452,7 +469,7 @@ question = "一个水池，进水管3小时注满，出水管5小时放完，同
     <h3>能力曲线的量化对比</h3>
     <p>把历代表现画成能力曲线，能看出“量变到质变”的拐点在哪。下面用数据可视化关键节点的跃迁。</p>
 
-    <pre><code>import json
+    <pre><code class="language-python">import json
 # 各代标志性模型的能力维度（示意数据，反映相对水平）
 milestones = [
   {"year":2018, "name":"ELMo/BERT",  "params":"0.3B", "ctx":0.5, "reasoning":0.2, "fewshot":0.1},
@@ -491,7 +508,7 @@ trend()
     <p>理解历史是为了判断未来，这些问题帮建立节奏感。</p>
     <h3>Q1：Scaling Law 会一直有效吗？</h3>
     <p><strong>到目前为止仍有效，但有边际递减和争议</strong>。参数/数据/算力 scaling 带来的提升呈对数关系（要越来越多资源换越来越少提升）。近期研究质疑「是否撞墙」，但共识是<strong>还有空间，且数据质量、test-time 计算是新维度</strong>。历史规律：每个拐点由新 scaling 维度驱动（参数→对齐数据→test-time 计算）。所以选型别只看当下最强，要看<strong>哪种能力正快速变便宜</strong>——GPT-3 时代的 few-shot 现在 7B 就有；推理模型的慢思考未来会下放。预测下一个维度（Agent 经验、具身、个性化）能提前准备。</p>
-    <pre><code># 能力曲线趋势分析
+    <pre><code class="language-python"># 能力曲线趋势分析
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -525,7 +542,17 @@ demo()</code></pre>
          
     </section>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="55-industry-cases.html" style="color:var(--accent)">第55章</a></li>
+    <li><a href="57-paper-readings.html" style="color:var(--accent)">第57章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>LLM 发展简史的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

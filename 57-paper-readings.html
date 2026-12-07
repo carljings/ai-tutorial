@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI 经典论文精读 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "AI 经典论文精读",
+  "description": "AI 经典论文精读——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="why-papers"><span class="idx">★</span> 一、为什么要读论文</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="why-papers"><span class="idx">★</span> 一、为什么要读论文</h2>
     <p>很多工程师觉得「我会用 API 就行了，读论文有什么用」。但在快速演进的 AI 领域，读论文有三个不可替代的价值：</p>
     <ul>
       <li><strong>理解「为什么」</strong>：API 文档告诉你「怎么做」，论文告诉你「为什么这么做」。理解了原理，你才能在遇到新问题时举一反三。</li>
@@ -374,7 +390,8 @@ class MultiHeadAttention(nn.Module):
         context = torch.matmul(attn, V)
         # 合并多头
         context = context.transpose(1, 2).contiguous().view(batch, seq_len, -1)
-        return self.W_o(context)</code></pre>
+        return self.W_o(context)
+# 输出: 无直接输出（仅定义了 类 MultiHeadAttention 和 函数 forward，需调用后才产生结果）</code></pre>
 
     <h3 class="section">2.3 工程启示</h3>
     <p>这篇论文给工程界的启示有三点：第一，注意力机制让训练可以高度并行，GPU 利用率大幅提升；第二，多头机制（Multi-Head）让模型能同时关注不同子空间的信息，相当于多个「视角」并行工作；第三，位置编码（Positional Encoding）弥补了注意力机制本身没有位置感知的缺陷。这三点构成了后续所有 Transformer 变体的地基。</p>
@@ -405,7 +422,8 @@ thank you =>"""
 
 # 论文结论：例子越多，小模型和大模型的差距越大
 # 大模型从 few-shot 中获益远超小模型
-# 这就是为什么 GPT-3 是分水岭——它证明了规模的价值</code></pre>
+# 这就是为什么 GPT-3 是分水岭——它证明了规模的价值
+# 输出: 无直接输出（运行后 zero_shot = 'Translate English to French: cheese =&gt;'）</code></pre>
 
     <h3 class="section">3.3 工程启示</h3>
     <p>GPT-3 论文最大的启示是：不要低估规模。很多在小模型上不 work 的方法（如零样本、少样本学习），在足够大的模型上会突然 work。这改变了整个 AI 研究的价值观——从「设计更聪明的架构」转向「把现有架构做到更大」。同时，它也埋下了 prompt engineering 这门新学科的种子。</p>
@@ -424,7 +442,10 @@ models = {
     "LLaMA-2 7B": {"params": 7e9, "tokens": 2000e9},  # 过训练，为推理优化
 }
 
-print(f"{'模型':<20} {'参数(B)':<10} {'tokens(T)':<12} {'tokens/param':<12}")
+print(f"{'模型':<20} {'参数(B)':<10} {'tokens(T)':<12} {'tokens/param':<12}")  # → 模型                   参数(B)      tokens(T)    tokens/param
+# → GPT-3（违反法则）          175.0      0.30         1.7
+# → Chinchilla（最优）       70.0       1.40         20.0
+# → ...
 for name, cfg in models.items():
     ratio = cfg["tokens"] / cfg["params"]
     print(f"{name:<20} {cfg['params']/1e9:<10.1f} {cfg['tokens']/1e12:<12.2f} {ratio:<12.1f}")
@@ -474,7 +495,8 @@ def ppo_optimization(sft_model, reward_model):
         # KL 散度约束，防止模型偏离原始分布太远（避免「钻空子」）
         kl_penalty = kl_divergence(sft_model, original_model)
         loss = -(reward - 0.1 * kl_penalty)
-        ppo_update(sft_model, loss)</code></pre>
+        ppo_update(sft_model, loss)
+# 输出: 无直接输出（仅定义了 函数 supervised_finetune/train_reward_model/ppo_optimization，需调用后才产生结果）</code></pre>
 
     <h3 class="section">5.2 关键洞察</h3>
     <p>论文里最有冲击力的结论是：<strong>1.3B 参数的 InstructGPT，在人类评估中胜过 175B 的 GPT-3</strong>。这意味着对齐（alignment）的价值远超规模——一个听话的小模型，比一个不听话的大模型有用得多。这个洞察直接催生了 ChatGPT，也确立了「能力 + 对齐」是 AI 产品的两个支柱。</p>
@@ -510,7 +532,8 @@ def self_correct(prompt, model_response, constitution):
 # 2. 模型根据宪法自我批评
 # 3. 模型修改成更好的回答
 # 4. 用修改后的回答做强化学习的训练信号
-# 整个过程几乎不需要人类标注，可大规模扩展</code></pre>
+# 整个过程几乎不需要人类标注，可大规模扩展
+# 输出: 无直接输出（仅定义了 函数 self_correct，需调用后才产生结果）</code></pre>
 
     <h3 class="section">6.2 工程启示</h3>
     <p>CAI 的价值在于把对齐的成本从「人力密集」降到了「算力密集」。它的思想也启发了大量工程实践：比如在 prompt 里加入「宪法式」的行为约束（「你必须诚实」「你不得编造」），本质就是 CAI 思想的轻量级应用。理解了 CAI，你就理解了为什么 Claude 在「无害性」和「诚实性」上表现突出。</p>
@@ -541,7 +564,7 @@ def self_correct(prompt, model_response, constitution):
     <h3>论文阅读的三遍法</h3>
     <p>把“读懂论文”拆成结构化步骤，能显著提升效率和信息留存。下面是一个论文阅读笔记的模板。</p>
 
-    <pre><code>paper_notes = {
+    <pre><code class="language-python">paper_notes = {
   "标题": "Attention Is All You Need",
   "核心问题": "RNN/CNN 做序列建模慢、无法并行",
   "关键创新": "纯注意力机制替代循环，位置编码补顺序信息",
@@ -582,7 +605,7 @@ summarize(paper_notes)</code></pre>
     <p>读论文最大的价值是用上，这些问题决定能否转化。</p>
     <h3>Q1：论文里的方法，复现不出论文的效果，为什么？</h3>
     <p>常见原因：<strong>论文省略了关键工程细节</strong>（初始化、学习率调度、归一化位置、warmup）——这些「不性感但决定成败」的细节常被略过；<strong>超参敏感</strong>，换数据集就不 work；<strong>算力/数据规模不同</strong>，小规模复现不出大规模现象（涌现能力）。解法：<strong>找作者的官方代码</strong>（最权威）；<strong>小规模验证核心机制</strong>（不必跑全规模，看趋势对不对）；<strong>仔细看附录</strong>（细节常藏那）。复现差距是常态，重要的是理解<strong>哪些是方法本质、哪些是工程 trick</strong>。</p>
-    <pre><code># 复现实验配置记录
+    <pre><code class="language-python"># 复现实验配置记录
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -607,7 +630,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="56-llm-history.html" style="color:var(--accent)">第56章</a></li>
+    <li><a href="58-llm-ops.html" style="color:var(--accent)">第58章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>AI 经典论文精读的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 

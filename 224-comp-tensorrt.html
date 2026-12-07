@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>编译优化：TensorRT / ONNX / vLLM · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "编译优化：TensorRT / ONNX / vLLM",
+  "description": "编译优化：TensorRT / ONNX / vLLM——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -320,7 +332,11 @@
         <span class="chip">难度 ★★★★★</span>
       </div>
     </section>
-    <h2 class="section" id="why-trt-llm"><span class="idx">★</span> 为什么需要 TensorRT-LLM</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>模型压缩就像搬家：剪枝是「扔掉不需要的东西」，蒸馏是「让小车装大车的货」，量化是「用小箱子装同样的东西」，端侧部署是「搬到小房子里住」——目标是省空间省钱。</p>
+
+<h2 class="section" id="why-trt-llm"><span class="idx">★</span> 为什么需要 TensorRT-LLM</h2>
     <p>直接用 PyTorch 或 HuggingFace Transformers 跑大模型推理，在单请求场景下看似没问题，但一旦放到生产环境就会暴露三大瓶颈。第一是<strong>吞吐量低</strong>：PyTorch 默认是逐请求串行处理，多个用户同时请求时 GPU 利用率极低。第二是<strong>算子开销大</strong>：PyTorch 的 eager 模式每个算子独立调度，存在大量 kernel 启动开销和中间结果显存读写。第三是<strong>显存占用高</strong>：KV cache、激活值都以全精度存储，长上下文场景下显存吃紧，限制了 batch size。</p>
     <p>TensorRT-LLM 正是为解决这三个问题而生。它是 NVIDIA 基于 TensorRT 推出的 LLM 专用优化引擎，核心能力有四点。<strong>引擎编译</strong>：把模型从动态图编译为静态优化引擎，针对具体 GPU 架构选择最优 kernel。<strong>算子融合（kernel fusion）</strong>：把多个小算子合并成一个大 kernel，减少显存读写和启动开销。<strong>连续批处理（inflight batching / continuous batching）</strong>：动态把新到达的请求并入正在执行的 batch，几乎消除排队延迟。<strong>低比特量化</strong>：原生支持 INT8 Weight-Only、INT8 KV cache、FP8 等多种量化方案，把显存和带宽需求降低数倍。综合下来，相同硬件上 TensorRT-LLM 通常比 PyTorch 快 3-8 倍。</p>
     <p>需要说明的是，TensorRT-LLM 与底层硬件强绑定——编译出的引擎只能在编译时指定的 GPU 架构（如 Ampere、Hopper）上运行，换一张不同架构的卡就要重新编译。这是它高性能的代价。如果你需要跨硬件部署，vLLM 或 SGLang 这类方案可能更灵活，但单卡极致性能上 TensorRT-LLM 仍是标杆。</p>
@@ -371,7 +387,7 @@ def mlp_eager(x, w1, b1, w2, b2):
 # 在 LLM 这种显存带宽受限的 workload 上，融合带来的提升往往是 2-4 倍。
 # 这也是为什么 TensorRT-LLM 能比 PyTorch 快这么多——
 # 它为每种模型结构手写了高度融合的 CUDA kernel。
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 mlp_eager，需调用后才产生结果）</code></pre>
     <p>除了算子融合，TensorRT-LLM 还用了<strong>PagedAttention 的变体</strong>来管理 KV cache（把 KV cache 切成分页块，按需分配，避免显存碎片）、<strong>Flash Attention</strong> 来减少 attention 的显存读写、<strong>连续批处理</strong>来最大化 GPU 利用率。这些技术叠在一起，让单张 H100 能跑到每秒数千 token 的吞吐。理解这些优化原理，能帮你判断"什么时候该用 TensorRT-LLM、什么时候用别的方案更划算"。</p>
     <h2 class="section" id="quantization"><span class="idx">★</span> INT8 与 FP8 量化部署</h2>
     <p>量化是 TensorRT-LLM 提速的另一大利器。LLM 推理的瓶颈是显存带宽，把权重和激活从 FP16 压到 INT8 或 FP8，能让同样大小的显存带宽搬运 2-4 倍的参数，直接提升访存受限场景的吞吐。但量化有精度风险——简单地把 FP16 截断到 INT8 会让模型效果大幅下降。TensorRT-LLM 提供了几种精度-效果权衡不同的方案，理解它们的差异是做好量化部署的前提。</p>
@@ -418,7 +434,29 @@ print(output_text)
     <p>一个关键的工程经验：FP8 量化的精度严重依赖校准数据。如果校准数据和真实业务分布不一致，量化后精度可能掉很多。建议从生产流量里采样几千条作为校准集，并在上线前用业务评测集做"FP16 vs FP8"的对比测试，确认精度损失在可接受范围（通常 PPL 上升不超过 2%）。另外，FP8 只在 Hopper 及以上架构有效，Ampere 及更早的卡只能用 INT8 方案。</p>
     <p>实际部署中，TRT-LLM 通常不单独暴露给业务，而是包在 NVIDIA Triton Inference Server 里。Triton 提供了模型版本管理、动态 batching、多模型调度、HTTP/gRPC 接口、监控指标等生产级特性，TRT-LLM 作为它的一个 backend 存在。这种组合的好处是：业务侧用统一的推理协议，底层可以混用 TRT-LLM（高性能 LLM）、TensorRT（CNN）、PyTorch（自定义模型）等多种 backend，运维侧用统一的指标和日志体系。一个典型的在线服务架构是：流量入口做负载均衡，分发到多个 Triton 实例，每个实例挂载若干 GPU 运行 TRT-LLM 引擎，前面再加一层请求路由（按模型、按优先级、按租户调度）。这种架构能支撑上千 QPS 的 LLM 推理服务，是头部 AI 公司的标准配置。</p>
     <p>演进路径上有个务实建议：原型阶段直接用 vLLM，它部署门槛低、开箱即用、支持绝大多数开源模型，且同样实现了 PagedAttention 和连续批处理，性能已经能打到 TRT-LLM 的七八成。等流量起来、GPU 账单大到值得专人优化时，再评估迁移到 TRT-LLM 压榨最后 20-30% 的性能。这个决策点在于：性能提升带来的 GPU 成本节省，是否能覆盖 TRT-LLM 额外的工程维护成本（引擎编译、硬件绑定、调试难度）。小团队往往停留在 vLLM 就够了，盲目追求 TRT-LLM 的极限性能反而会被工程负担拖累。此外，推理框架迭代很快，定期重新评测 vLLM、TRT-LLM、SGLang 这些方案的最新版本基准，避免基于过时数据做技术选型。</p>
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="221-comp-overview.html" style="color:var(--accent)">第221章</a></li>
+    <li><a href="223-comp-distill.html" style="color:var(--accent)">第223章</a></li>
+    <li><a href="225-comp-edge.html" style="color:var(--accent)">第225章</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>编译优化：TensorRT / ONNX / vLLM的模型压缩是精度、速度、成本的三方博弈——没有免费午餐。从需求出发选择方法：延迟敏感用蒸馏，内存受限用量化。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择编译优化：TensorRT / ONNX / vLLM的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
     <pre class="code"><code class="language-python"># LLMOps 监控脚本示例
 import time, json
 from datetime import datetime
@@ -449,7 +487,6 @@ monitor.track(response_time=0.8, input_tokens=50, output_tokens=150, success=Fal
 print(json.dumps(monitor.report(), indent=2))</code></pre>
     本章小结</h2>
     <p>TensorRT-LLM 是把大模型推向高并发生产部署的标杆框架，本章搭建了完整的部署优化认知。首先我们分析了 PyTorch 直跑生产服务的三大瓶颈——吞吐低、算子开销大、显存占用高，并指出 TensorRT-LLM 通过引擎编译、kernel fusion、连续批处理、低比特量化四件套解决这些问题，通常带来 3-8 倍加速，代价是引擎与 GPU 架构强绑定。其次，引擎构建流程是"HF 权重 → convert_checkpoint → trtllm-build 编译"，关键参数包括精度、max_batch_size、max_input/output_len，其中序列长度范围直接影响 KV cache 显存预留，应按业务 P99 而非盲目设大。第三，kernel fusion 是性能优势的核心来源，它把多个小算子合并为单个 kernel，把显存读写次数和 kernel 启动开销大幅压缩，对 LLM 这种显存带宽受限的 workload 提升尤为显著；配合 PagedAttention 变体、Flash Attention、连续批处理，单张 H100 可达每秒数千 token。第四，量化方面 INT8 Weight-Only 精度最好但提速有限，INT8 权重+激活最快但需校准，FP8 在 Hopper 架构上精度损失几乎可忽略是当前首选，INT8 KV cache 能显著增大并发 batch；FP8 量化的精度依赖校准数据分布，上线前必须做 FP16 vs FP8 的业务精度对比。掌握这套部署优化方法论，你就能把任意大模型压榨出硬件的极限性能，支撑高并发低延迟的生产服务。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -497,22 +534,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

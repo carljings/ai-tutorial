@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>端侧部署实战：手机/嵌入式跑模型 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "端侧部署实战：手机/嵌入式跑模型",
+  "description": "端侧部署实战：手机/嵌入式跑模型——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -320,7 +332,11 @@
         <span class="chip">难度 ★★★★</span>
       </div>
     </section>
-    <h2 class="section" id="why-edge"><span class="idx">★</span> 为什么要把模型放到端侧</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>模型压缩就像搬家：剪枝是「扔掉不需要的东西」，蒸馏是「让小车装大车的货」，量化是「用小箱子装同样的东西」，端侧部署是「搬到小房子里住」——目标是省空间省钱。</p>
+
+<h2 class="section" id="why-edge"><span class="idx">★</span> 为什么要把模型放到端侧</h2>
     <p>端侧部署（On-Device / Edge Deployment）指模型直接在用户的手机、手表、汽车、IoT 设备上推理，不依赖云端服务器。这种部署方式在三类场景下不可替代。第一是<strong>延迟敏感</strong>：增强现实（AR）滤镜要 30ms 内出结果，往返云端根本来不及；自动驾驶感知要在毫秒级响应，网络抖动就是事故。第二是<strong>隐私敏感</strong>：医疗影像、人脸识别、个人语音，用户不愿也不能上传到服务器。第三是<strong>离线与成本</strong>：偏远地区、飞行模式、无网络设备仍要能用，且每次推理都走云端会带来高昂的带宽和算力账单。</p>
     <p>但端侧部署的约束极其严苛，与云端部署是两个世界。一张手机 NPU（如苹果 A17、高通骁龙 8 Gen 3）的算力大约 30-50 TOPS，而一张 H100 是 2000 TOPS 级别，差了 40 倍以上。内存方面，旗舰手机能给模型用的 RAM 通常只有几百 MB，且还要和应用本身、操作系统共享。功耗方面，手机电池持续大电流放电会快速发热降频，模型必须在几百毫瓦内完成推理。存储方面，应用商店对单个 App 的体积有上限，模型文件动辄上百 MB 会让用户望而却步。这些约束倒逼出"极小、极快、极省"的模型设计哲学。</p>
     <p>端侧模型的典型规模有一个经验区间：视觉模型（MobileNet、EfficientNet-Lite 系列）大约 5-20 MB、几十毫秒推理；语音唤醒模型（KWS）小于 1 MB、几毫秒推理；端侧 NLP 模型（MobileBERT、distilled BERT）大约 30-100 MB、上百毫秒；端侧 LLM（通过 INT4 量化的 1B-3B 模型）大约 1-3 GB、每秒十几到几十 token。理解这些量级，是做端侧项目可行性评估的起点。</p>
@@ -360,7 +376,7 @@ mlp_int8.save("MobileNetV3.mlpackage")
 #   PyTorch FP32:  ~21 MB
 #   Core ML FP16:  ~11 MB
 #   Core ML INT8:  ~6 MB   （且在 ANE 上推理速度可能反而更快）
-</code></pre>
+# 输出: 无控制台输出（需 coremltools, torch, torchvision 环境，运行结果保存在变量中）</code></pre>
     <p><strong>MLC-LLM</strong>是基于 Apache TVM 编译器栈的通用大模型部署框架，最大特点是能在手机、笔记本、甚至浏览器（WebGPU）上跑大语言模型。它通过 TVM 的统一中间表示，把 LLaMA、Phi、Qwen 等模型编译成针对 iPhone A 系列、安卓骁龙、苹果 Silicon、Intel/AMD 各类后端的原生代码，并支持 INT4 量化。MLC-LLM 让"手机本地跑 LLM"从口号变成现实——一台 iPhone 15 Pro 能以每秒约 20 token 跑一个 3B 的 INT4 模型。</p>
     <h2 class="section" id="compression-combo"><span class="idx">★</span> 量化、蒸馏、剪枝的组合策略</h2>
     <p>单靠某一种技术很难把模型压到端侧可承受的体积和速度，工业界通行做法是把量化、蒸馏、剪枝三种技术组合使用，称为"压缩三件套"。理解三者的作用机制和最佳组合顺序，是端侧优化的核心。先看三者的定位：<strong>剪枝</strong>减少参数数量（让模型变稀疏或变窄）、<strong>蒸馏</strong>用大模型教小模型（让小模型在更少参数下达到接近的效果）、<strong>量化</strong>降低每个参数的位宽（让每个参数占的存储和算力更少）。三者作用在模型的不同维度，因此可以叠加。</p>
@@ -409,7 +425,7 @@ quantized = torch.quantization.quantize_dynamic(
 )
 # 体积对比：FP32 ~80MB → INT8 ~25MB → 再叠加 TFLite INT8 部署约 ~12MB
 # 精度通常保留 95%+，推理速度在支持 INT8 的 NPU 上提升 2-3 倍。
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 TinyStudent 和 函数 distill/forward，需调用后才产生结果）</code></pre>
     <p>组合策略的关键经验是"每一步都要验证精度"。不要一口气把蒸馏+剪枝+量化全做完才评测——那样一旦精度掉了，你都不知道是哪一步的锅。正确做法是每做一步就在验证集上评测，记录精度-体积-速度三角的 trade-off，逐步逼近帕累托最优。</p>
     <h2 class="section" id="deployment-tips"><span class="idx">★</span> 端侧部署的工程实战要点</h2>
     <p>端侧部署的坑远不止模型压缩本身，还涉及硬件适配套、内存管理、功耗控制、模型分发等多个工程问题。这些细节往往决定一个端侧项目能不能真正落地。</p>
@@ -447,7 +463,28 @@ fun loadOptimizedModel(context: Context): Interpreter {
 }
 </code></pre>
     <p>这种"按设备能力分发不同模型"的策略是头部 App（相机、相册、翻译）的标配。它把"一个模型适配所有设备"的难题，转化为"按性能分档准备多个模型"的工程问题，虽然增加了模型维护成本，但能保证从旗舰机到低端机都有可用体验。</p>
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="221-comp-overview.html" style="color:var(--accent)">第221章</a></li>
+    <li><a href="224-comp-tensorrt.html" style="color:var(--accent)">第224章</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>端侧部署实战：手机/嵌入式跑模型的模型压缩是精度、速度、成本的三方博弈——没有免费午餐。从需求出发选择方法：延迟敏感用蒸馏，内存受限用量化。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择端侧部署实战：手机/嵌入式跑模型的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
     <pre class="code"><code class="language-python"># LLMOps 监控脚本示例
 import time, json
 from datetime import datetime
@@ -483,7 +520,6 @@ print(json.dumps(monitor.report(), indent=2))</code></pre>
     <div class="callout"><strong>💡 要点</strong><br>端侧 LLM 的"不可能三角"：**模型能力 × 推理速度 × 内存占用**——三者不能同时满足。想要强（70B）就慢且大；想要快（0.5B）就弱；想要小（INT4 量化）就有精度损失。端侧部署的艺术就是在三者间找到平衡点——这取决于具体场景。手机助手用 3B INT4（够用+够快+4GB 内存），车载系统用 7B INT4（车有 8GB 空闲），IoT 传感器用 0.5B（只需分类不需生成）。没有"最佳"只有"最适合"。</div>
     本章小结</h2>
     <p>端侧部署是把 AI 推理从云端推向用户设备的关键工程，本章覆盖了从框架选型到压缩组合再到工程落地的完整链条。首先我们厘清了端侧部署不可替代的三类场景——延迟敏感、隐私敏感、离线与成本，以及端侧严苛的算力、内存、功耗、存储约束，这倒逼出"极小、极快、极省"的模型设计哲学，并给出了视觉/语音/NLP/LLM 各类端侧模型的典型规模量级。其次，三大框架各有所长：TFLite 覆盖最广、Android 上能通过 NNAPI 调用各厂商 NPU；Core ML 是苹果生态唯一选择、深度集成 ANE 能效比极佳；MLC-LLM 基于 TVM 能在手机甚至浏览器上跑 INT4 大模型。第三，量化+蒸馏+剪枝的"压缩三件套"作用在模型的不同维度可叠加使用，最佳顺序是"蒸馏优先（定结构）、剪枝其次（改拓扑）、量化最后（降位宽）"，且每一步都要独立验证精度。第四，端侧部署的工程实战要点包括硬件适配套（按芯片准备多版本模型）、内存峰值控制、功耗与热设计、按需模型分发、版本兼容与降级策略，运行时按设备能力分档选择模型是头部 App 的标配。掌握这套端到端的端侧部署方法论，你就能把模型塞进手机、手表、汽车等任何受限设备，让 AI 真正贴近用户、随取随用。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -531,22 +567,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

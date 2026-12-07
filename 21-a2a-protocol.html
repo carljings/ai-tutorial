@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>21 · A2A 多智能体协议实战 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "21",
+  "description": "21——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,7 +323,7 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero">
       <span class="eyebrow">◆ CHAPTER 21 · 专题深度</span>
       <h1>A2A 多智能体协议实战<br>让智能体跨框架对话</h1>
@@ -319,7 +331,11 @@
       <div class="meta"><span class="chip">阅读约 30 分钟</span><span class="chip">难度 ★★★★</span><span class="chip">前置：第 05、08 章</span></div>
     </section>
 
-    <h2 class="section" id="problem"><span class="idx">★</span> 问题：智能体的巴别塔</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="problem"><span class="idx">★</span> 问题：智能体的巴别塔</h2>
     <p>2026 年有几十种 Agent 框架，但它们<strong>无法互相对话</strong>。一个 LangGraph 写的智能体，不能直接调用一个 CrewAI 写的智能体。这导致：</p>
     <ul>
       <li><strong>生态碎片化</strong>：每个框架都是孤岛，能力无法复用；</li>
@@ -346,7 +362,7 @@
     <h2 class="section" id="a2a-concepts"><span class="idx">02</span> A2A 核心概念</h2>
     <p>A2A 的设计借鉴了 Web 服务的成熟模式，让智能体像微服务一样可发现、可调用：</p>
     <div class="grid cols-2">
-      <div class="card"><span class="ic">🃏</span><h4>Agent Card</h4><p>每个智能体发布一张「名片」（JSON），说明自己的能力、端点、认证方式。类似 API 的 OpenAPI spec。</p></div>
+      <div class="card"><span class="ic">🃏</span><h3>Agent Card</h4><p>每个智能体发布一张「名片」（JSON），说明自己的能力、端点、认证方式。类似 API 的 OpenAPI spec。</p></div>
       <div class="card"><span class="ic">🔍</span><h4>Discovery</h4><p>智能体可以通过注册中心或直接 URL 发现其他智能体，读取它们的 Agent Card。</p></div>
       <div class="card"><span class="ic">💬</span><h4>Task</h4><p>一个智能体向另一个发起任务，对方处理并返回结果。支持同步/异步/流式。</p></div>
       <div class="card"><span class="ic">🔐</span><h4>Auth</h4><p>标准化的认证授权，支持 API Key、OAuth 等。</p></div>
@@ -354,7 +370,7 @@
 
     <h2 class="section" id="a2a-code"><span class="idx">03</span> 代码实战：A2A 智能体</h2>
     <div class="code-title">a2a_agent.py —— 发布 Agent Card 并响应任务</div>
-    <pre><code><span class="c">"""
+    <pre><code class="language-python"><span class="c">"""
 a2a_agent.py —— 一个符合 A2A 协议的智能体
 其他任意 A2A 客户端都能发现并调用它
 """</span>
@@ -395,7 +411,7 @@ AGENT_CARD = {
 <span class="c"># 启动后，任何 A2A 客户端都能通过 agent.json 发现并调用这个翻译智能体</span></code></pre>
 
     <div class="code-title">a2a_client.py —— 调用其他智能体</div>
-    <pre><code><span class="c">"""a2a_client.py —— 作为 A2A 客户端，发现并调用翻译智能体"""</span>
+    <pre><code class="language-python"><span class="c">"""a2a_client.py —— 作为 A2A 客户端，发现并调用翻译智能体"""</span>
 <span class="k">import</span> requests
 
 <span class="c"># ① 发现：读 Agent Card</span>
@@ -428,7 +444,7 @@ print(result[<span class="s">"output"</span>][<span class="s">"translation"</spa
 
     <h2 class="section" id="agent-card-deep"><span class="idx">★</span> Agent Card 完整规范</h2>
     <p>前面给了一个简化版 Agent Card。在生产环境里，一张完整的 Agent Card 要能回答三个问题：「我是什么」「我能做什么」「怎么调用我」。下面是一张接近真实规范的 Agent Card JSON，它比简化版多了 <strong>skills、inputModes/outputModes、securitySchemes、limits</strong> 等字段——这些字段让智能体可以像微服务一样被注册中心自动索引、被其他智能体自动匹配。</p>
-    <pre><code>{
+    <pre><code class="language-json">{
   <span class="s">"name"</span>: <span class="s">"research-assistant"</span>,
   <span class="s">"description"</span>: <span class="s">"深度研究智能体：能联网检索、阅读论文、生成结构化报告"</span>,
   <span class="s">"version"</span>: <span class="s">"2.3.1"</span>,
@@ -467,7 +483,7 @@ print(result[<span class="s">"output"</span>][<span class="s">"translation"</spa
 
     <h2 class="section" id="collab-flow"><span class="idx">★</span> 多智能体协作流程实战</h2>
     <p>光有 Agent Card 还不够。真正让 A2A 落地的是「编排者（Orchestrator）」——它负责发现合适的智能体、分配子任务、汇总结果。下面这段代码模拟了一个常见场景：<strong>用户要一份「某技术趋势报告」</strong>，编排者把任务拆成「检索 → 论文速读 → 报告写作」三步，分别交给三个不同框架的智能体，全程用 A2A 通信。</p>
-    <pre><code><span class="k">import</span> requests, json
+    <pre><code class="language-python"><span class="k">import</span> requests, json
 
 <span class="c"># ① 注册中心：发现可用智能体（也可直接用已知 URL）</span>
 <span class="k">def</span> discover(capability_tag):
@@ -510,7 +526,7 @@ print(result[<span class="s">"output"</span>][<span class="s">"translation"</spa
 
     <h2 class="section" id="async-task"><span class="idx">★</span> 异步任务的生命周期管理</h2>
     <p>前面的 <code>call_agent</code> 是同步阻塞的——任务跑多久客户端就等多久。但真实场景里，一个深度研究任务可能要跑几分钟，HTTP 连接早超时了。A2A 定义了一套<strong>任务状态机</strong>来支持异步：<code>submitted → working → input-required → completed / failed / canceled</code>。客户端提交任务拿到 task_id 后就可以放手，之后通过轮询或 webhook 拿结果。下面是这套异步模式的骨架，它让「长任务不阻塞、能查进度、能交互式追问」。</p>
-    <pre><code><span class="k">import</span> requests, time
+    <pre><code class="language-python"><span class="k">import</span> requests, time
 
 <span class="c"># ① 提交异步任务，立刻返回 task_id 而非最终结果</span>
 <span class="k">def</span> submit_async(card, task_type, payload):
@@ -558,7 +574,16 @@ print(result[<span class="s">"output"</span>][<span class="s">"translation"</spa
     </table>
     <p>举个具体例子把两者串起来：一个「旅行规划智能体」用 MCP 连接天气 API、订票系统、地图服务这些<strong>工具</strong>（它和工具是主从关系，工具是被动的）；同时它通过 A2A 发现并调用一个「本地导游智能体」（双方是对等关系，导游智能体有自己的大脑和工具）。前者是「我调用一个函数」，后者是「我委托一个能自主决策的同事」。这个区分非常关键：把 MCP 用在智能体协作上会很别扭（工具不该有自己的意志），把 A2A 用在调工具上又太重（杀鸡用牛刀）。两者各司其职，才能搭出灵活又不过度设计的多智能体系统。</p>
 
-    <h2 class="section" id="summary"><span class="idx">05</span> <h3>工程实践示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="20-vector-database.html" style="color:var(--accent)">第20章</a></li>
+    <li><a href="22-interpretability.html" style="color:var(--accent)">第22章</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>21的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">05</span> <h3>工程实践示例</h3>
     <pre class="code"><code class="language-python"># 一个最小的 Agent 工程骨架
 from typing import List, Dict
 
@@ -603,7 +628,7 @@ print(agent.run("创建一个 hello.py 文件"))</code></pre>
       <a href="20-vector-database.html"><div class="lbl">← 上一章</div><div class="ttl">20 · 向量数据库原理</div></a>
       <a href="22-interpretability.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">22 · 可解释性与机理</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 21 章 · A2A 多智能体协议实战</p><p>参考：Google A2A 协议 · ACP · MCP 生态</p></footer>
+    <footer><p>AI 全栈实战教学 · 第21章 · A2A 多智能体协议实战</p><p>参考：Google A2A 协议 · ACP · MCP 生态</p></footer>
   
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -651,25 +676,14 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

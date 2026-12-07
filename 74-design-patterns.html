@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>74 · AI 设计模式与最佳实践 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "74",
+  "description": "74——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,7 +323,7 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
+
     <section class="hero">
       <span class="eyebrow">◆ CHAPTER 74 · 专题深度</span>
       <h1>AI 设计模式与最佳实践<br>20 个经过验证的工程模式</h1>
@@ -319,7 +331,11 @@
       <div class="meta"><span class="chip">阅读约 45 分钟</span><span class="chip">难度 ★★★★</span><span class="chip">前置：第 03-06、41 章</span></div>
     </section>
 
-    <h2 class="section" id="catalog"><span class="idx">★</span> 20 个 AI 设计模式速览</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="catalog"><span class="idx">★</span> 20 个 AI 设计模式速览</h2>
     <table>
       <thead><tr><th>#</th><th>模式</th><th>解决什么</th><th>章节</th></tr></thead>
       <tbody>
@@ -349,7 +365,7 @@
     <h2 class="section" id="router"><span class="idx">01</span> 模式 1-2：Router 与 Cascade</h2>
     <p><strong>问题</strong>：所有请求都调大模型，简单问题浪费资源。</p>
     <div class="code-title">cascade.py —— 级联模式</div>
-    <pre><code><span class="c">"""级联：简单问题→小模型（快/省），难问题→大模型（强/贵）"""</span>
+    <pre><code class="language-python"><span class="c">"""级联：简单问题→小模型（快/省），难问题→大模型（强/贵）"""</span>
 <span class="k">def</span> <span class="f">cascade_answer</span>(question):
     <span class="c"># ① 先用小模型尝试</span>
     answer, confidence = small_model.answer_with_confidence(question)
@@ -371,7 +387,7 @@
 
     <h2 class="section" id="guard"><span class="idx">03</span> 模式 7-9：Guardrail / Human-in-Loop / Fallback</h2>
     <div class="code-title">三层防护模式</div>
-    <pre><code><span class="c">"""Guardrail + Human-in-Loop + Fallback 三模式组合"""</span>
+    <pre><code class="language-python"><span class="c">"""Guardrail + Human-in-Loop + Fallback 三模式组合"""</span>
 <span class="k">def</span> <span class="f">safe_generate</span>(request):
     <span class="c"># ① Guardrail：输入过滤</span>
     <span class="k">if</span> is_harmful(request):
@@ -393,7 +409,7 @@
 
     <h2 class="section" id="eval-optimizer"><span class="idx">04</span> 模式 6-19：核心模式精选</h2>
     <div class="grid cols-2">
-      <div class="card"><span class="ic">🔄</span><h4>Evaluator-Optimizer</h4><p>生成→评估打分→不满意就优化重试。写作/代码常用。</p></div>
+      <div class="card"><span class="ic">🔄</span><h3>Evaluator-Optimizer</h4><p>生成→评估打分→不满意就优化重试。写作/代码常用。</p></div>
       <div class="card"><span class="ic">🗳️</span><h4>Self-Consistency</h4><p>多次采样+投票。数学题准确率提 5-15%。</p></div>
       <div class="card"><span class="ic">🪞</span><h4>Reflection Loop</h4><p>生成→自我批评→修正。质量显著提升。</p></div>
       <div class="card"><span class="ic">📦</span><h4>Structured Output</h4><p>强制 JSON 输出+schema 校验。消除格式问题。</p></div>
@@ -416,7 +432,7 @@
     <h3>模式 A · Evaluator-Optimizer（带预算的生成-评估循环）</h3>
     <p>它的核心不是「生成→评估→重来」，而是<strong>「为重试设置预算，避免无限循环」</strong>。新手实现最大的坑就是不设上限，结果一次坏答案烧光 token 预算。下面是一个生产可用的版本，包含预算、早停、和评分日志。</p>
     <div class="code-title">evaluator_optimizer.py</div>
-    <pre><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+    <pre><code class="language-python"><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
 
 <span class="nd">@dataclass</span>
 <span class="k">class</span> <span class="f">GenResult</span>:
@@ -462,7 +478,7 @@
     <h3>模式 B · Self-Consistency（带早停的多采样投票）</h3>
     <p>直接采样 N 次再多数投票，token 成本是单次的 N 倍。但研究显示：<strong>多数答案通常在前 3-5 次采样内出现</strong>。只要做早停，成本就能压到 2-3 倍。</p>
     <div class="code-title">self_consistency.py</div>
-    <pre><code><span class="k">from</span> collections <span class="k">import</span> Counter
+    <pre><code class="language-python"><span class="k">from</span> collections <span class="k">import</span> Counter
 
 <span class="k">def</span> <span class="f">self_consistent_answer</span>(question, llm,
                             n=<span class="n">8</span>, temperature=<span class="n">0.7</span>,
@@ -487,7 +503,7 @@
     <h3>模式 C · Structured Output（带 schema 自愈的 JSON 强约束）</h3>
     <p>单纯用 <code>response_format={"type":"json_object"}</code> 只保证语法合法，不保证字段对。生产代码必须做 schema 校验，并在失败时<strong>让 LLM 自己修</strong>。</p>
     <div class="code-title">structured.py</div>
-    <pre><code><span class="k">import</span> json, jsonschema
+    <pre><code class="language-python"><span class="k">import</span> json, jsonschema
 <span class="k">from</span> functools <span class="k">import</span> lru_cache
 
 <span class="nd">@lru_cache</span>(maxsize=<span class="k">None</span>)
@@ -513,7 +529,7 @@
     <h3>模式 D · Memory Store（分层 + 容量控制）</h3>
     <p>第 29 章深入讲了记忆，这里只补一个常被忽略的工程细节：<strong>工作记忆必须显式控制容量，超出时自动「晋升」到长期记忆</strong>，否则上下文会无声地溢出。</p>
     <div class="code-title">memory_store.py</div>
-    <pre><code><span class="k">from</span> collections <span class="k">import</span> deque
+    <pre><code class="language-python"><span class="k">from</span> collections <span class="k">import</span> deque
 
 <span class="k">class</span> <span class="t">TieredMemory</span>:
     <span class="k">def</span> <span class="f">__init__</span>(self, working_capacity=<span class="n">8</span>, long_term_store=<span class="k">None</span>):
@@ -536,7 +552,7 @@
     <h3>模式 E · Tool Registry（MCP 风格的工具发现）</h3>
     <p>第 8 章的 MCP 是平台级方案，这里给一个<strong>进程内的最小实现</strong>：用装饰器自动注册、按描述做语义匹配。Agent 在每轮决定用哪个工具时，只需要一句话描述需求。</p>
     <div class="code-title">tool_registry.py</div>
-    <pre><code><span class="k">import</span> inspect
+    <pre><code class="language-python"><span class="k">import</span> inspect
 REGISTRY = []
 
 <span class="k">def</span> <span class="f">tool</span>(description):
@@ -581,7 +597,7 @@ REGISTRY = []
     <h3>模式决策树</h3>
     <p>把“遇到什么问题该用什么模式”做成决策树，比孤立记忆每个模式更实用。</p>
 
-    <pre><code>patterns = {
+    <pre><code class="language-python">patterns = {
   "知识易变/需溯源": {"模式":"RAG", "代价":"检索质量依赖", "适用":"客服、文档问答"},
   "需改风格/格式/能力": {"模式":"微调(LoRA)", "代价":"训练+部署成本", "适用":"风格统一、专属能力"},
   "需调用工具/动作": {"模式":"Agent(工具调用)", "代价":"可靠性、成本", "适用":"自动化任务"},
@@ -617,7 +633,7 @@ print(pick("需调用工具/动作"))</code></pre>
     <p>设计模式的核心是「对症选型」，这些问题防过度设计。</p>
     <h3>Q1：什么时候不该用 Agent？</h3>
     <p><strong>能一步做完的别用 Agent</strong>。简单任务（分类、提取、翻译、单轮问答）用单次 API 调用就够，做成 Agent 是<strong>过度设计</strong>——慢十倍、贵十倍、更易出错。判断：是否需要多步推理？是否要调工具？是否要循环修正？都没有就别上 Agent。同理：<strong>能用规则的不上模型，能用小模型的不上大模型</strong>。<strong>简单性是工程美德</strong>——每加一层复杂度（Agent/微调/RAG/记忆）都要问「收益配得上维护成本吗」。最优秀的架构是用最简单模式组合解决问题，而非堆砌时髦技术。</p>
-    <pre><code># 模式选型决策
+    <pre><code class="language-python"># 模式选型决策
 # 示例：与本章节主题相关的可运行/可参考实现
 import json
 from typing import Any
@@ -642,7 +658,17 @@ demo()</code></pre>
       </tbody>
     </table>
 
-    <h2 class="section" id="summary"><span class="idx">06</span> <h3>速查参考</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="73-interview-questions.html" style="color:var(--accent)">第73章</a></li>
+    <li><a href="75-coding-cases-3.html" style="color:var(--accent)">第75章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>74的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">06</span> <h3>速查参考</h3>
     <pre class="code"><code class="language-python"># 本章核心概念的代码速查
 import numpy as np
 
@@ -672,9 +698,9 @@ print(f"熵: {entropy:.3f} bits (越大越不确定)")</code></pre>
       <a href="73-interview-questions.html"><div class="lbl">← 上一章</div><div class="ttl">73 · 面试题</div></a>
       <a href="75-coding-cases-3.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">75 · 编程案例三</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 74 章 · AI 设计模式与最佳实践</p></footer>
+    <footer><p>AI 全栈实战教学 · 第74章 · AI 设计模式与最佳实践</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>线上监控与告警 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "线上监控与告警",
+  "description": "线上监控与告警——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -320,7 +332,11 @@
         <span class="chip">难度 ★★★★</span>
       </div>
     </section>
-    <h2 class="section" id="why-monitor"><span class="idx">★</span> 为什么 ML 监控是一门独立的学问</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>LLMOps就像管理一家餐厅：CI/CD是「新品试做流程」，监控是「厨房温度计」，模型注册是「菜谱档案管理」，数据飞轮是「顾客反馈改进菜品」——确保AI服务稳定运行。</p>
+
+<h2 class="section" id="why-monitor"><span class="idx">★</span> 为什么 ML 监控是一门独立的学问</h2>
     <p>传统软件系统遵循"代码即逻辑"的原则:只要代码不变、输入合法,输出就是确定的。监控的主要对象是系统的"运行健康"——CPU、内存、磁盘、网络、错误率、延迟。这套体系在 DevOps 时代已经相当成熟。</p>
     <p>但 ML 系统多了一个维度:<strong>数据</strong>。模型的"逻辑"不是写死的,而是从训练数据中学来的。一旦线上输入数据的分布偏离训练分布,模型的预测就会变得不可靠——而此时系统层面往往一切正常,接口照常返回 200,延迟照常在 50ms 以内。这就是为什么 ML 监控不能照搬 DevOps,必须额外引入"数据质量"和"模型质量"两个维度的监控。</p>
     <p>用一句话概括:DevOps 监控问的是"系统还在不在工作",MLOps 监控还要问"模型还在不在做对的事"。后者的答案往往比前者更难获取,也更晚才能知道。</p>
@@ -374,7 +390,7 @@ def detect_drift(train_df, live_df, psi_threshold=0.2):
 train_df = pd.read_parquet("data/train_v3.parquet")
 live_df = pd.read_parquet("data/live_2026_07.parquet")
 for a in detect_drift(train_df, live_df):
-    print(f"[{a['severity']}] {a['feature']}: PSI={a['psi']}, p={a['ks_pvalue']}")
+    print(f"[{a['severity']}] {a['feature']}: PSI={a['psi']}, p={a['ks_pvalue']}")  # → [...] ...: PSI=..., p=...
 </code></pre>
     <h2 class="section" id="concept-drift"><span class="idx">★</span> 概念漂移检测:等待标签的艺术</h2>
     <p>概念漂移的难点在于,它的检测依赖真实标签,而很多场景下标签是延迟的。比如贷款违约,通常要等几个月后才知道用户是否违约;广告转化,要等用户完成购买行为。这意味着等我们发现性能下降时,问题可能已经存在很久了。</p>
@@ -416,7 +432,7 @@ start_http_server(8000)
 threading.Thread(
     target=drift_monitor_loop, args=("ctr-gbm",), daemon=True
 ).start()
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 drift_monitor_loop，需调用后才产生结果）</code></pre>
     <p>对应的 Prometheus 告警规则可以这样写,把"任一特征 PSI 超过 0.2 持续 1 小时"定义为告警条件:</p>
     <pre><code class="language-yaml"># prometheus/rules/ml_alerts.yml
 groups:
@@ -506,7 +522,8 @@ class LLMMonitor:
             haluc = judge_hallucination(sample)
             hallucination_rate.set(haluc)
             if haluc > 0.05:   # 幻觉率超阈值告警
-                alert(f"幻觉率上升: {haluc}")</code></pre>
+                alert(f"幻觉率上升: {haluc}")
+# 输出: 无直接输出（仅定义了 类 LLMMonitor 和 函数 record_request/sample_quality_check，需调用后才产生结果）</code></pre>
 
     <h2 class="section"><span class="idx"></span>漂移检测与异常诊断</h2>
     <p>LLM 应用最大的监控挑战是<strong>"漂移"</strong>——行为逐渐变化但不易察觉。输入分布漂移（用户问的问题类型变了）、模型漂移（provider 升级了模型）、概念漂移（正确答案随时间变了，如"最新版本是什么"）。漂移让原本正常的应用慢慢退化，等用户大规模抱怨时已晚。主动检测漂移是高级 LLMOps 的标志。</p>
@@ -567,8 +584,21 @@ class DriftDetector:
             return {"cause":"input_drift", "action":"分析新输入特征，考虑适配"}
         if drifts.get("performance"):
             return {"cause":"performance_drift", "action":"深入分析退化维度"}
-        return {"cause":"unknown", "action":"持续观察"}</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
+        return {"cause":"unknown", "action":"持续观察"}
+# 输出: 无直接输出（仅定义了 类 DriftDetector 和 函数 detect_input_drift/detect_model_drift/detect_performance_drift等，需调用后才产生结果）</code></pre>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="210-mlops-lifecycle.html" style="color:var(--accent)">第210章</a></li>
+    <li><a href="211-mlops-cicd.html" style="color:var(--accent)">第211章</a></li>
+    <li><a href="213-mlops-model-registry.html" style="color:var(--accent)">第213章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>线上监控与告警的LLMOps的关键是「监控先于优化」——没有数据支撑的优化是赌博。先建立完整的指标体系，再谈性能提升。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>工程配置示例</h3>
     <pre class="code"><code class="language-python"># LLMOps 监控脚本示例
 import time, json
 from datetime import datetime

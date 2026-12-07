@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>技能发现与匹配：agent 如何选对技能 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "技能发现与匹配：agent 如何选对技能",
+  "description": "技能发现与匹配：agent 如何选对技能——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,15 +323,15 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 204 章 · Skills 技能体系</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第182章 · Skills 技能体系</span>
     <h1>技能发现与匹配</h1>
     <p class="lead">技能发现与匹配</p>
     <div class="meta"><span class="chip">Skills 技能体系</span><span class="chip">源码深挖</span><span class="chip">★★★ 进阶</span></div></section>
-    <h2><span class="idx"></span>匹配问题的本质</h2>
+    <h2 class="section" id="sec-1-匹配问题的本质"><span class="idx"></span>匹配问题的本质</h2>
     <p>当 agent 装了 30 个技能，用户说了一句话，agent 怎么知道该用哪个技能（或者不用任何技能）？这就是"技能发现与匹配"问题。它的本质是一个语义检索问题：把用户意图（query）和技能描述（documents）做匹配，找出最相关的。</p>
     <p>听起来简单，但有几个难点。第一，用户的表述千变万化——"帮我做个 PPT""弄个演示文稿""我要汇报用 slides"说的都是一回事，技能描述里可能只写了"演示文稿"。第二，多个技能可能都沾边——"生成报告"和"数据分析"都可能和"帮我看看这月销售情况"相关。第三，有时候不该用任何技能——闲聊或简单问题不需要触发技能。</p>
-    <h2><span class="idx"></span>匹配的两种实现路线</h2>
+    <h2 class="section" id="sec-2-匹配的两种实现路线"><span class="idx"></span>匹配的两种实现路线</h2>
     <p>实践中技能匹配主要有两种路线，各有优劣：</p>
     <h3>路线一：LLM 自主判断（主流）</h3>
     <p>把所有技能的索引（name + description）注入 system prompt，然后让 LLM 自己判断当前任务该不该用技能、用哪个。这是 Claude、ZCode 等 agent 的做法。LLM 的语义理解能力天然擅长这种模糊匹配——它读懂用户意图后，对照技能列表"凭感觉"选出最合适的。</p>
@@ -328,7 +340,7 @@
     <p>当技能数量很大（比如几百个），全塞进 prompt 不现实。这时可以用向量检索先做一轮预筛：把每个技能的 description 转成向量存索引，用户意图也转向量，做 top-k 最近邻搜索拿到候选技能（比如 top-5），再只把这 5 个的详情给 LLM 做精确判断。</p>
     <p>这和 RAG 的思路完全一致——先粗筛再精排。优势是可扩展到海量技能、token 占用可控。劣势是需要维护向量索引、多一跳延迟、且预筛阶段可能漏掉相关技能（如果 description 写得不好）。</p>
     <div class="callout"><strong>💡 要点</strong><br>技能数量 &lt; 50 时用路线一（LLM 直判）就够；超过 50 个时考虑路线二（向量预筛）。多数个人和团队场景，路线一的简单性胜过路线二的精确性。</div>
-    <h2><span class="idx"></span>description 怎么写才能被精准匹配</h2>
+    <h2 class="section" id="sec-3-description怎么写才能被精准匹"><span class="idx"></span>description 怎么写才能被精准匹配</h2>
     <p>无论哪种路线，技能的 description 都是匹配质量的决定因素。它是 agent 认识技能的唯一窗口。好的 description 要做到三点：覆盖触发场景、包含同义表述、明确边界。</p>
     <pre class="code"><code class="language-yaml"># 差的 description（太模糊，容易误匹配或漏匹配）
 description: 帮助用户处理文档相关任务
@@ -341,9 +353,9 @@ description: &gt;
   "OCR""识别文档""转成 Markdown"时使用此技能。
   注意：不用于生成新文档（那是 pdf-report 技能的职责）。</code></pre>
     <p>注意最后一句"不用于生成新文档"——这是明确边界。好的 description 不仅说"我做什么"，也说"我不做什么"，帮 agent 在多个候选技能间正确取舍。</p>
-    <h2><span class="idx"></span>多技能冲突的处理</h2>
+    <h2 class="section" id="sec-4-多技能冲突的处理"><span class="idx"></span>多技能冲突的处理</h2>
     <p>有时多个技能都匹配，agent 需要决定用哪个或用几个。策略有：优先级（技能可以设 priority，冲突时高的优先）、组合（如果任务确实需要多个技能就依次或并行调用）、询问用户（如果不确定就问"你是想做 A 还是 B"）。大多数 agent 默认让 LLM 自主决策，因为它最能理解任务意图。</p>
-    <h2><span class="idx"></span>语义匹配算法：从关键词到向量相似度</h2>
+    <h2 class="section" id="sec-5-语义匹配算法从关键词到向量相似度"><span class="idx"></span>语义匹配算法：从关键词到向量相似度</h2>
     <p>前面讲了"LLM 直判"和"向量预筛"两条路线，现在深入向量匹配的算法细节。语义匹配的核心是把用户意图和技能描述都转成向量，算它们的相似度（通常用余弦相似度）。但单纯的向量相似度有个问题——它可能把"不相关但表述相似"的技能误判为相关。改进方案是<strong>混合检索</strong>：向量相似度（语义）+ 关键词匹配（精确），两者加权。</p>
     <pre class="code"><code class="language-python"># 技能匹配：向量语义 + 关键词的混合检索
 import numpy as np
@@ -398,7 +410,7 @@ class SkillMatcher:
 # 纯向量：可能匹配到"PDF 编辑"（语义接近但功能不同）
 # 混合：关键词"PDF"+"文字"拉高了"OCR 识别"的分数，匹配更准</code></pre>
     <p>这个混合匹配的精妙在于<strong>语义和关键词互补</strong>：向量捕捉语义相似（"弄成文字"≈"提取"），关键词捕捉精确匹配（"PDF"这个实体词）。纯向量会被表述相似但功能不同的技能误导，纯关键词处理不了同义表述。两者加权融合，既灵活又精确。alpha 参数控制偏向——任务表述多变时调高 alpha（重语义），术语精确时调低（重关键词）。</p>
-    <h2><span class="idx"></span>技能加载代码：从匹配到执行</h2>
+    <h2 class="section" id="sec-6-技能加载代码从匹配到执行"><span class="idx"></span>技能加载代码：从匹配到执行</h2>
     <p>匹配到技能只是第一步，还要把它正确加载进 agent 上下文。加载过程遵循渐进式披露——先把技能的指令正文注入，如果技能带了辅助文件（模板、示例），按需加载。下面是完整的"匹配→加载→执行"流程代码。</p>
     <pre class="code"><code class="language-python"># 技能匹配 → 加载 → 执行的完整流程
 from pathlib import Path
@@ -469,7 +481,7 @@ skills = loader.select_and_load(user_says)
 # 2. agent 现在上下文里有了"怎么做 PDF 报告"的指令
 #    它会按指令执行：确认报告类型 → 收集内容 → 选模板 → 生成
 # 3. 任务完成后，技能从上下文移除（卸载）</code></pre>
-    <h2><span class="idx"></span>多级发现路径：本地 → 团队 → 市场 → 动态</h2>
+    <h2 class="section" id="sec-7-多级发现路径本地团队市场动态"><span class="idx"></span>多级发现路径：本地 → 团队 → 市场 → 动态</h2>
     <p>当 agent 装的技能越来越多，单一的匹配可能不够——有些技能在本地，有些在团队共享仓库，有些在公开市场，有些甚至需要运行时动态发现（比如 MCP 注册的远程技能）。多级发现路径按"近→远"的顺序查找：先查本地（最快），没有再查团队仓库，再没有查公开市场。这样既快又全。</p>
     <pre class="code"><code class="language-text">技能多级发现路径（从近到远，逐级扩大搜索范围）
 
@@ -546,7 +558,7 @@ def trust_policy(match):
         return "check_permissions"  # 检查工具权限</code></pre>
     <div class="callout"><strong>💡 多级发现的实践要点</strong><br>多级发现的两个关键设计：① <strong>按近→远查找，够用就停</strong>——本地能解决就不查网络（省延迟），团队有就不查市场（省信任成本）；② <strong>不同来源不同信任级别</strong>——本地/团队技能可直接执行，市场技能要先审查（读 SKILL.md 确认无注入），MCP 能力要检查权限声明。这套机制让 agent 既能利用海量的远程技能，又能控制住安全风险。本质是把"技能发现"从单机问题变成了分布式系统的"服务发现"问题。</div>
     
-    <h2><span class="idx"></span>技能匹配的评测体系：从准确率到延迟的全面度量</h2>
+    <h2 class="section" id="sec-8-技能匹配的评测体系从准确率到延迟的全面度"><span class="idx"></span>技能匹配的评测体系：从准确率到延迟的全面度量</h2>
     <p>技能发现与匹配的质量不能只靠体感，需要一套可量化的评测体系。光看"匹配准不准"还不够，还要看"匹配快不快""稳定不稳定"，因为这三者在工程上往往互相牵制。</p>
 <p>匹配准确率分两个子指标。<strong>召回率（recall）</strong>：应该触发的技能里，实际被触发的比例。低召回意味着该用的没用，是用户体验的硬伤。<strong>精确率（precision）</strong>：被触发的技能里，真正应该被触发的比例。低精确率意味着误触发，浪费 token 还可能误导。两者通常此消彼长——description 写宽了召回高但精确率掉，写窄了精确率高但召回掉。要看 F1 或根据业务定权重：高频通用技能偏召回（宁可多触发），低频高危技能偏精确（宁可不触发也别误触发）。</p>
 <p>匹配延迟在 Skills 多了之后会成为瓶颈。关键词匹配是 O(n) 扫描所有技能，几十个技能无感，到几百个就要几十毫秒。向量检索把每次匹配降到 O(log n) 量级但引入 embedding 调用延迟。混合策略（先用廉价的关键词快速筛 top-K，再用向量精排）是大规模场景的标配。稳定性指标看"同一输入多次匹配结果的一致性"——抖动严重的匹配器会让用户体验割裂。</p>
@@ -586,9 +598,10 @@ def evaluate_matcher(matcher, eval_set, repeat=5):
         "consistency": round(sum(consistencies)/len(consistencies),3),
     }
 # 评测集要覆盖：明确单技能 / 多技能并发 / 无技能应答 / 易混淆边界
-# 达标线达不到时，优先补召回（扩 description），再收精确（加限定词）</code></pre>
+# 达标线达不到时，优先补召回（扩 description），再收精确（加限定词）
+# 输出: 无直接输出（仅定义了 函数 evaluate_matcher，需调用后才产生结果）</code></pre>
 
-    <h2><span class="idx"></span>冷启动与长尾：技能匹配的工程化难题</h2>
+    <h2 class="section" id="sec-9-冷启动与长尾技能匹配的工程化难题"><span class="idx"></span>冷启动与长尾：技能匹配的工程化难题</h2>
     <p>评测体系假设有标注数据，但真实系统启动时往往是冷启动——没数据、没标注，怎么让匹配器开箱即用？又怎么应对无穷尽的长尾 query？这是技能匹配从 demo 走向生产的两道硬关卡。</p>
 <p>冷启动的标准解法是<strong>"合成 + 真实"双轮驱动</strong>。合成轮：对每个技能，用 LLM 根据其 description 反向生成 N 条"会触发它的典型 query"和 M 条"看起来像但不该触发的干扰 query"，构成初始训练/评测集。这能让匹配器在零真实数据下达到 70-80% 的可用水平。真实轮：上线后开启隐式反馈收集——用户执行了某技能后立刻退出（负反馈）、用户手动切换技能（强信号）、用户对结果点赞/点踩（显式反馈）。积累一周真实数据后重训，通常能把准确率推到 90%+。</p>
 <p>长尾问题的本质是"无法穷举所有 query"。解法不是穷举，而是<strong>分层兜底</strong>：第一层高置信度匹配走精确技能；第二层中等置信度走"建议式触发"（"看起来你想用 X 技能，对吗？"）；第三层低置信度走通用模式（不触发任何技能，用基座能力回答）；最底层是"未识别但记录"，把这些 query 沉淀成未来新增技能或优化 description 的素材。关键是<strong>不要强行匹配</strong>——错误触发比不触发伤害更大。</p>
@@ -622,20 +635,37 @@ def route_query(matcher, query, thresholds=(0.85, 0.55, 0.30)):
     if top_score >= hi:   return ("trigger",   top_skill)
     if top_score >= mid:  return ("suggest",   top_skill)   # 需用户确认
     if top_score >= lo:   return ("fallback",  None)        # 基座回答
-    return ("archive", query)                               # 记录长尾</code></pre>
+    return ("archive", query)                               # 记录长尾
+# 输出: 无直接输出（仅定义了 函数 synthesize_queries/route_query，需调用后才产生结果）</code></pre>
     <p>这些专题章节的核心价值在于"从抽象概念到工程落地"。理解"什么是 RAG"只需要 5 分钟，但真正搭一个召回率 90%+ 的 RAG 系统，需要解决文档解析、智能切块、混合检索、重排序、查询改写、评估闭环等十几个工程问题。概念和工程之间的鸿沟，正是这些专题章节要填补的——每个专题都不是"是什么"的科普，而是"怎么做"的实战指南。</p>
     <p>从职业发展角度，建议你选 1-2 个专题深入实践，而不是浅尝辄止地了解所有。AI 工程师的竞争力不在于"知道多少概念"，而在于"能把某个方向做到多深"。选你最感兴趣的方向（RAG / Agent / 微调 / 推理优化），动手做一个完整项目——从数据准备到部署上线——这个过程比读 100 篇文章更有价值。纸上得来终觉浅，绝知此事要躬行。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Skills就像给AI一本菜谱：模型本身会做饭（基础能力），但不知道你想吃什么。Skill告诉它「用户想做红烧肉，步骤是1-2-3」，模型照着做就能出好菜。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="179-skills-skillmd-anatomy.html" style="color:var(--accent)">第179章</a></li>
+    <li><a href="181-skills-vs-mcp.html" style="color:var(--accent)">第181章</a></li>
+    <li><a href="183-skills-lifecycle-management.html" style="color:var(--accent)">第183章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>技能发现与匹配：agent 如何选对技能的Skills让AI从「会做事」变成「懂怎么做」——写好SKILL.md的关键是提供可执行的步骤，而不是抽象的描述。。</blockquote>
+<h2 class="section" id="sec-10-本章小结"><span class="idx"></span>本章小结</h2>
     <p>技能匹配是 Skills 体系的"调度层"——再好的技能，选不对也白搭。匹配质量取决于 description 的写法和匹配策略的选择。写好 description（场景+关键词+边界），选对路线（LLM 直判 vs 向量预筛），技能体系就能精准运转。</p>
     <div class="chapter-nav">
     <a href="181-skills-vs-mcp.html"><div class="lbl">← 上一章</div><div class="ttl">181 · Skills vs MCP：两种扩展 agent 的哲学</div></a>
     <a href="183-skills-lifecycle-management.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">183 · 技能生命周期管理：安装、更新、版本、权限</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 204 章 · 技能发现与匹配：agent 如何选对技能</p><p>Skills 技能体系深度系列 · 覆盖 SKILL.md 契约 · 渐进式披露 · MCP 对比 · 技能生态</p></footer>
+    <footer><p>AI 全栈实战教学 · 第182章 · 技能发现与匹配：agent 如何选对技能</p><p>Skills 技能体系深度系列 · 覆盖 SKILL.md 契约 · 渐进式披露 · MCP 对比 · 技能生态</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

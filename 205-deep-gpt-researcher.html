@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GPT Researcher：开源深度研究 agent 源码解析 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "GPT Researcher：开源深度研究 agent 源码解析",
+  "description": "GPT Researcher：开源深度研究 agent 源码解析——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -311,18 +323,18 @@
     </div>
   </aside>
 <main class="content">
-<main class="content">
-    <section class="hero"><span class="eyebrow">◆ 第 229 章 · Deep Agent</span>
+
+    <section class="hero"><span class="eyebrow">◆ 第205章 · Deep Agent</span>
     <h1>GPT Researcher</h1><p class="lead">开源 deep research 的标杆</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>GPT Researcher 的定位</h2>
+    <h2 class="section" id="sec-1-GPTResearcher的定位"><span class="idx"></span>GPT Researcher 的定位</h2>
     <p>GPT Researcher（gptr.dev）是最知名的开源深度研究 agent，GitHub 上万多 star。它的目标明确：给定一个研究主题，自动生成详细的、多来源的、带引用的研究报告。它的架构清晰、代码开源，是理解 Deep Research 实现的最佳教材。2025 年它增加了"Deep Research"模式——递归式地深入研究。</p>
-    <h2><span class="idx"></span>三角色架构：Planner / Researcher / Reporter</h2>
+    <h2 class="section" id="sec-2-三角色架构PlannerResearch"><span class="idx"></span>三角色架构：Planner / Researcher / Reporter</h2>
     <p>GPT Researcher 的核心是一个三角色流水线，和人类做研究的分工一致：</p>
     <table class="data-table"><thead><tr><th>角色</th><th>职责</th><th>实现</th></tr></thead><tbody><tr><td>Planner</td><td>把主题分解成具体的研究问题</td><td>LLM 生成子问题列表</td></tr><tr><td>Researcher</td><td>对每个子问题搜索+抓取+提取</td><td>并行 web search + scrape</td></tr><tr><td>Reporter</td><td>综合所有发现写成报告</td><td>LLM 综合 + 添加引用</td></tr></tbody></table>
-    <h2><span class="idx"></span>Planner：从主题到子问题</h2>
+    <h2 class="section" id="sec-3-Planner从主题到子问题"><span class="idx"></span>Planner：从主题到子问题</h2>
     <p>Planner 拿到一个研究主题（如"AI agent 市场现状"），用 LLM 把它分解成具体可搜索的子问题："AI agent 市场规模""主要玩家""技术趋势""应用场景"等。这一步是 Plan-Execute 模式的体现——先规划再执行，避免漫无目的地搜。</p>
-    <h2><span class="idx"></span>Researcher：并行搜索与抓取</h2>
+    <h2 class="section" id="sec-4-Researcher并行搜索与抓取"><span class="idx"></span>Researcher：并行搜索与抓取</h2>
     <p>对每个子问题，Researcher 执行"搜索 → 抓取网页 → 提取要点"的流程。关键是并行——多个子问题同时搜索，大幅加速。每个来源抓取后用 LLM 提取相关信息（而非原样保留全文），控制上下文长度。</p>
     <pre class="code"><code class="language-python"># GPT Researcher 的核心流程（简化）
 async def research(topic, breadth=4, depth=2):
@@ -352,9 +364,9 @@ async def research(topic, breadth=4, depth=2):
     # 4. Reporter: 综合成报告
     report = await synthesize(topic, findings)
     return report</code></pre>
-    <h2><span class="idx"></span>Deep Research 模式：递归深挖</h2>
+    <h2 class="section" id="sec-5-DeepResearch模式递归深挖"><span class="idx"></span>Deep Research 模式：递归深挖</h2>
     <p>GPT Researcher 的"Deep Research"模式增加了一个递归层：研究完一轮后，检查"还有哪些信息缺口"（identify_gaps），对缺口再发起一轮研究。这就像人类研究员发现"这块还不清楚，得再查查"——通过多轮递归，覆盖越来越全面。depth 参数控制递归深度（默认 2 层）。</p>
-    <h2><span class="idx"></span>三角色架构代码：Planner/Researcher/Reporter 协作</h2>
+    <h2 class="section" id="sec-6-三角色架构代码PlannerResear"><span class="idx"></span>三角色架构代码：Planner/Researcher/Reporter 协作</h2>
     <p>前面介绍了 GPT Researcher 的三角色分工，现在用完整代码实现这个流水线。这三个角色各自是一个 LLM 调用，通过共享的数据结构协作：Planner 产出子问题列表，Researcher 对每个子问题搜索抓取，Reporter 综合成报告。理解这个实现，你就掌握了 Deep Research agent 的核心架构。</p>
     <pre class="code"><code class="language-python"># GPT Researcher 三角色架构的完整实现
 import asyncio
@@ -465,7 +477,7 @@ class GPTResearcher:
         # 阶段三：综合报告
         ctx.report = await self.reporter.synthesize(ctx)
         return ctx.report</code></pre>
-    <h2><span class="idx"></span>来源跟踪：让报告可溯源、可验证</h2>
+    <h2 class="section" id="sec-7-来源跟踪让报告可溯源可验证"><span class="idx"></span>来源跟踪：让报告可溯源、可验证</h2>
     <p>研究报告的公信力来自<strong>可溯源</strong>——每个论断都能追溯到具体的来源 URL。这是 GPT Researcher 区别于"让 LLM 凭记忆写报告"的关键：它不编造，而是基于真实检索到的内容生成，并且标注引用。下面展示来源跟踪和引用生成的实现。</p>
     <pre class="code"><code class="language-python"># 来源跟踪与引用生成
 class SourceTracker:
@@ -527,7 +539,7 @@ class ReporterWithCitations(Reporter):
         
         严禁编造没有来源支撑的数据。如果某点没有来源，标注 [需补充]。"""
         return await self.llm.generate(prompt)</code></pre>
-    <h2><span class="idx"></span>报告生成管道：从原始发现到成品报告</h2>
+    <h2 class="section" id="sec-8-报告生成管道从原始发现到成品报告"><span class="idx"></span>报告生成管道：从原始发现到成品报告</h2>
     <p>Reporter 把零散的发现综合成报告，这一步的质量决定最终产出。一个成熟的报告生成管道不是"把所有内容塞给 LLM 让它写"，而是<strong>分阶段处理</strong>：先去重过滤、再按主题聚类、然后分章节生成、最后润色统一风格。这样能处理大量来源而不超 token 上限，且报告结构更清晰。</p>
     <pre class="code"><code class="language-text">报告生成管道（分阶段处理，避免 token 爆炸）
 
@@ -589,7 +601,7 @@ class SectionalReporter:
         )</code></pre>
     <div class="callout"><strong>💡 Deep Research 的工程精髓</strong><br>GPT Researcher 这套架构揭示了 Deep Research agent 的三个核心工程智慧：① <strong>分而治之</strong>——把"写一篇长报告"拆成"规划→检索→分章节写→组装"，每步聚焦一个小问题，避免单次 LLM 调用扛不住；② <strong>并行是加速关键</strong>——子问题并行搜索、章节并行生成，能把 30 分钟的研究压到 5 分钟；③ <strong>可溯源是公信力基础</strong>——每个论断带来源编号，读者能验证，这比"LLM 凭记忆写"可信得多。这三个原则适用于任何"长周期、多来源、高质量"的 agent 任务。</div>
     
-    <h2><span class="idx"></span>GPT Researcher 的架构剖析与定制</h2>
+    <h2 class="section" id="sec-9-GPTResearcher的架构剖析与定"><span class="idx"></span>GPT Researcher 的架构剖析与定制</h2>
     <p>GPT Researcher 是开源的深度研究 agent，它的架构是"规划-检索-分析-写作"的经典流水线。理解它的内部架构，才能在它基础上做定制——调整检索策略、增强分析深度、优化报告结构。把它当黑盒用只能得到默认效果，定制才能适配具体场景。</p>
 <p>GPT Researcher 的核心流程分四步。<strong>规划</strong>：把研究主题拆成多个子查询（sub-queries），每个子查询覆盖一个方面——这步决定了研究的覆盖广度。<strong>检索</strong>：对每个子查询并行做网络搜索，收集原始资料。<strong>分析</strong>：对检索到的资料去重、过滤、提取要点，形成结构化的"研究素材"。 <strong>写作</strong>：把素材整合成连贯的报告。这四步中，规划和分析最值得定制——规划决定查什么，分析决定留什么，直接决定报告质量。</p>
 <p>定制的常见方向有几个。第一是<strong>检索源定制</strong>：默认用网络搜索，但很多场景需要特定源（学术论文用 Semantic Scholar、代码用 GitHub、内部文档用知识库）。GPT Researcher 支持自定义 retriever，把检索指向你需要的源。第二是<strong>规划增强</strong>：默认规划靠 LLM 拆子查询，可以注入领域知识让拆解更专业（如医学研究的子查询模板）。第三是<strong>分析深度</strong>：默认分析较浅，可以加入交叉验证、矛盾检测，提升素材可靠性。第四是<strong>报告模板</strong>：按业务需求定制报告结构（如投资报告的固定章节）。</p>
@@ -653,9 +665,10 @@ async def custom_research(topic):
         analyzer=RigorousAnalyzer(),            # 定制分析
         # 报告模板可指定 markdown 结构
     )
-    return await researcher.conduct_research()</code></pre>
+    return await researcher.conduct_research()
+# 输出: 无直接输出（仅定义了 类 AcademicRetriever/RigorousAnalyzer 和 函数 basic_research/custom_planner/custom_research等，需调用后才产生结果）</code></pre>
 
-    <h2><span class="idx"></span>多源融合与矛盾处理</h2>
+    <h2 class="section" id="sec-10-多源融合与矛盾处理"><span class="idx"></span>多源融合与矛盾处理</h2>
     <p>GPT Researcher 检索多个来源后，要融合成一份报告。融合的难点不是"收集"，而是<strong>处理矛盾</strong>——不同来源对同一问题常有不同说法（数据冲突、观点对立）。处理不好，报告要么偏听偏信（只采纳一面），要么和稀泥（矛盾观点堆砌不解决），质量都不高。</p>
 <p>矛盾检测是第一步。同一事实/数据点，如果不同来源给出不同值，就是矛盾。检测方法：对每个事实断言，比对多个来源的表述，语义冲突即标记为矛盾。矛盾分两类：<strong>数据矛盾</strong>（同一指标不同数字，可能因统计口径/时点不同）和<strong>观点矛盾</strong>（对同一现象不同解读，可能都成立只是视角不同）。</p>
 <p>矛盾处理的策略因类型而异。数据矛盾优先<strong>溯源核查</strong>——找最权威的源头（官方统计、一手数据），采纳它并注明口径差异。无法判定时<strong>呈现范围</strong>（"不同来源给出 30%-45%"）而非选一个。观点矛盾<strong>多方呈现</strong>——并列不同观点及其依据，让读者自行判断，而非替读者下结论。这种"忠实呈现矛盾"的报告比"假装没有矛盾"的报告更可信。关键原则是<strong>"不掩盖矛盾"</strong>——发现的矛盾要在报告中体现，让读者知道存在分歧。</p>
@@ -717,20 +730,37 @@ class SourceFusion:
                         "note":"不同来源数据存在差异，已呈现范围"}
         # 观点矛盾：多方呈现
         return {"topic":topic, "contested":True,
-                "viewpoints":[(it["source"], it["claim"]) for it in items]}</code></pre>
+                "viewpoints":[(it["source"], it["claim"]) for it in items]}
+# 输出: 无直接输出（仅定义了 类 SourceFusion 和 函数 fuse/_detect_contradictions/_resolve_contradictions，需调用后才产生结果）</code></pre>
     <p>这些工程实践有一个共同的核心思想：**把"不确定性"工程化**。传统软件的输出是确定的，运维只需关注"可用性"（服务在不在线）。LLM 应用的输出是不确定的——同样的输入可能得到不同输出，模型升级可能改变行为。所以 LLMOps 比传统 DevOps 多了三层：质量层（输出好不好）、成本层（花了多少 token）、漂移层（行为有没有变）。这三层是 LLM 运维的"新基建"，不做就是裸奔。</p>
     <p>一个常见的工程误区是把"监控"等同于"告警"——设几个阈值就完事了。LLM 监控的核心不是"超过阈值就告警"，而是"发现趋势变化"——质量从 90% 缓慢降到 85%，任何单一阈值都发现不了，但累积两周就是灾难。好的监控要看趋势（滑动窗口均值）、要看分布（P95/P99 而非均值）、要看分群（不同用户群体分开看）。这种"精细化监控"是 LLMOps 成熟度的标志。</p>
     <p>一个常被忽略的实践要点：**这个领域的最佳实践变化极快**。2024 年的"最佳实践"到 2026 年可能已经过时——模型能力在飞速提升，工具链在快速迭代，今天的"必需品"明天可能变成"内置功能"。所以比起记住具体的工具名/参数值，更重要的是建立"第一性原理思维"——理解底层为什么这样做，这样工具换了你也能快速适应。这也是本教程始终强调"原理深挖"而非"工具速查"的原因。</p>
     <p>从真实项目经验来看，这个方向最容易踩的坑是"过度工程化"。很多团队一上来就用最复杂的方案（多 Agent + GraphRAG + 混合检索 + 重排序），结果调试困难、延迟极高、成本爆炸。正确的做法是"从最简方案开始，按需叠加"——先用最简单的方案跑通，量化效果，针对性优化瓶颈。80% 的优化收益来自前 20% 的简单改动（如换更好的 embedding、加 reranker），后面的复杂方案边际收益递减但成本边际递增。</p>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Deep Agent就像一个研究助理：你给它一个课题，它自己查资料（Deep Research）、读论文（STORM）、做实验（Agentic RAG）、写报告——全程不需要你盯着。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>本篇属于系列教程的一部分，建议配合以下章节阅读：</p>
+    <ul>
+    <li><a href="204-deep-deep-research.html" style="color:var(--accent)">第204章</a></li>
+    <li><a href="204-deep-deep-research.html" style="color:var(--accent)">第204章</a></li>
+    <li><a href="206-deep-storm.html" style="color:var(--accent)">第206章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>GPT Researcher：开源深度研究 agent 源码解析的Deep Agent的核心挑战不是模型能力而是工程编排——如何分解任务、管理上下文、处理失败，这些工程问题决定了上限。。</blockquote>
+<h2 class="section" id="sec-11-本章小结"><span class="idx"></span>本章小结</h2>
     <p>GPT Researcher 用清晰的 Planner/Researcher/Reporter 三角色实现了 Deep Research：Planner 分解问题、Researcher 并行搜索抓取、Reporter 综合报告。它的 Deep Research 模式用递归实现"发现缺口→补充研究"。读懂它的源码，你就掌握了 Deep Research agent 的实现蓝图。</p>
     <div class="chapter-nav">
     <a href="204-deep-deep-research.html"><div class="lbl">← 上一章</div><div class="ttl">204 · Deep Research agent：长周期的深度研究</div></a>
     <a href="206-deep-storm.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">206 · STORM：多视角提问的研究 agent</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 229 章 · GPT Researcher：开源深度研究 agent 源码解析</p></footer>
+    <footer><p>AI 全栈实战教学 · 第205章 · GPT Researcher：开源深度研究 agent 源码解析</p></footer>
   </main>
-</main>
+
 
 </div>
 <script src="assets/main.js"></script>

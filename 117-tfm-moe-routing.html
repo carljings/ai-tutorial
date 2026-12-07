@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MoE 路由的工程细节 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "MoE 路由的工程细节",
+  "description": "MoE 路由的工程细节——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -313,7 +325,7 @@
 <main class="content">
 
     <section class="hero">
-      <span class="eyebrow">◆ CHAPTER 17 · Transformer 深度系列</span>
+      <span class="eyebrow">◆ CHAPTER 117 · Transformer 深度系列</span>
       <h1>MoE 路由机制深入<br>Top-k Gating / Noisy Top-k / Auxiliary Loss 全解</h1>
       <p class="lead">上一章我们看清了 MoE 的骨架，这一章要钻进它的「大脑」——路由器。一个几行的 top-k 选择决定了 token 去哪个专家，却藏着负载均衡、专家专业化、训练稳定性等深层问题。本章从最朴素的 top-k gating 讲起，剖析 noisy top-k 为什么能提升探索，auxiliary loss 的四种写法各自的取舍，并用代码完整实现一个带负载均衡的、可训练的 MoE 路由层。</p>
       <div class="meta">
@@ -322,7 +334,16 @@
       </div>
     </section>
 
-    <h2 class="section" id="router-anatomy"><span class="idx">★</span> 一、路由器到底在做什么</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Transformer就像一条流水线工厂：每个token进去，经过多道工序（Attention负责「看别人」、FFN负责「自己思考」），最后出来一个「懂了上下文」的新表示。</p>
+
+
+
+
+    <blockquote><strong>一句话总结：</strong>MoE 路由的工程细节的Transformer的每个组件都有明确的工程权衡——理解「为什么这么设计」比记住公式更重要，动手实现一遍胜过读十遍论文。。</blockquote>
+<h2 class="section" id="router-anatomy"><span class="idx">★</span> 一、路由器到底在做什么</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -393,9 +414,9 @@ torch.manual_seed(0)
 router = NoisyRouter(d_model=64, num_experts=8, top_k=2)
 x = torch.randn(5, 64)
 idx, probs = router(x, training=True)
-print("训练时（含噪声）选中的专家：", idx.tolist())
+print("训练时（含噪声）选中的专家：", idx.tolist())  # → 训练时（含噪声）选中的专家： ...
 idx_eval, _ = router(x, training=False)
-print("推理时（无噪声）选中的专家：", idx_eval.tolist())
+print("推理时（无噪声）选中的专家：", idx_eval.tolist())  # → 推理时（无噪声）选中的专家： ...
 # 多次运行训练模式，你会看到选择有随机性，部分 token 偶尔会去不同专家</code></pre>
     <p>注意一个工程细节：训练时选择用带噪 logits，但加权概率用无噪 logits 算，这样推理时去掉噪声后行为一致。这种「训练探索、推理确定」的设计在工业 MoE 里很常见。</p>
 
@@ -474,9 +495,9 @@ torch.manual_seed(0)
 moe = MoELayerWithBalance(d_model=64, d_ff=256, num_experts=8, top_k=2)
 x = torch.randn(4, 16, 64)
 out, aux = moe(x)
-print(f"输出形状: {out.shape}")
-print(f"辅助损失: {aux.item():.4f}（理想情况下接近 1.0，说明负载均衡）")
-print(f"主任务损失 + {moe.aux_loss_coef} * aux_loss 即总训练损失")</code></pre>
+print(f"输出形状: {out.shape}")  # → 输出形状: torch.Size([N, D])
+print(f"辅助损失: {aux.item():.4f}（理想情况下接近 1.0，说明负载均衡）")  # → 辅助损失: ...（理想情况下接近 1.0，说明负载均衡）
+print(f"主任务损失 + {moe.aux_loss_coef} * aux_loss 即总训练损失")  # → 主任务损失 + ... * aux_loss 即总训练损失</code></pre>
     <p>这段代码里有一个关键实现技巧：用 one-hot 把 top-k 选择转成可导的概率矩阵，让辅助损失能带梯度回传到路由器。这是让 MoE 训得稳的工程核心。训练时，把这个 aux_loss 乘以一个小系数（0.01）加到主语言建模损失上，路由器就会在「选最合适的专家」和「保持负载均衡」之间找平衡。</p>
 
     <h2 class="section" id="expert-specialization"><span class="idx">★</span> 六、路由器真的学到了「专家专业化」吗</h2>
@@ -545,7 +566,7 @@ def topk_with_capacity(gate_logits, k=2, capacity=64):
     topk = gate_logits.topk(k, dim=-1)
     # 统计每专家负载，超 capacity 的 token 被标记 drop
     return topk  # 实际框架里这里要做容量检查
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 topk_routing/expert_choice_routing/hash_routing等，需调用后才产生结果）</code></pre>
 
     <p>四种策略的核心矛盾是<strong>"token 视角" vs "专家视角"</strong>。Top-K 是 token 视角（每个 token 都要被服务），但可能造成专家过载；Expert Choice 是专家视角（每个专家挑最好的 token），负载均衡天然好，但可能丢弃某些 token。Hash 路由完全无学习，最快但效果差，只在极端追求速度时用。</p>
 
@@ -625,7 +646,14 @@ class MiniTransformer(nn.Module):
     </ul>
     <p>讲完了 Transformer 家族的优化（量化、投机解码、MoE），下一章我们要跳出来，认识一个 Transformer 的有力挑战者——Mamba。它基于状态空间模型，用线性复杂度挑战 Transformer 的 O(n²) 注意力，是长序列建模的新希望。</p>
 
-
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="116-tfm-moe-intro.html" style="color:var(--accent)">MoE 入门</a></li>
+    <li><a href="94-tfm-attention-math.html" style="color:var(--accent)">Attention 数学原理</a></li>
+    <li><a href="118-tfm-mamba-ssm.html" style="color:var(--accent)">Mamba SSM</a></li>
+    
+    </ul>
 </main>
 
 </div>

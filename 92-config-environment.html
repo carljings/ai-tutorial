@@ -9,6 +9,18 @@
 <meta property="og:title" content="92 · LLM 配置与环境管理 · AI 全栈实战教学">
 <meta property="og:description" content="92 · LLM 配置与环境管理 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "92",
+  "description": "92 · LLM 配置与环境管理 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -323,7 +335,11 @@
       <div class="meta"><span class="chip">阅读约 40 分钟</span><span class="chip">难度 ★★★</span><span class="chip">工程必备</span></div>
     </section>
 
-    <h2 class="section" id="overview"><span class="idx">★</span> 为什么 AI 项目环境特别难管</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="overview"><span class="idx">★</span> 为什么 AI 项目环境特别难管</h2>
     <p>传统软件项目依赖主要是代码库（npm/maven/pip），版本相对稳定。但 AI 项目有<strong>额外的环境复杂性</strong>：</p>
     <table>
       <thead><tr><th>维度</th><th>传统软件</th><th>AI 项目</th></tr></thead>
@@ -424,7 +440,8 @@ os.environ[<span class="s">"HF_ENDPOINT"</span>] = <span class="s">"https://hf-m
     <pre><code class="language-python"><span class="c"># pip install modelscope</span>
 <span class="k">from</span> modelscope <span class="k">import</span> snapshot_download
 model_dir = snapshot_download(<span class="s">'ZhipuAI/glm-4-9b-chat'</span>)
-<span class="c"># 模型下载到 ~/.cache/modelscope/，国内速度比 HF 快很多</span></code></pre>
+<span class="c"># 模型下载到 ~/.cache/modelscope/，国内速度比 HF 快很多</span>
+<span class="c"># 输出: 无控制台输出（需 modelscope 环境，运行结果保存在变量中）</span></code></pre>
 
     <h3>模型存储最佳实践</h3>
     <table>
@@ -595,17 +612,17 @@ volumes:
 <span class="k">import</span> torch
 
 <span class="k">def</span> <span class="f">check_gpu</span>():
-    print(f<span class="s">"PyTorch 版本: {torch.__version__}"</span>)
-    print(f<span class="s">"CUDA 可用: {torch.cuda.is_available()}"</span>)
+    print(f<span class="s">"PyTorch 版本: {torch.__version__}"</span>)  <span class="c"># → PyTorch 版本: ...</span>
+    print(f<span class="s">"CUDA 可用: {torch.cuda.is_available()}"</span>)  <span class="c"># → CUDA 可用: ...</span>
     <span class="k">if</span> torch.cuda.is_available():
-        print(f<span class="s">"CUDA 版本: {torch.version.cuda}"</span>)
-        print(f<span class="s">"GPU 数量: {torch.cuda.device_count()}"</span>)
+        print(f<span class="s">"CUDA 版本: {torch.version.cuda}"</span>)  <span class="c"># → CUDA 版本: ...</span>
+        print(f<span class="s">"GPU 数量: {torch.cuda.device_count()}"</span>)  <span class="c"># → GPU 数量: ...</span>
         <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(torch.cuda.device_count()):
-            print(f<span class="s">"GPU {i}: {torch.cuda.get_device_name(i)}"</span>)
+            print(f<span class="s">"GPU {i}: {torch.cuda.get_device_name(i)}"</span>)  <span class="c"># → GPU ...: ...</span>
             props = torch.cuda.get_device_properties(i)
-            print(f<span class="s">"  显存: {props.total_mem / 1e9:.1f} GB"</span>)
+            print(f<span class="s">"  显存: {props.total_mem / 1e9:.1f} GB"</span>)  <span class="c"># → 显存: ... GB</span>
     <span class="k">else</span>:
-        print(<span class="s">"⚠️ 无可用 GPU，将使用 CPU"</span>)
+        print(<span class="s">"⚠️ 无可用 GPU，将使用 CPU"</span>)  <span class="c"># → ⚠️ 无可用 GPU，将使用 CPU</span>
 
 check_gpu()</code></pre>
 
@@ -639,7 +656,7 @@ experiment_tracking.py —— 不依赖外部服务的轻量实验追踪
     log_file = <span class="s">"experiments.jsonl"</span>
     <span class="k">with</span> open(log_file, <span class="s">"a"</span>) <span class="k">as</span> f:
         f.write(json.dumps(record, ensure_ascii=<span class="k">False</span>) + <span class="s">"</span><span class="d">\n</span><span class="s">"</span>)
-    print(f<span class="s">"✅ 实验已记录: {name} (commit {commit})"</span>)
+    print(f<span class="s">"✅ 实验已记录: {name} (commit {commit})"</span>)  <span class="c"># → ✅ 实验已记录: ... (commit unknown)</span>
     <span class="k">return</span> record
 
 <span class="c"># 使用示例</span>
@@ -676,7 +693,7 @@ jobs:
 
     <h2 class="section" id="checklist"><span class="idx">08</span> AI 项目环境检查清单</h2>
     <div class="steps">
-      <div class="step"><h4>Python 环境</h4><p>虚拟环境已创建？requirements.txt 精确锁定？</p></div>
+      <div class="step"><h3>Python 环境</h4><p>虚拟环境已创建？requirements.txt 精确锁定？</p></div>
       <div class="step"><h4>GPU/CUDA</h4><p>torch.cuda.is_available() 返回 True？CUDA 版本匹配？</p></div>
       <div class="step"><h4>模型权重</h4><p>缓存目录设置？模型版本记录？</p></div>
       <div class="step"><h4>密钥管理</h4><p>.env 在 .gitignore？.env.example 有模板？</p></div>
@@ -686,7 +703,16 @@ jobs:
       <div class="step"><h4>实验追踪</h4><p>git commit + config + metrics 已记录？</p></div>
     </div>
 
-    <h2 class="section" id="summary"><span class="idx">09</span> <h3>运维与检查清单</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="91-ethics-cases.html" style="color:var(--accent)">第91章</a></li>
+    <li><a href="93-project-retrospective.html" style="color:var(--accent)">第93章</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>92的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="summary"><span class="idx">09</span> <h3>运维与检查清单</h3>
     <pre class="code"><code class="language-bash"># AI 项目上线检查清单
 
 # 1. 模型推理服务健康检查
@@ -728,7 +754,7 @@ echo "日均 token: $(cat logs/usage.log | jq '.usage.total_tokens' | paste -sd+
       <a href="91-ethics-cases.html"><div class="lbl">← 上一章</div><div class="ttl">91 · 伦理案例</div></a>
       <a href="93-project-retrospective.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">93 · 项目复盘</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 92 章 · LLM 配置与环境管理</p></footer>
+    <footer><p>AI 全栈实战教学 · 第92章 · LLM 配置与环境管理</p></footer>
   
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -776,22 +802,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 </div>

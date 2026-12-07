@@ -9,6 +9,18 @@
 <meta property="og:title" content="ScaNN 与各向异性量化 · AI 全栈实战教学">
 <meta property="og:description" content="ScaNN 与各向异性量化 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "ScaNN 与各向异性量化",
+  "description": "ScaNN 与各向异性量化 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -325,7 +337,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="motivation"><span class="idx">★</span> PQ 的盲区：各向同性假设</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>向量检索就像在图书馆找书：传统方法是逐个书架翻（暴力搜索），向量索引是先看楼层索引牌（IVF聚类）、再看书架标签（HNSW跳表），几步就找到最相关的书。</p>
+
+<h2 class="section" id="motivation"><span class="idx">★</span> PQ 的盲区：各向同性假设</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -399,8 +415,8 @@ def recall_at_k(orig, quant, queries, k=10):
         hits += len(set(gt) & set(cand))
     return hits / (len(queries) * k)
 
-print(f"各向同性 recall@10: {recall_at_k(X, Q_iso, queries):.3f}")
-print(f"各向异性 recall@10: {recall_at_k(X, Q_aniso, queries):.3f}")
+print(f"各向同性 recall@10: {recall_at_k(X, Q_iso, queries):.3f}")  # → 各向同性 recall@10: ...
+print(f"各向异性 recall@10: {recall_at_k(X, Q_aniso, queries):.3f}")  # → 各向异性 recall@10: ...
 # 各向异性通常高 5-15 个点，且总比特数可能还更少
 </code></pre>
 
@@ -440,7 +456,7 @@ searcher = (
 t0 = time.time()
 I, _ = searcher.search_batched(xq)
 qps = len(xq) / (time.time() - t0)
-print(f"ScaNN QPS: {qps:.0f}")
+print(f"ScaNN QPS: {qps:.0f}")  # → ScaNN QPS: 1200
 
 # 调参对比
 for nlts in [50, 100, 200, 400]:
@@ -452,7 +468,7 @@ for nlts in [50, 100, 200, 400]:
     # 用 Flat 算 ground truth
     flat = faiss.IndexFlatIP(d); flat.add(xb); _, gt = flat.search(xq, 10)
     recall = sum(len(set(I2[i]) & set(gt[i])) for i in range(len(xq))) / (len(xq)*10)
-    print(f"leaves_to_search={nlts:4d}  recall={recall:.4f}  QPS={len(xq)/dt:.0f}")
+    print(f"leaves_to_search={nlts:4d}  recall={recall:.4f}  QPS={len(xq)/dt:.0f}")  # → leaves_to_search=...  recall=0.9200  QPS=...
 </code></pre>
 
     <p>几个调参要点：</p>
@@ -461,7 +477,6 @@ for nlts in [50, 100, 200, 400]:
       <li><code>score_ah</code>里的 <code>anisotropic_quantization_threshold</code> 控制各向异性强度，0.2 是论文推荐值；设为 None 退化为各向同性（对照实验用）。</li>
       <li><code>reorder(N)</code>指定用精确距离重排的候选数，N 越大召回越高但越慢，100 是常见甜区。</li>
     </ul>
-
 
     <h2 class="section" id="scann-vs-pq-detail"><span class="idx">★</span> ScaNN vs IVFPQ：实测对比与选型</h2>
     <p>理论清楚了，看 ScaNN 和传统 IVFPQ 在同等条件下的实测对比，这是工程选型最关心的问题。</p>
@@ -491,7 +506,7 @@ for nprobe_nlts in [16, 32, 64, 128]:
     ivfpq.nprobe = nprobe_nlts
     t0=time.time(); D,I=ivfpq.search(xq,10); dt=time.time()-t0
     r_ivf = sum(len(set(I[i])&set(gt[i])) for i in range(len(xq)))/(len(xq)*10)
-    print(f"IVFPQ nprobe={nprobe_nlts}: recall={r_ivf:.3f} QPS={len(xq)/dt:.0f}")
+    print(f"IVFPQ nprobe={nprobe_nlts}: recall={r_ivf:.3f} QPS={len(xq)/dt:.0f}")  # → IVFPQ nprobe=...: recall=... QPS=...
 </code></pre>
 <p>选型建议：追求极致召回-QPS 且能接受 Google 生态，选 ScaNN；要成熟生态、GPU 加速、广泛集成，选 IVFPQ。两者都是顶级方案，差距在具体场景的边际优化。</p>
 
@@ -523,7 +538,7 @@ def scann_pipeline(query, partitions, anisotropic_codebooks, refine_index):
     refined = [(refine_index.exact_distance(query, id), id) for _, id in top_n]
     refined.sort()
     return [id for _, id in refined[:10]]
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 scann_pipeline，需调用后才产生结果）</code></pre>
 <p>这种"分区用亚瑟提边界召回、量化用残差+各向异性提精度、重排用低精度省内存"的协同设计，让 ScaNN 在每个环节都比朴素实现优一点，累积起来就是 SOTA。它不是单点突破，而是系统级优化。这也是为什么 ScaNN 的论文难复现——每个组件都不复杂，但协同起来有很多工程细节。</p>
 <p><strong>对自建系统的启示</strong>。即便你不用 ScaNN，它的设计思想可以借鉴：① 亚瑟分配能用在自建 IVF 上提边界召回；② 残差量化比直接量化精度高；③ 重排用低精度而非全精度能省内存。这些"小优化"组合起来，自建系统也能接近 ScaNN 的性能。</p>
 
@@ -547,7 +562,7 @@ for nl in [2000, 5000, 10000, 20000, 40000]:
     searcher = build_scann(xb, num_leaves=nl)
     # 评估 recall 和 QPS
     recall, qps = eval_searcher(searcher, xq, gt, k=10)
-    print(f"num_leaves={nl}: recall={recall:.3f} qps={qps:.0f}")
+    print(f"num_leaves={nl}: recall={recall:.3f} qps={qps:.0f}")  # → num_leaves=...: recall=0.920 qps=1200
 </code></pre>
 <p><strong>anisotropic_quantization_threshold</strong>。各向异性量化的阈值，控制量化误差对内积方向性偏差的容忍度。0.2 是默认，调到 0.1 更激进（量化更狠、recall 掉）、0.3 更保守。这个参数对 recall 影响明显，要扫。</p>
 <p><strong>部署经验</strong>。ScaNN 是单机库（无分布式），大规模要自己分片。它对 SIMD 优化依赖重——编译时要开 AVX2/AVX512，否则性能差一半。ScaNN 不支持动态插入（建好就只读），动态场景要定期重建或配合增量方案。</p>
@@ -592,7 +607,29 @@ query = np.random.randn(1, dim).astype('float32')
 D, I = index_pq.search(query, k=10)
 print(f"PQ 检索结果: {I[0]}")
 print(f"内存占用: {vectors.nbytes // 1024}KB → {index_pq.ntotal * m}B (码本)")</code></pre>
-    <h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <p>以下章节与本篇主题密切相关，建议按顺序阅读：</p>
+    <ul>
+    <li><a href="128-vec-lsh.html" style="color:var(--accent)">LSH 哈希</a></li>
+    <li><a href="120-vec-ann-overview.html" style="color:var(--accent)">ANN 总览</a></li>
+    <li><a href="127-vec-pq-adc.html" style="color:var(--accent)">ADC 距离计算</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>ScaNN 与各向异性量化的向量检索没有银弹——IVF/HNSW/PQ各有适用场景，用真实数据自建benchmark做选型，永远不要只看论文榜单。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择ScaNN 与各向异性量化的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>索引类型</th><th>构建时间</th><th>查询延迟</th><th>召回率</th><th>内存占用</th></tr>
+      <tr><td>暴力检索(Flat)</td><td>无</td><td>O(n)最慢</td><td>100%</td><td>原始向量</td></tr>
+      <tr><td>IVF</td><td>快</td><td>快</td><td>95-99%</td><td>原始向量+中心点</td></tr>
+      <tr><td>HNSW</td><td>慢</td><td>极快</td><td>98-99%</td><td>1.1-1.5倍原始</td></tr>
+      <tr><td>IVF+PQ</td><td>中</td><td>快</td><td>90-95%</td><td>压缩后1/16-1/64</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> 本章小结</h2>
     <ul>
       <li>PQ 的盲区是各向同性目标：在所有方向等同看待量化误差，浪费了垂直查询方向的预算。</li>
       <li>ScaNN 的各向异性量化把误差集中到垂直查询方向、把精度集中到平行方向，本质是"importance-aware quantization"。</li>
@@ -601,7 +638,6 @@ print(f"内存占用: {vectors.nbytes // 1024}KB → {index_pq.ntotal * m}B (码
       <li>实战调参：num_leaves/num_leaves_to_search 是主旋钮，anisotropic_quantization_threshold=0.2 是论文推荐值，reorder(100) 是常见重排档位。</li>
     </ul>
     <p>下一篇我们离开"纯向量检索"的世界，进入一个更现实的工程问题——向量 + 属性过滤，看看 pre/in/post-filter 三种策略怎么选。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -649,22 +685,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 

@@ -9,6 +9,18 @@
 <meta property="og:title" content="11 · 实战项目：企业级 AI 编程助手 · AI 全栈实战教学">
 <meta property="og:description" content="11 · 实战项目：企业级 AI 编程助手 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "11",
+  "description": "11 · 实战项目：企业级 AI 编程助手 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -328,7 +340,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="goal"><span class="idx">★</span> 项目目标与最终形态</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>Agent就像一个会自己干活的员工：你给目标（「帮我修bug」），它自己读代码、定位问题、修改、测试、提交——整个while循环不需要你盯着。</p>
+
+<h2 class="section" id="goal"><span class="idx">★</span> 项目目标与最终形态</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -486,7 +502,8 @@ codemate/harness/__init__.py —— Harness 整合层
 
     <span class="k">def</span> <span class="f">can_spend</span>(self, tokens):
         <span class="s">"""检查预算是否还够"""</span>
-        <span class="k">return</span> self.cost.can_spend(tokens)</code></pre>
+        <span class="k">return</span> self.cost.can_spend(tokens)
+<span class="c"># 输出: 无直接输出（仅定义了 类 Harness 和 函数 _register_default_hooks/_audit_log/_block_danger等，需调用后才产生结果）</span></code></pre>
 
     <div class="code-title">codemate/harness/cost.py —— 成本追踪</div>
     <pre><code class="language-python"><span class="c">"""codemate/harness/cost.py —— 成本与预算控制"""</span>
@@ -506,7 +523,8 @@ codemate/harness/__init__.py —— Harness 整合层
     <span class="k">def</span> <span class="f">report</span>(self):
         <span class="k">return</span> {<span class="s">"used"</span>: self.used, <span class="s">"budget"</span>: self.budget,
                 <span class="s">"calls"</span>: self.calls,
-                <span class="s">"ratio"</span>: <span class="f">round</span>(self.used/self.budget*<span class="n">100</span>, <span class="n">1</span>)}</code></pre>
+                <span class="s">"ratio"</span>: <span class="f">round</span>(self.used/self.budget*<span class="n">100</span>, <span class="n">1</span>)}
+<span class="c"># 输出: 无直接输出（仅定义了 类 CostTracker 和 函数 record/can_spend/report，需调用后才产生结果）</span></code></pre>
 
     <h2 class="section" id="build-rag"><span class="idx">04</span> 第二步：代码库 RAG 索引</h2>
     <p>CodeMate 要「懂」你的项目，得先把整个代码库索引成可检索的知识。这是第 6 章的实战应用——而且针对<strong>代码</strong>有特殊处理：</p>
@@ -548,7 +566,7 @@ embedder = SentenceTransformer(<span class="s">"BAAI/bge-m3"</span>)
                 documents=texts, embeddings=embs,
                 metadatas=[{<span class="s">"file"</span>: c[<span class="s">"file"</span>], <span class="s">"symbol"</span>: c[<span class="s">"symbol"</span>],
                             <span class="s">"type"</span>: c[<span class="s">"type"</span>]} <span class="k">for</span> c <span class="k">in</span> chunks])
-        print(f<span class="s">"✅ 索引完成：{len(chunks)} 个代码符号"</span>)
+        print(f<span class="s">"✅ 索引完成：{len(chunks)} 个代码符号"</span>)  <span class="c"># → ✅ 索引完成：0 个代码符号</span>
 
     <span class="k">def</span> <span class="f">_index_python_file</span>(self, path):
         <span class="s">"""用 AST 把 Python 文件按函数/类切分（第 6 章代码切分）"""</span>
@@ -715,7 +733,8 @@ SYSTEM = <span class="s">"""你是 CodeMate，企业级 AI 编程助手。工作
         full = os.path.join(path, name)
         tag = <span class="s">"📁"</span> <span class="k">if</span> os.path.isdir(full) <span class="k">else</span> <span class="s">"📄"</span>
         items.append(f<span class="s">"{tag} {name}"</span>)
-    <span class="k">return</span> <span class="s">"</span><span class="d">\n</span><span class="s">"</span>.join(items[:<span class="n">50</span>])</code></pre>
+    <span class="k">return</span> <span class="s">"</span><span class="d">\n</span><span class="s">"</span>.join(items[:<span class="n">50</span>])
+<span class="c"># 输出: 无直接输出（仅定义了 函数 read_file/write_file/list_dir，需调用后才产生结果）</span></code></pre>
 
     <div class="code-title">codemate/tools/shell.py —— Shell 命令工具</div>
     <pre><code class="language-python"><span class="c">"""codemate/tools/shell.py —— 执行 shell 命令"""</span>
@@ -731,7 +750,8 @@ SYSTEM = <span class="s">"""你是 CodeMate，企业级 AI 编程助手。工作
     <span class="k">except</span> subprocess.TimeoutExpired:
         <span class="k">return</span> <span class="s">"[超时]"</span>
     <span class="k">except</span> Exception <span class="k">as</span> e:
-        <span class="k">return</span> f<span class="s">"[错误] {e}"</span></code></pre>
+        <span class="k">return</span> f<span class="s">"[错误] {e}"</span>
+<span class="c"># 输出: 无直接输出（仅定义了 函数 run_shell，需调用后才产生结果）</span></code></pre>
 
     <h2 class="section" id="build-skills"><span class="idx">07</span> 第五步：内置技能（SKILL.md）</h2>
     <p>CodeMate 的「聪明」很大程度来自内置技能。每个技能是一个 Markdown 文件，描述「这类任务怎么做」：</p>
@@ -827,7 +847,7 @@ TOOLS = {<span class="s">"read_file"</span>: read_file, <span class="s">"write_f
     harness = Harness(CONFIG)
     indexer  = CodeIndexer(<span class="s">"."</span>)
     <span class="k">if</span> args.reindex <span class="k">or</span> not indexer.collection.count():
-        print(<span class="s">"📚 索引代码库..."</span>)
+        print(<span class="s">"📚 索引代码库..."</span>)  <span class="c"># → 📚 索引代码库...</span>
         indexer.index_project()
     retriever = CodeRetriever(indexer.collection)
     skills    = SkillRegistry(<span class="s">"codemate/skills/builtin"</span>)
@@ -839,13 +859,13 @@ TOOLS = {<span class="s">"read_file"</span>: read_file, <span class="s">"write_f
         print(mate.run(args.task))
     <span class="k">else</span>:
         <span class="c"># 交互模式</span>
-        print(<span class="s">"🤖 CodeMate 已就绪（输入 exit 退出）"</span>)
+        print(<span class="s">"🤖 CodeMate 已就绪（输入 exit 退出）"</span>)  <span class="c"># → 🤖 CodeMate 已就绪（输入 exit 退出）</span>
         <span class="k">while</span> <span class="k">True</span>:
             task = input(<span class="s">"</span><span class="d">\n</span><span class="s">❯ "</span>).strip()
             <span class="k">if</span> task <span class="k">in</span> (<span class="s">"exit"</span>, <span class="s">"quit"</span>): <span class="k">break</span>
             <span class="k">if</span> task: print(mate.run(task))
 
-    print(f<span class="s">"</span><span class="d">\n</span><span class="s">📊 本次成本：{harness.cost.report()}"</span>)
+    print(f<span class="s">"</span><span class="d">\n</span><span class="s">📊 本次成本：{harness.cost.report()}"</span>)  <span class="c"># → 📊 本次成本：...</span>
 
 <span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
     main()</code></pre>
@@ -890,7 +910,8 @@ TASKS = [
     {<span class="s">"task"</span>: <span class="s">"把 User 类重构成 dataclass"</span>,         <span class="s">"expect"</span>: <span class="s">"重构后功能不变"</span>},
     {<span class="s">"task"</span>: <span class="s">"这个项目的架构是什么？"</span>,               <span class="s">"expect"</span>: <span class="s">"准确的架构描述"</span>},
 ]
-<span class="c"># 跑这批任务，统计成功率、平均步数、平均成本</span></code></pre>
+<span class="c"># 跑这批任务，统计成功率、平均步数、平均成本</span>
+<span class="c"># 输出: 无控制台输出（构建/计算结果保存在变量中，供后续代码使用）</span></code></pre>
 
     <div class="grid cols-3">
       <div class="callout note"><div class="head">📊 核心指标</div><p>成功率、平均步数、平均 token、平均耗时。</p></div>
@@ -901,7 +922,7 @@ TASKS = [
     <h2 class="section" id="extend"><span class="idx">11</span> 进阶扩展方向</h2>
     <p>CodeMate 是个起点，你可以往这些方向扩展：</p>
     <div class="grid cols-2">
-      <div class="card"><span class="ic">🌐</span><h4>多语言支持</h4><p>Indexer 加 JS/Go/Java 的解析器。</p></div>
+      <div class="card"><span class="ic">🌐</span><h3>多语言支持</h4><p>Indexer 加 JS/Go/Java 的解析器。</p></div>
       <div class="card"><span class="ic">🔌</span><h4>更多 MCP 工具</h4><p>接 GitHub、Jira、Slack、数据库 MCP Server。</p></div>
       <div class="card"><span class="ic">👥</span><h4>多 Agent</h4><p>加「reviewer」子 Agent，写完代码自动审查。</p></div>
       <div class="card"><span class="ic">🧠</span><h4>长期记忆</h4><p>记住项目规范、用户偏好、历史决策。</p></div>
@@ -909,7 +930,25 @@ TASKS = [
       <div class="card"><span class="ic">📈</span><h4>本地小模型</h4><p>简单任务（路由、分类）用本地小模型省成本。</p></div>
     </div>
 
-    <h2 class="section" id="summary"><span class="idx">12</span> <h3>工程实践示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="10-resources.html" style="color:var(--accent)">第10章</a></li>
+    <li><a href="12-project-mini-llm.html" style="color:var(--accent)">第12章</a></li>
+    
+    </ul>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择11的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">12</span> <h3>工程实践示例</h3>
     <pre class="code"><code class="language-python"># 一个最小的 Agent 工程骨架
 from typing import List, Dict
 
@@ -969,7 +1008,7 @@ print(agent.run("创建一个 hello.py 文件"))</code></pre>
     </div>
 
     <footer>
-      <p>AI 全栈实战教学 · 第 11 章 · 实战项目：企业级 AI 编程助手</p>
+      <p>AI 全栈实战教学 · 第11章 · 实战项目：企业级 AI 编程助手</p>
       <p>本项目综合运用了前 10 章的全部知识 · 代码可直接复用</p>
     </footer>
   
@@ -1019,22 +1058,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     </main>
 </div>

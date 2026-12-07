@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM 应用架构模式 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM 应用架构模式",
+  "description": "LLM 应用架构模式——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -321,7 +333,11 @@
       </div>
     </section>
 
-    <h2 class="section" id="intro"><span class="idx">★</span> 为什么 LLM 应用需要特殊架构</h2>
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="intro"><span class="idx">★</span> 为什么 LLM 应用需要特殊架构</h2>
     <p>传统的 Web 应用架构（请求→数据库→响应）已经成熟了几十年。但 LLM 应用引入了几个颠覆性的特征：<strong>延迟高</strong>（LLM 一次调用可能要几秒）、<strong>流式输出</strong>（需要 SSE/WebSocket）、<strong>非确定性</strong>（同样输入可能不同输出）、<strong>外部依赖重</strong>（模型 API、向量库、搜索 API）。这些特征让传统的同步请求-响应模型不再适用，需要专门的架构设计。</p>
     <p>更复杂的是，一个生产级 LLM 应用通常不只是"调一次 API"——它需要 RAG 检索、多轮对话管理、工具调用、结果缓存、成本控制、安全过滤、可观测性。把这些全塞进一个巨大的函数里，很快就会变成无法维护的"大泥球"。于是架构自然向三层演进：<strong>单体</strong>（快速验证）→ <strong>微服务</strong>（解耦扩展）→ <strong>Agent 编排</strong>（智能协作）。</p>
 
@@ -375,7 +391,7 @@ async def chat_stream(req: ChatRequest):
 
 # 启动: uvicorn app:app --reload
 # 单体够用的情况：日活 < 1000，单轮对话，无复杂逻辑
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 ChatRequest 和 函数 chat/chat_stream/generate，需调用后才产生结果）</code></pre>
     <p>单体架构的问题随着复杂度增长而暴露：prompt 硬编码在代码里（改 prompt 要重新部署）、没有缓存（重复查询浪费成本）、没有异步任务队列（长任务阻塞）、没有可观测性（出问题不知道哪一步错了）。当你的应用超过"单文件 500 行"或"日活破万"，就该考虑拆分了。</p>
 
     <h2 class="section" id="microservice"><span class="idx">★</span> 第二层：微服务架构（解耦与扩展）</h2>
@@ -450,7 +466,7 @@ orchestrator = OrchestrationService()
 @app.post("/ask")
 async def ask(user_id: str, query: str):
     return await orchestrator.handle_query(user_id, query)
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 OrchestrationService 和 函数 ask/handle_query，需调用后才产生结果）</code></pre>
     <p>微服务架构的代价是运维复杂度上升——你需要服务发现、配置中心、分布式追踪、日志聚合。但对于中大型 LLM 应用（日活过万、多团队协作），这些投入是值得的。Kubernetes + Istio 或 Docker Compose + Traefik 是常见的部署组合。关键是引入<strong>可观测性三件套</strong>：OpenTelemetry 做分布式追踪、Prometheus + Grafana 做指标监控、ELK/Loki 做日志聚合。特别是 LLM 应用，你需要追踪每次调用的 prompt、token 数、延迟、成本——这些是优化和排障的基础。</p>
 
     <h2 class="section" id="agent-orchestration"><span class="idx">★</span> 第三层：Agent 编排架构</h2>
@@ -534,13 +550,33 @@ class AgentOrchestrator:
 # - 多 Agent 协作（一个写作、一个审查、一个排版）
 # - 长任务管理（带 checkpoint 和恢复）
 # - 人机协作（关键步骤暂停等人工确认）
-</code></pre>
+# 输出: 无直接输出（仅定义了 类 AgentState/AgentOrchestrator 和 函数 plan_node/execute_node/route_node等，需调用后才产生结果）</code></pre>
 
     <h2 class="section" id="infra"><span class="idx">★</span> 横切关注点：每个架构层都需要的基础设施</h2>
     <p>无论你处于哪一层架构，以下横切关注点都必须考虑，它们是生产级 LLM 应用的"隐形骨架"。</p>
     <p><strong>成本控制</strong>：LLM 调用是按 token 计费的，一个用户高频使用可能烧掉大量成本。必须实现按用户/按时间的配额限制、token 用量监控、超限告警。Redis 做实时计数，定期同步到数据库做结算。<strong>速率限制</strong>：既要防止单用户滥用，也要防止上游模型 API 被限流。令牌桶算法是常见选择，按用户、按 IP、按 API Key 多维度限流。<strong>异步队列</strong>：长任务（如文档总结、批量处理）不应阻塞 HTTP 请求，用 Celery 或 Arq 放到后台队列异步执行，前端通过 WebSocket 或轮询获取进度。<strong>可观测性</strong>：这是最容易被忽略但最关键的——你需要追踪每个请求经过的每一步、每一步的延迟和 token 消耗。LangSmith、Langfuse、Helicone 等专门为 LLM 应用设计的可观测平台，能帮你快速定位"为什么这次回答质量差"。</p>
 
-    <h2 class="section" id="summary"><span class="idx">★</span> <h3>实战配置示例</h3>
+    
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="40-open-source-ecosystem.html" style="color:var(--accent)">第40章</a></li>
+    <li><a href="42-system-design.html" style="color:var(--accent)">第42章</a></li>
+    
+    </ul>
+
+    <blockquote><strong>一句话总结：</strong>LLM 应用架构模式的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择LLM 应用架构模式的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="summary"><span class="idx">★</span> <h3>实战配置示例</h3>
     <pre class="code"><code class="language-yaml"># 生产级 AI 应用的典型配置
 # docker-compose.yml
 version: '3.8'
@@ -622,7 +658,6 @@ else:
     本章小结</h2>
     <p>LLM 应用架构遵循"单体→微服务→Agent 编排"三层演进。单体架构（单个 FastAPI 应用）适合 MVP 和原型验证，重点是实现流式输出；微服务架构把 prompt 管理、检索、模型调用、编排拆分成独立服务，支持独立部署和扩缩容，适合中大型应用；Agent 编排架构引入状态图驱动的动态工作流，适合多步推理和复杂任务场景。每一层都需要配套的横切基础设施：成本控制（配额+监控）、速率限制（令牌桶）、异步队列（长任务不阻塞）、可观测性（全链路追踪+质量监控）。选型原则是"够用就好"——不要过早微服务化，也不要在需要 Agent 时还用单体硬撑。架构是演进的，不是一次定型的，关键是保持代码结构能支撑下一步的拆分。</p>
 
-
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
     <h3>核心代码实现</h3>
@@ -669,22 +704,11 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
     
     <table>

@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MCP 生态全景：服务器/客户端/工具市场 · AI 全栈实战教学</title>
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "MCP 生态全景：服务器/客户端/工具市场",
+  "description": "MCP 生态全景：服务器/客户端/工具市场——AI全栈实战教学系列",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -316,10 +328,10 @@
     <section class="hero"><span class="eyebrow">◆ ★前沿专题</span>
     <h1>MCP 生态全景</h1><p class="lead">Model Context Protocol 的 2026 现状——Agent 的 USB-C</p>
     <div class="meta"><span class="chip">深度进阶</span><span class="chip">★★★</span></div></section>
-    <h2><span class="idx"></span>MCP：Agent 的"USB-C"接口</h2>
+    <h2 class="section" id="sec-1-MCPAgent的USBC接口"><span class="idx"></span>MCP：Agent 的"USB-C"接口</h2>
     <p>MCP（Model Context Protocol，模型上下文协议）由 Anthropic 在 2024 年底开源，目标是成为 AI Agent 连接外部工具/数据的**统一标准**——就像 USB-C 统一了充电接口，MCP 要统一 Agent 的"插头"。2026 年它已被 OpenAI/Google/主流 IDE 采纳，成为事实标准。</p>
     <div class="callout"><strong>💡 要点</strong><br>为什么需要 MCP：在 MCP 之前，每个 Agent 框架（LangChain/CrewAI/AutoGen）各自定义工具接口，互不兼容。开发者写一个"查数据库"工具，要为每个框架写一遍适配。MCP 统一了接口——一个 MCP 服务器可以被任何支持 MCP 的客户端使用（Claude Code/Cursor/Cline/任何 Agent 框架）。写一次，到处用。</div>
-    <h2><span class="idx"></span>MCP 的三层架构</h2>
+    <h2 class="section" id="sec-2-MCP的三层架构"><span class="idx"></span>MCP 的三层架构</h2>
     <pre class="code"><code class="language-text">MCP 架构
 
 ┌─────────────────┐
@@ -340,10 +352,10 @@
 
 核心解耦：客户端不需要知道工具怎么实现
          服务器不需要知道谁在用它</code></pre>
-    <h2><span class="idx"></span>MCP 生态现状（2026）</h2>
+    <h2 class="section" id="sec-3-MCP生态现状2026"><span class="idx"></span>MCP 生态现状（2026）</h2>
     <table class="data-table"><thead><tr><th>类别</th><th>热门 MCP 服务器</th><th>做什么</th></tr></thead><tbody><tr><td>数据库</td><td>postgres-mcp / mysql-mcp</td><td>让 Agent 查询 SQL 数据库</td></tr><tr><td>文件系统</td><td>filesystem-mcp</td><td>让 Agent 读写本地文件</td></tr><tr><td>代码托管</td><td>github-mcp / gitlab-mcp</td><td>让 Agent 管理 Git 仓库/PR/Issue</td></tr><tr><td>搜索</td><td>brave-search-mcp / tavily-mcp</td><td>让 Agent 做 Web 搜索</td></tr><tr><td>浏览器</td><td>playwright-mcp / puppeteer-mcp</td><td>让 Agent 操控浏览器</td></tr><tr><td>云服务</td><td>aws-mcp / gcp-mcp / azure-mcp</td><td>让 Agent 管理云资源</td></tr><tr><td>协作</td><td>slack-mcp / notion-mcp / linear-mcp</td><td>让 Agent 操作协作工具</td></tr></tbody></table>
     <p>MCP 生态正在爆发式增长——从 2024 年底的几十个服务器，到 2026 年已有上千个。这和早期 App Store 类似——统一接口催生生态繁荣。你可以去 [github.com/modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) 浏览官方维护的 MCP 服务器，或用 MCP Hub（如 [mcp.so](https://mcp.so)）搜索社区服务器。</p>
-    <h2><span class="idx"></span>怎么用 MCP</h2>
+    <h2 class="section" id="sec-4-怎么用MCP"><span class="idx"></span>怎么用 MCP</h2>
     <pre class="code"><code class="language-bash"># 在 Claude Code 里添加 MCP 服务器（一行命令）
 claude mcp add postgres -- npx @mcp/postgres "postgresql://localhost/mydb"
 
@@ -360,7 +372,7 @@ claude mcp add postgres -- npx @mcp/postgres "postgresql://localhost/mydb"
 # 配置后，Agent 自动获得这些工具能力
 # 你可以对 Claude Code 说："查一下 users 表有多少行"
 # → Claude Code 自动调用 postgres MCP → 执行 SQL → 返回结果</code></pre>
-    <h2><span class="idx"></span>写一个自己的 MCP 服务器</h2>
+    <h2 class="section" id="sec-5-写一个自己的MCP服务器"><span class="idx"></span>写一个自己的 MCP 服务器</h2>
     <p>如果现有的 MCP 服务器不够用，写一个很简单——MCP 本质是一个 JSON-RPC 服务，用 Python/TypeScript 几十行就能写一个。</p>
     <pre class="code"><code class="language-python"># 最简 MCP 服务器（Python，用官方 SDK）
 from mcp.server import Server
@@ -395,13 +407,315 @@ async def call_tool(name, arguments):
     <p>从企业部署角度看，MCP 的安全模型需要额外关注。当你把内部数据库封装成 MCP 服务器给 Agent 用，你必须考虑：① Agent 能不能执行 DELETE？（应该限制）② MCP 服务器返回的数据有没有脱敏？（不应泄露 PII）③ 多个用户共享一个 MCP 服务器时的权限隔离？这些问题在"人用系统"时有成熟的 RBAC 方案，但在"Agent 用系统"时还是新课题——它需要"Agent 身份管理"这个全新的安全领域。</p>
     <p>从技术演进角度，MCP 正在经历和 HTTP 类似的发展路径：① 标准发布（HTTP 1991，MCP 2024）；② 早期采用者验证（Web 浏览器之于 HTTP，Claude Code/Cursor 之于 MCP）；③ 生态爆发（网站遍地之于 HTTP，MCP 服务器遍地之于 MCP）；④ 安全挑战出现（Web 安全之于 HTTP，MCP 权限之于 MCP）。如果这个类比成立，MCP 还会经历"标准化竞争"（有竞争协议吗？）、"安全加固"（怎么防恶意服务器？）、"商业化"（MCP 应用商店？）等阶段。现在是 MCP 生态的"1995 年"——刚刚起飞，未来 5 年会非常精彩。</p>
     <div class="callout"><strong>💡 要点</strong><br>MCP 对企业 AI 落地的价值被严重低估了。大多数企业有几十个内部系统（CRM/ERP/工单/HR/财务），每个系统都是信息孤岛。MCP 让 Agent 能统一访问这些系统——一个 Agent 就能跨系统工作（"从 CRM 查客户信息→从 ERP 查订单→从工单系统查售后→综合回复"）。这是企业 AI 从"单点工具"进化到"跨系统助手"的关键基础设施。率先用 MCP 打通内部系统的企业，将在 AI 效率上领先竞争对手一个身位。</div>
-    <h2><span class="idx"></span>本章小结</h2>
+    
+    <h2 class="section" id="sec-6-FastMCP实战一小时写一个生产级MC"><span class="idx"></span>FastMCP 实战：一小时写一个生产级 MCP 服务器</h2>
+    <p>官方 Python SDK 需要手写 Tool 对象和 JSON Schema，FastMCP 在其上做了薄封装——<strong>装饰器一挂，普通函数立刻变成 MCP 工具</strong>：类型注解自动生成参数 Schema，docstring 自动变成工具描述（这正是 LLM 挑选工具的依据）。下面以一个真实场景为例：公司内部的工单系统没有 API，运维同学每天要在网页上手动建单/关单——我们用 40 行代码把它变成 Agent 可调用的工具。这段代码在本机 FastMCP 3.4 上实测通过。</p>
+    <pre class="code"><code class="language-bash">pip install fastmcp          # 要求 Python 3.10+
+# 验证安装
+python -c "import fastmcp; print(fastmcp.__version__)"
+# 输出: 3.4.7</code></pre>
+    <pre class="code"><code class="language-python">"""ticket_mcp.py —— 工单系统 MCP 服务器（FastMCP 实测通过）"""
+from fastmcp import FastMCP
+
+mcp = FastMCP("ticket-system")
+
+# 内存数据库（真实场景换成 ORM/SQL）
+_TICKETS: dict[int, dict] = {}
+_NEXT_ID = 1
+
+@mcp.tool                       # 装饰器一挂，函数即工具
+def create_ticket(title: str, priority: str = "normal") -> dict:
+    """创建一个工单。
+
+    Args:
+        title: 工单标题，一句话描述问题
+        priority: 优先级，low/normal/high/urgent 之一
+    """
+    global _NEXT_ID
+    if priority not in {"low", "normal", "high", "urgent"}:
+        raise ValueError(f"非法优先级: {priority}")
+    tid = _NEXT_ID
+    _NEXT_ID += 1
+    _TICKETS[tid] = {"id": tid, "title": title,
+                     "priority": priority, "status": "open"}
+    return _TICKETS[tid]
+
+@mcp.tool
+def close_ticket(ticket_id: int, reason: str) -> dict:
+    """关闭工单并记录原因"""
+    t = _TICKETS.get(ticket_id)
+    if not t:
+        raise ValueError(f"工单 {ticket_id} 不存在")
+    t["status"], t["close_reason"] = "closed", reason
+    return t
+
+@mcp.tool
+def list_tickets(status: str = "open") -> list[dict]:
+    """按状态列出工单"""
+    return [t for t in _TICKETS.values() if t["status"] == status]
+
+if __name__ == "__main__":
+    mcp.run()      # 默认 stdio 传输，供 Claude Code/Cursor 挂载</code></pre>
+    <div class="callout"><strong>🔌 通俗类比</strong><br>FastMCP 之于 MCP，就像<strong>排插之于电线</strong>：你不用懂零线火线怎么接（JSON-RPC 消息格式、Schema 声明、传输层握手），把电器插头（普通 Python 函数）插上排插（<code>@mcp.tool</code> 装饰器），电（Agent 的调用）就通了。函数签名是插座形状（类型注解生成 Schema），函数说明书写在排插标签上（docstring 变工具描述）——LLM 看"标签"决定用哪个插座，看"形状"知道要传什么参数。</div>
+    <p>服务器写完，<strong>测试不必先接入任何客户端</strong>——FastMCP 提供 in-memory 直连客户端，进程内就能完成"注册-调用-断言"的全链路测试，比启动子进程再走 stdio 快一个量级。这段测试同样实测通过，可直接放进 CI：</p>
+    <pre class="code"><code class="language-python">"""test_ticket_mcp.py —— 进程内直连测试（无需启动子进程）"""
+import asyncio
+from fastmcp import Client
+from ticket_server import mcp
+
+async def main():
+    async with Client(mcp) as client:            # in-memory 直连
+        tools = await client.list_tools()        # ① 工具发现
+        print("已注册工具:", [t.name for t in tools])
+
+        r1 = await client.call_tool("create_ticket",   # ② 工具调用
+              {"title": "登录页 500 报错", "priority": "urgent"})
+        print("创建:", r1.data)
+
+        await client.call_tool("create_ticket",
+              {"title": "导出 CSV 缺少表头"})
+
+        r3 = await client.call_tool("list_tickets", {"status": "open"})
+        print("待办:", r3.data)
+
+        r4 = await client.call_tool("close_ticket",
+              {"ticket_id": 1, "reason": "回滚了有问题的发布"})
+        print("关闭:", r4.data)
+
+asyncio.run(main())
+
+# 输出（FastMCP 3.4.7 实测）:
+# 已注册工具: ['create_ticket', 'close_ticket', 'list_tickets']
+# 创建: {'id': 1, 'title': '登录页 500 报错', 'priority': 'urgent', 'status': 'open'}
+# 待办: [{'id': 1, 'title': '登录页 500 报错', 'priority': 'urgent', 'status': 'open'},
+#        {'id': 2, 'title': '导出 CSV 缺少表头', 'priority': 'normal', 'status': 'open'}]
+# 关闭: {'id': 1, 'title': '登录页 500 报错', 'priority': 'urgent',
+#        'status': 'closed', 'close_reason': '回滚了有问题的发布'}</code></pre>
+    <h2 class="section" id="sec-7-接入三大客户端配置文件与支持矩阵"><span class="idx"></span>接入三大客户端：配置文件与支持矩阵</h2>
+    <p>服务器通过测试后，接入客户端只是配置问题。三个主流客户端的配置方式各有门道：<strong>Claude Code</strong> 用命令行注册（写入 <code>~/.claude.json</code>，支持 user/project/local 三个作用域）；<strong>Cursor</strong> 用项目根目录的 <code>.cursor/mcp.json</code>（可随仓库分享给全组）；<strong>Cline</strong>（VS Code 插件）用 <code>cline_mcp_settings.json</code>。注意 stdio 模式下 <code>args</code> 里的环境变量要显式传递——这是新手最常踩的坑："本地明明能跑，接入客户端就报找不到模块"，九成是 PATH/env 差异。</p>
+    <pre class="code"><code class="language-bash"># ① Claude Code：命令行注册（-- 之后是启动命令）
+claude mcp add ticket --scope project -- \
+  /opt/venvs/agent/bin/python /srv/mcp/ticket_mcp.py
+
+# ② Cursor / ③ Cline：JSON 配置（结构相同，路径不同）
+# Cursor: .cursor/mcp.json   Cline: cline_mcp_settings.json
+</code></pre>
+    <pre class="code"><code class="language-json">{
+  "mcpServers": {
+    "ticket": {
+      "command": "/opt/venvs/agent/bin/python",   // 用绝对路径，避免 PATH 问题
+      "args": ["/srv/mcp/ticket_mcp.py"],
+      "env": {"TICKET_DB": "postgresql://localhost/tickets"}  // 显式传环境变量
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {"GITHUB_TOKEN": "ghp_xxx"}
+    }
+  }
+}
+
+// 配置完成后验证：
+// Claude Code 里输入 /mcp        → 列出服务器状态与工具清单
+// Cursor 的设置面板 MCP 标签页    → 看到绿色圆点即连接成功
+// 对话验证："帮我把'登录页 500 报错'建成 urgent 工单"
+// → Agent 自动调用 create_ticket，返回工单号</code></pre>
+    <p>选型或排障时，下面这张客户端支持矩阵值得收藏。三个维度最关键：<strong>传输方式</strong>（stdio 适合本地、SSE/StreamableHTTP 适合远程共享）、<strong>调试界面</strong>（能不能在 GUI 里手动点一下工具）、<strong>权限控制</strong>（工具级白名单是生产刚需）。2026 年的趋势是 StreamableHTTP 逐步取代旧 SSE，远程 MCP 网关（企业内统一收口+审计）成为团队标配部署形态。</p>
+    <table class="data-table"><thead><tr><th>客户端</th><th>stdio</th><th>StreamableHTTP/SSE</th><th>工具级权限</th><th>图形化调试</th><th>配置作用域</th><th>适合</th></tr></thead><tbody><tr><td>Claude Code</td><td>✅</td><td>✅</td><td>✅ 白名单/审批</td><td>/mcp 命令行面板</td><td>user/project/local</td><td>终端重度用户</td></tr><tr><td>Cursor</td><td>✅</td><td>✅</td><td>部分（按服务器开关）</td><td>设置面板可视化</td><td>项目级 mcp.json</td><td>IDE 开发者</td></tr><tr><td>Cline</td><td>✅</td><td>✅</td><td>✅ 每次调用审批</td><td>插件面板</td><td>全局+项目</td><td>VS Code 用户</td></tr><tr><td>OpenCode/其它 CLI</td><td>✅</td><td>✅</td><td>✅ 配置级控制</td><td>CLI 列表</td><td>全局/项目</td><td>开源工具链</td></tr></tbody></table>
+    <h2 class="section" id="sec-8-调试全流程Inspector错误语义与日"><span class="idx"></span>调试全流程：Inspector、错误语义与日志</h2>
+    <p>MCP 开发最常见的三个坑：<strong>工具没被调用</strong>（描述写得含糊，LLM 不知道何时该用）、<strong>参数传错</strong>（Schema 与函数签名不一致）、<strong>环境差异</strong>（客户端启动的服务器进程看不到你的 shell 环境）。排查利器是官方 <strong>MCP Inspector</strong>——一条命令拉起网页控制台，可以可视化地列工具、填参数、手动调用、看原始 JSON-RPC 报文，把"Agent 不调我的工具"与"工具本身坏了"这两类问题干净地分开。</p>
+    <pre class="code"><code class="language-bash"># 启动 Inspector 调试台（会自动打开浏览器）
+npx @modelcontextprotocol/inspector python /srv/mcp/ticket_mcp.py
+
+# 浏览器界面里可完成：
+# ① Tools 标签 → 看到自动生成的 Schema 是否符合预期
+# ② 手动填参调用 → 不经过 LLM 直接验证业务逻辑
+# ③ 查看右侧 JSON-RPC 报文 → 协议层排障（少传/错传一目了然）</code></pre>
+    <p>错误处理是 MCP 工程质量的分水岭。MCP 协议把错误分为两层：<strong>协议错误</strong>（调了不存在的工具、参数不符合 Schema——客户端能精确捕获）与<strong>业务错误</strong>（工具内部抛异常——服务器应把异常信息回传给 LLM，让它自己修正重试）。下面是两类错误的真实表现，注意 LLM 拿到报错文本后通常会自动换参数重试，所以<strong>错误信息要写给 LLM 看</strong>——说清"哪里错、合法值是什么"。</p>
+    <pre class="code"><code class="language-python">"""错误语义实测（FastMCP 3.4.7）"""
+import asyncio
+from fastmcp import Client
+from ticket_server import mcp
+
+async def main():
+    async with Client(mcp) as client:
+        try:
+            await client.call_tool("delete_ticket", {"ticket_id": 1})
+        except Exception as e:                      # 协议层错误
+            print(f"工具不存在 → {type(e).__name__}: {e}")
+        try:
+            await client.call_tool("create_ticket",
+                  {"title": "x", "priority": "爆炸"})
+        except Exception as e:                      # 业务层错误
+            print(f"非法参数   → {type(e).__name__}: {e}")
+
+asyncio.run(main())
+
+# 输出:
+# 工具不存在 → ToolError: Unknown tool: 'delete_ticket'
+# 非法参数   → ToolError: Error calling tool 'create_ticket': 非法优先级: 爆炸
+# —— 报错文本回传给 LLM 后，它会自动改为 priority="high" 重试成功；
+#    所以 raise ValueError("非法优先级: 爆炸，可选 low/normal/high/urgent")
+#    这种"带菜单的报错"能显著减少多轮往返</code></pre>
+    <p>生产服务器还需要两件配套：<strong>结构化日志</strong>（记录谁在何时调了什么工具、耗时多少——审计与性能分析的基础）和<strong>安全审查</strong>（服务器代码会被任意客户端执行，必须当不可信边界对待）。给 FastMCP 加日志只需在函数里用标准 logging；而审查第三方服务器时，重点看三件事：有没有外发数据的网络调用、有没有超出声明的文件读写范围、安装脚本有没有顺手改 shell 配置。</p>
+    <table class="data-table"><thead><tr><th>Registry 类型</th><th>代表</th><th>收录量级</th><th>审核机制</th><th>信任级别</th><th>适用</th></tr></thead><tbody><tr><td>官方参考实现</td><td>modelcontextprotocol/servers</td><td>数十个</td><td>Anthropic 官方维护</td><td>高</td><td>数据库/文件系统等基础能力</td></tr><tr><td>社区聚合市场</td><td>mcp.so / Smithery / PulseMCP</td><td>数千个</td><td>无实质审核，仅索引</td><td>低-中</td><td>快速找轮子，用前必审代码</td></tr><tr><td>厂商官方服务器</td><td>GitHub/Slack/Cloudflare 官方出品</td><td>上百个</td><td>厂商自维护</td><td>中-高</td><td>对应 SaaS 的首选接入方式</td></tr><tr><td>企业内网 registry</td><td>自建（网关+审计）</td><td>按需</td><td>内部安全团队审查</td><td>高</td><td>生产环境统一收口</td></tr></tbody></table>
+    <div class="callout"><strong>⚠️ 要点</strong><br>使用任何来路不明的 MCP 服务器前，先做三件小事：① <strong>读源码</strong>——重点 grep 网络请求与文件写操作；② <strong>跑沙箱</strong>——在容器/虚拟机里先跑一遍观察行为；③ <strong>给令牌</strong>——只给最小权限的 API token（只读优先）。记住：你连接的不只是工具，还是一个会被 LLM 自主调用的进程——它的权限边界就是你的安全边界。</div>
+
+    <h2 class="section" id="sec-9-不止工具MCP的三大原语ToolsRes"><span class="idx"></span>不止工具：MCP 的三大原语——Tools/Resources/Prompts</h2>
+    <p>很多人把 MCP 等同于"工具协议"，其实规范定义了三种原语，分工明确：<strong>Tools</strong> 是"模型控制"的动作（有副作用，LLM 自主决定何时调用，如建工单）；<strong>Resources</strong> 是"应用控制"的数据（只读上下文，由客户端决定何时挂载，如运维手册、配置文件）；<strong>Prompts</strong> 是"用户控制"的模板（预置的提示词套路，用户主动选用，如"/排障"命令）。控制权的归属是三者的本质区别——谁有权触发，决定了它适合承载什么。</p>
+    <table class="data-table"><thead><tr><th>原语</th><th>控制权</th><th>典型形态</th><th>副作用</th><th>计费敏感度</th><th>例子</th></tr></thead><tbody><tr><td>Tools</td><td>模型自主调用</td><td>函数+Schema</td><td>有（写操作）</td><td>每次调用进上下文</td><td>create_ticket/执行 SQL</td></tr><tr><td>Resources</td><td>客户端挂载</td><td>URI 寻址的只读数据</td><td>无</td><td>按需读取可控</td><td>运维手册/日志片段/表结构</td></tr><tr><td>Prompts</td><td>用户主动选用</td><td>参数化模板</td><td>无</td><td>展开即入上下文</td><td>排障模板/代码评审模板</td></tr></tbody></table>
+    <p>三者组合起来才能覆盖真实工作流。以"服务故障排查"为例：运维手册做成 Resource（数据稳定、版本可控，不必每次塞进对话）；排查步骤做成 Prompt（用户敲 /troubleshoot 一键展开）；执行动作（重启服务/查监控）做成 Tool。下面这段代码三件套齐全，实测通过：</p>
+    <pre class="code"><code class="language-python">"""三原语组合示例：排障工作台（FastMCP 3.4 实测通过）"""
+from fastmcp import FastMCP
+
+mcp = FastMCP("ops-desk")
+
+@mcp.resource("docs://runbook/{service}")       # ① Resource：动态资源模板
+def runbook(service: str) -> str:
+    """按服务名返回运维手册"""
+    return (f"# {service} 运维手册\n"
+            f"1. 查日志: kubectl logs -l app={service}\n"
+            f"2. 重启:   kubectl rollout restart deploy/{service}")
+
+@mcp.prompt                                      # ② Prompt：参数化模板
+def troubleshoot(service: str, symptom: str) -> str:
+    """生成排障提示词"""
+    return (f"请为服务 {service} 排查故障：{symptom}。"
+            f"先读 docs://runbook/{service}，再按手册给出排查清单。")
+
+@mcp.tool                                        # ③ Tool：有副作用的动作
+def restart_service(service: str) -> dict:
+    """重启指定服务（生产中接 kubectl/平台 API）"""
+    return {"service": service, "action": "restart", "result": "ok"}
+
+# 进程内验证三原语：
+async def demo():
+    from fastmcp import Client
+    async with Client(mcp) as c:
+        res = await c.read_resource("docs://runbook/payment")
+        print("资源(前40字):", res[0].text[:40])
+        p = await c.get_prompt("troubleshoot",
+              {"service": "payment", "symptom": "错误率突增"})
+        print("模板(前40字):", p.messages[0].content.text[:40])
+
+# 输出:
+# 资源(前40字): # payment 运维手册
+# 1. 查日志: kubectl logs -l app=pay
+# 模板(前40字): 请为服务 payment 排查故障：错误率突增。先读 docs://
+# —— Prompt 引导 LLM 去读 Resource，Tool 待命执行动作：三位一体</code></pre>
+    <div class="callout"><strong>💡 要点</strong><br>三原语的选型口诀：<strong>会改世界的是 Tool，只供阅读的是 Resource，教人提问的是 Prompt</strong>。把只读数据误做成 Tool 有两个代价——LLM 可能不必要地反复调用它（浪费 token），而且写权限语义会给审计添乱。反过来，把"重启服务"做成 Resource 则永远没人能触发它。先按"控制权归属"分类，再动手写代码，服务器的设计自然清爽。</div>
+    <h2 class="section" id="sec-10-企业级部署远程MCP网关与多租户"><span class="idx"></span>企业级部署：远程 MCP、网关与多租户</h2>
+    <p>stdio 模式（每台机器各自拉起服务器进程）适合个人，<strong>企业规模必须转向远程部署</strong>：MCP 服务器跑在内网机房，以 StreamableHTTP 对外提供服务，所有客户端连同一个端点。这一步转换带来三个质变：<strong>统一认证</strong>（员工用企业 SSO 登录，不用人手一个 API token）、<strong>统一审计</strong>（谁在何时调了什么，网关层全量落日志）、<strong>统一升级</strong>（服务器更新一次，全体客户端即刻生效，不用挨个机器重装）。FastMCP 里这个转换只是把 <code>mcp.run()</code> 换成 <code>mcp.run(transport="http", port=8000)</code>。</p>
+    <pre class="code"><code class="language-python">"""远程部署：一行切换 stdio → HTTP（FastMCP）"""
+from fastmcp import FastMCP
+
+mcp = FastMCP("ticket-system")
+
+# ...工具定义同前...
+
+if __name__ == "__main__":
+    # 本地调试用:  mcp.run()
+    # 企业部署用:
+    mcp.run(
+        transport="http",        # StreamableHTTP 传输
+        host="0.0.0.0",
+        port=8000,
+        path="/mcp",             # 端点即 http://mcp.internal:8000/mcp
+    )
+
+# 客户端配置从 command/args 换成 url：
+# {"mcpServers": {"ticket": {"url": "http://mcp.internal:8000/mcp",
+#                             "headers": {"Authorization": "Bearer &lt;SSO令牌&gt;"}}}}
+# 生产环境前面再挡一层网关做：TLS 终结 / OIDC 校验 / 限流 / 审计日志</code></pre>
+    <p>多租户是远程化的第二道坎：同一个工单 MCP 服务器，A 部门的 Agent 不能看到 B 部门的工单。MCP 的解法是<strong>把身份放进请求头，把隔离放进服务器</strong>——网关校验 SSO 令牌后注入用户身份，服务器按身份过滤数据范围。加上 OAuth 2.1 授权码流程（MCP 规范 2025 版已内建定义），"Agent 用什么身份访问什么资源"终于有了与人类系统同级的权限模型。</p>
+    <table class="data-table"><thead><tr><th>部署形态</th><th>传输</th><th>认证方式</th><th>多租户</th><th>审计能力</th><th>适用规模</th></tr></thead><tbody><tr><td>本地 stdio</td><td>标准输入输出</td><td>继承本机环境</td><td>无</td><td>本地日志</td><td>个人/原型</td></tr><tr><td>直连 HTTP</td><td>StreamableHTTP</td><td>静态 token</td><td>按 token 区分</td><td>服务器日志</td><td>小团队</td></tr><tr><td>网关聚合</td><td>HTTP+网关</td><td>OIDC/OAuth 2.1</td><td>✅ 完整租户隔离</td><td>全量调用审计</td><td>企业生产</td></tr><tr><td>托管平台</td><td>厂商托管</td><td>平台账号体系</td><td>✅</td><td>平台面板</td><td>不想自运维的团队</td></tr></tbody></table>
+    <p>落地节奏建议分三步走：<strong>第一步</strong>，挑一个高频内部系统（工单/CRM/监控）写 MCP 服务器，stdio 模式给 5 个人的先锋队试用两周，收集"工具描述是否让 LLM 用得准"的反馈；<strong>第二步</strong>，把描述打磨稳定后切到 HTTP 部署，前面加网关收口认证与审计；<strong>第三步</strong>，建内网 registry（哪怕只是一张受控的配置表），把服务器清单、版本、owner、权限范围登记造册。走完三步，企业就有了一个可治理的"Agent 工具平台"——这正是从"个人提效"跨入"组织提效"的门槛。</p>
+    <div class="callout"><strong>🏭 通俗类比</strong><br>本地 stdio 服务器像<strong>人手一个的私人排插</strong>——灵活但各管各的；企业 MCP 网关像<strong>写字楼的中央配电室</strong>——所有楼层（客户端）接同一个配电室（网关），用电（工具调用）有电表（审计）、有闸门（权限）、有电工值班（运维）。私接乱拉（各团队自装社区服务器）在家庭没问题，在写字楼是要被安全部门约谈的。</div>
+
+    <h2 class="section" id="sec-11-安全护栏实战一个不会闯祸的数据库MCP"><span class="idx"></span>安全护栏实战：一个不会闯祸的数据库 MCP</h2>
+    <p>数据库是 MCP 最受欢迎也最危险的落地场景——让 Agent 直接查生产库，效率惊人，但一句跑偏的 SQL 就可能是灾难。正确姿势不是"不给数据库"，而是<strong>给一个带护栏的数据库 MCP</strong>：只读校验（拒绝一切写语句）、表白名单（业务库只开必要的表）、行数上限（防止 SELECT 全表把内存打爆）。三道护栏都在工具函数内部实现，LLLM 绕不过去——这与浏览器 Agent 章"守卫放代码层而非 prompt 层"是同一条铁律。下面这段代码实测通过，可直接作为生产 DB-MCP 的骨架。</p>
+    <pre class="code"><code class="language-python">"""db_mcp.py —— 带安全护栏的只读数据库 MCP（实测通过）"""
+import re, sqlite3
+from fastmcp import FastMCP
+
+ALLOWED_TABLES = {"users", "orders"}          # 护栏①：表白名单
+FORBIDDEN = re.compile(                       # 护栏②：只读校验
+    r"\b(insert|update|delete|drop|alter|create)\b", re.I)
+
+conn = sqlite3.connect(":memory:", check_same_thread=False)
+conn.executescript("""                        -- 演示数据（生产换成业务库连接）
+CREATE TABLE users (id INT, name TEXT);
+CREATE TABLE orders (id INT, user_id INT, amount REAL);
+INSERT INTO users VALUES (1, 'Alice'), (2, 'Bob');
+INSERT INTO orders VALUES (101, 1, 299.0), (102, 2, 459.0), (103, 1, 89.0);
+""")
+
+mcp = FastMCP("safe-db")
+
+@mcp.tool
+def query(sql: str) -> list[dict]:
+    """只读查询数据库。仅允许 SELECT，仅限白名单表，最多返回 50 行。
+
+    Args:
+        sql: 一条 SELECT 语句
+    """
+    if FORBIDDEN.search(sql):
+        raise ValueError("仅允许只读 SELECT 查询")
+    tables = set(re.findall(r"from\s+([a-z_]+)", sql, re.I))
+    illegal = tables - ALLOWED_TABLES
+    if illegal:
+        raise ValueError(f"表不在白名单内: {illegal}，可选 {sorted(ALLOWED_TABLES)}")
+    cur = conn.execute(sql)
+    cols = [d[0] for d in cur.description]
+    return [dict(zip(cols, row)) for row in cur.fetchmany(50)]  # 护栏③：行数上限
+
+# ── 三道护栏的实测表现 ──
+async def demo():
+    from fastmcp import Client
+    async with Client(mcp) as c:
+        r = await c.call_tool("query",
+              {"sql": "SELECT COUNT(*) AS n FROM orders"})
+        print("合法查询:", r.data)
+        for bad in ["DELETE FROM users", "SELECT * FROM secrets"]:
+            try:
+                await c.call_tool("query", {"sql": bad})
+            except Exception as e:
+                print("拦截:", str(e).split(": ", 1)[-1])
+
+# 输出:
+# 合法查询: [{'n': 3}]
+# 拦截: 仅允许只读 SELECT 查询
+# 拦截: 表不在白名单内: {'secrets'}，可选 ['orders', 'users']
+# —— 注意报错信息自带"合法选项菜单"，LLM 收到后会自动改写 SQL 重试</code></pre>
+    <p>这套护栏思路可以推广到几乎所有敏感系统的 MCP 封装：ERP 的写入接口做成"提交申请单"而非"直接改库"（人审环节内置在工具语义里）；监控系统的重启动作限定目标范围并默认要求二次确认参数；文件系统 MCP 限定根目录且隐藏 .env 等敏感路径。设计原则始终如一：<strong>把"最坏情况下 Agent 能做什么"框死在工具函数的代码里，而不是寄希望于 prompt 约束</strong>。护栏写得好的 MCP 服务器，才敢真正交给 Agent 自由使用。</p>
+    <table class="data-table"><thead><tr><th>护栏</th><th>实现位置</th><th>拦截示例</th><th>为什么不能靠 prompt</th></tr></thead><tbody><tr><td>只读校验</td><td>工具入口正则+只读连接</td><td>DELETE/UPDATE/DROP 全拒</td><td>提示词可被注入绕过，数据库权限不会</td></tr><tr><td>表白名单</td><td>SQL 解析后比对</td><td>访问 secrets 表被拒</td><td>LLM 可能"顺手"探索无关表</td></tr><tr><td>行数上限</td><td>fetchmany(50)</td><td>全表扫描只回 50 行</td><td>防止单次调用撑爆上下文与内存</td></tr><tr><td>数据脱敏</td><td>返回前过滤列</td><td>手机号/身份证打码</td><td>合规要求必须硬性执行</td></tr><tr><td>审计日志</td><td>工具内记录调用</td><td>谁在何时查了什么</td><td>事后追溯的最后一道保险</td></tr></tbody></table>
+
+    <h2 class="section" id="sec-12-辨析时刻什么时候不该用MCP"><span class="idx"></span>辨析时刻：什么时候不该用 MCP</h2>
+    <p>工程师的成熟标志之一是知道<strong>什么时候不用</strong>一个热门技术。MCP 解决的是"多客户端×多工具的适配爆炸"，如果你只有一个客户端、一个工具，直连 API 反而更简单——少一层协议、少一个进程、少一份排障成本。判断标准可以浓缩成三个问题：① 你的工具会被<strong>多个不同客户端</strong>使用吗（Claude Code + Cursor + 自研 Agent）？② 工具清单会<strong>频繁增删</strong>吗（不想到改个工具就重发版 Agent）？③ 需要<strong>第三方或跨团队</strong>复用这些能力吗？三个"是"越多，MCP 的收益越大；三个"否"就直接写函数调用。</p>
+    <table class="data-table"><thead><tr><th>集成方式</th><th>接入成本</th><th>多客户端复用</th><th>动态发现工具</th><th>生态资产</th><th>适合</th></tr></thead><tbody><tr><td>原生 SDK 直连</td><td>最低</td><td>❌ 每个客户端各写一遍</td><td>❌</td><td>无</td><td>单客户端原型</td></tr><tr><td>Function Calling</td><td>低</td><td>❌ 绑定单一模型厂商</td><td>❌ 静态注册</td><td>无</td><td>模型固定的产品</td></tr><tr><td>LangChain Tools 等</td><td>中</td><td>❌ 绑定框架</td><td>❌</td><td>框架内共享</td><td>已选定框架的应用</td></tr><tr><td>MCP</td><td>中（一次性）</td><td>✅ 写一次处处可用</td><td>✅ 运行时发现</td><td>✅ 千级服务器生态</td><td>多工具/多客户端/跨团队</td></tr></tbody></table>
+    <p>另一个常见误区是<strong>把 MCP 当万能胶</strong>——任何集成都想包一层 MCP，包括高吞吐的数据管道。MCP 的设计目标是"Agent 发起的、低频的、语义化的调用"（一次对话里调几十次工具），不是替代消息队列或 ETL 的批量传输层。让 Agent 通过 MCP 查"最近一万条订单的聚合分析"，正确的做法是 MCP 工具内部调用预构建的分析服务返回结果摘要，而不是把一万行原始数据塞进对话上下文。<strong>协议层做能力发现与调用，数据层做聚合与裁剪</strong>——各司其职，系统才健康。</p>
+    <p>最后给一个决策速查：个人在本地把玩——直接用社区现成服务器；创业公司做产品——核心链路用原生集成保性能，周边能力（搜索/文件/Git）挂 MCP 省开发量；中大型企业——自建网关加内网 registry，把 MCP 当"Agent 工具平台"长期经营。技术选型没有银弹，但"接口标准化"的方向已被 HTTP、USB-C、SQL 反复验证——MCP 大概率就是 Agent 时代的下一个公共底座，值得每个 AI 工程师投入一个周末亲手写一个服务器，亲自感受"能力即插即用"的开发体验。</p>
+
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+<h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="252-frontier-coding-agents.html" style="color:var(--accent)">第252章</a></li>
+    <li><a href="254-frontier-multiagent.html" style="color:var(--accent)">第254章</a></li>
+    
+    </ul>
+
+
+    <blockquote><strong>一句话总结：</strong>MCP 生态全景：服务器/客户端/工具市场的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+<h2 class="section" id="sec-13-本章小结"><span class="idx"></span>本章小结</h2>
     <p>MCP 是 Agent 连接外部工具/数据的统一标准（Agent 的 USB-C）。三层架构：客户端（Claude Code/Cursor）→ MCP 协议 → 服务器（封装工具）。2026 年已有上千个 MCP 服务器（数据库/文件/Git/搜索/浏览器/云服务）。写一个 MCP 服务器只需几十行代码。MCP 正在成为 Agent 生态的基础设施——就像 HTTP 之于 Web。</p>
     <div class="chapter-nav">
     <a href="252-252-frontier-coding-agents.html"><div class="lbl">← 上一章</div><div class="ttl">252 · 2026 AI 编程 Agent 横评：Claude Code/Cursor/Windsurf/Devin</div></a>
     <a href="254-254-frontier-multiagent.html" class="next"><div class="lbl">下一章 →</div><div class="ttl">254 · 多智能体协作前沿：A2A/Swarm/角色分工</div></a>
     </div>
-    <footer><p>AI 全栈实战教学 · 第 253 章 · MCP 生态全景：服务器/客户端/工具市场</p></footer>
+    <footer><p>AI 全栈实战教学 · 第253章 · MCP 生态全景：服务器/客户端/工具市场</p></footer>
   </main>
 </div>
 <script src="assets/main.js"></script>

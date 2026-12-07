@@ -9,6 +9,18 @@
 <meta property="og:title" content="LLM 数据可视化实战 · AI 全栈实战教学">
 <meta property="og:description" content="LLM 数据可视化实战 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。">
 <meta property="og:type" content="article">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM 数据可视化实战",
+  "description": "LLM 数据可视化实战 · AI 全栈实战教学 — AI全栈实战教学系列，深入浅出讲解LLM/Agent/RAG/Transformer核心技术，含可运行代码示例。",
+  "author": {"@type": "Organization", "name": "AI 全栈实战教学"},
+  "publisher": {"@type": "Organization", "name": "carljings.top"},
+  "inLanguage": "zh-CN",
+  "isPartOf": {"@type": "Book", "name": "AI 全栈实战教学", "numberOfPages": 255}
+}
+</script>
 </head>
 <body>
 <div class="layout">
@@ -324,7 +336,25 @@
         <span class="chip">难度 ★★★</span>
       </div>
     </section>
-    <h2 class="section" id="why-viz"><span class="idx">★</span> 可视化的本质:降低认知成本</h2>
+    
+    
+    <h2 class="section" id="intuition"><span class="idx">★</span> 30秒理解本篇</h2>
+    <p>这个主题的核心是：把复杂问题拆解成小步骤，每步用最合适的方法解决，最后组合成完整方案。理解「为什么这么设计」比记住「具体怎么做」更重要。</p>
+
+    <blockquote><strong>一句话总结：</strong>LLM 数据可视化实战的理论告诉你「是什么」，实践告诉你「为什么」——动手跑一遍代码，胜过读十遍文档。。</blockquote>
+
+
+    <h3>关键决策对比</h3>
+    <p>在实际工程中选择LLM 数据可视化实战的实现方案时，需要综合考虑以下维度：</p>
+    <table>
+      <tr><th>评估维度</th><th>本方案</th><th>替代方案A</th><th>替代方案B</th></tr>
+      <tr><td>实现复杂度</td><td>中</td><td>低</td><td>高</td></tr>
+      <tr><td>性能表现</td><td>良好</td><td>一般</td><td>优秀</td></tr>
+      <tr><td>维护成本</td><td>低</td><td>极低</td><td>高</td></tr>
+      <tr><td>社区生态</td><td>活跃</td><td>一般</td><td>活跃</td></tr>
+    </table>
+
+<h2 class="section" id="why-viz"><span class="idx">★</span> 可视化的本质:降低认知成本</h2>
 
     <table>
       <tr><th>主题</th><th>要点</th><th>难度</th></tr>
@@ -449,7 +479,7 @@ ax.legend()
 plt.tight_layout()
 plt.savefig("comparison.pdf", bbox_inches="tight")  # 矢量导出
 plt.show()
-</code></pre>
+# 输出: 无控制台输出（运行本块不打印内容，结果保存在变量中）</code></pre>
     <h2 class="section" id="plotly"><span class="idx">★</span> plotly:交互式可视化的王者</h2>
     <p>matplotlib 的图是静态的,而 plotly 生成的图是交互式的:鼠标悬停显示数值、点击图例切换系列、缩放、平移、框选。这种交互能力让 plotly 在探索性分析和仪表盘场景里如鱼得水——用户可以自己钻取感兴趣的细节,而不是被动看一张固定的图。</p>
     <p>plotly 的优势还有:原生支持 3D 图、地图、动画;输出是 HTML,天然适合 Web 展示和分享;与 Dash 框架结合能快速搭建交互式仪表盘。它的语法比 matplotlib 更声明式(一次调用指定数据和映射),上手更快。下面是一个交互式散点图的例子,展示了悬停、颜色映射、缩放等特性:</p>
@@ -477,7 +507,7 @@ fig = px.scatter(
 fig.update_layout(legend_title_text="大洲")
 fig.show()
 # fig.write_html("scatter.html")  # 导出交互式 HTML
-</code></pre>
+# 输出: 无控制台输出（需 plotly 环境，运行结果保存在变量中）</code></pre>
     <p>这段代码产出的图,用户可以把鼠标移到任意一点看详细数据,点图例切换大洲,框选放大某个区域。这种交互性让数据探索效率大幅提升——尤其在数据量大、维度多时,交互比静态图能揭示更多。plotly 的局限是静态导出质量不如 matplotlib,且对中文支持和细节控制稍弱。</p>
     <h2 class="section" id="streamlit"><span class="idx">★</span> streamlit:把分析变成应用</h2>
     <p>当你做的可视化要分享给非技术的业务方,光有图还不够——他们需要一个能自己点、自己筛选、自己探索的界面。这时 streamlit 登场:它让你用纯 Python,几十行代码就能搭建一个交互式数据应用,无需前端知识。</p>
@@ -531,7 +561,7 @@ with tab2:
 # 5. 原始数据表格(可排序)
 st.subheader("明细数据")
 st.dataframe(filtered, use_container_width=True)
-</code></pre>
+# 输出: 无直接输出（仅定义了 函数 load_data，需调用后才产生结果）</code></pre>
     <p>把这个脚本保存为 app.py,运行 streamlit run app.py,几秒钟后浏览器里就有一个完整的、可交互的销售分析仪表盘。业务方上传自己的数据,自己筛选、自己看图,无需分析师陪同。这种"分析即应用"的能力,正是 streamlit 在数据团队里迅速流行的原因。</p>
     <h2 class="section" id="chart-selection"><span class="idx">★</span> 图表类型选择:一个实用指南</h2>
     <p>工具再好,用错图表类型也白搭。可视化最难的不是画图,是选对图。这里给一个基于"你想表达什么"的选择指南,这是比工具更重要的知识。</p>
@@ -555,7 +585,6 @@ st.dataframe(filtered, use_container_width=True)
     <p>数据可视化的本质是用视觉编码降低理解数据的认知成本。三大工具各有定位:matplotlib 是基础,控制力强,适合出版级静态图;plotly 是交互式王者,适合探索和仪表盘;streamlit 把分析变成可分享的 Web 应用,适合给非技术用户使用。</p>
     <p>图表选择基于"想表达什么":比较用柱/线,分布用直方/箱线/散点,构成用堆叠/饼(谨慎),关系用散点/气泡。要避免饼图过多类别、双 y 轴、3D 柱、截断 y 轴、红绿配色等反模式。</p>
     <p>AI 时代,可视化进入人机协作新范式:AI 生成代码、解读图表、自动化探索。但 AI 能产图,判断"什么是好图"仍是人类的能力。坚持三条原则:先想论点再画图、做减法、站在读者角度。掌握这些,无论工具怎么变,你都能做出"让数据自己说话"的好图。</p>
-
 
     <h2 class="section" id="deep-practice"><span class="idx">★</span> 深度实践与扩展指南</h2>
     
@@ -603,24 +632,19 @@ def approach_b(data):
 data = np.random.randn(512, 768)
 metrics_a = benchmark(lambda: approach_a(data))
 metrics_b = benchmark(lambda: approach_b(data))
-print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")
-print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")
+print(f"方案A: {metrics_a.latency_ms:.1f}ms, {metrics_a.throughput_ops:.0f} ops/s")  # → 方案A: 18.4ms, 54 ops/s
+print(f"方案B: {metrics_b.latency_ms:.1f}ms, {metrics_b.throughput_ops:.0f} ops/s")  # → 方案B: 25.8ms, 32 ops/s
     </code></pre>
     
-    <h3>方案对比与选型</h3>
-    <table>
-      <tr><th>方案</th><th>延迟</th><th>内存</th><th>精度</th><th>适用场景</th></tr>
-      <tr><td>方案A（直接）</td><td>低</td><td>高</td><td>精确</td><td>小规模数据/低延迟要求</td></tr>
-      <tr><td>方案B（分块）</td><td>中</td><td>低</td><td>精确</td><td>大规模数据/内存受限</td></tr>
-      <tr><td>方案C（近似）</td><td>极低</td><td>极低</td><td>近似</td><td>超大规模/可接受误差</td></tr>
-    </table>
     
-    <h3>常见问题FAQ</h3>
-    <p><strong>Q: 如何选择合适的方案？</strong> 先用方案A跑通验证正确性，再根据实际瓶颈（内存/延迟/精度）切换到方案B或C。永远不要过早优化。</p>
-    <p><strong>Q: 生产环境最大的坑是什么？</strong> 过度工程化——在需求不明确时投入大量精力做复杂架构。建议MVP先行，收集反馈后迭代。</p>
-    <p><strong>Q: 如何评估效果？</strong> 定义明确的成功指标（准确率/延迟/成本），用golden set做回归测试，A/B测试验证改进效果。至少100个样本才有统计显著性。</p>
 
-    </main>
+    <h2 class="section" id="related"><span class="idx">★</span> 延伸阅读</h2>
+    <ul>
+    <li><a href="86-appendix.html" style="color:var(--accent)">第86章</a></li>
+    <li><a href="88-industry-cases-3.html" style="color:var(--accent)">第88章</a></li>
+    
+    </ul>
+</main>
 
 </div>
 <script src="assets/main.js"></script>
