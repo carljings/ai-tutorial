@@ -756,3 +756,189 @@ button:focus-visible {
   align-self: flex-start;
 }
 .path-card.active .path-cta { color: var(--text-dim); }
+
+/* ============================================================
+   GitHub 开源地址与 Star / 关注引导
+   ============================================================ */
+.topbar {
+  gap: 8px;
+}
+.oss-topbar-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.oss-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.oss-pill svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.oss-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-tint);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.oss-pill--star {
+  border-color: oklch(52% 0.14 175 / 0.36);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+[data-theme="dark"] .oss-pill--star {
+  border-color: oklch(72% 0.14 175 / 0.4);
+}
+.oss-pill--star .oss-ic-star {
+  color: var(--warn);
+}
+.oss-pill--follow .oss-ic-heart {
+  color: var(--pink);
+}
+
+.oss-promo-card {
+  margin: var(--space-xl) 0 var(--space-lg);
+  padding: 22px 24px;
+  border-radius: var(--radius);
+  border: 1px solid oklch(52% 0.14 175 / 0.28);
+  background: linear-gradient(135deg, var(--accent-tint), var(--bg-elev) 62%);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+[data-theme="dark"] .oss-promo-card {
+  border-color: oklch(72% 0.14 175 / 0.34);
+}
+.oss-promo-body {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.oss-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+.oss-promo-badge svg {
+  width: 12px;
+  height: 12px;
+}
+.oss-promo-title {
+  margin: 0 0 6px;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+.oss-promo-desc {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+.oss-promo-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: none;
+  word-break: break-all;
+}
+.oss-promo-url:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.oss-promo-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.oss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.oss-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.oss-btn--primary {
+  background: var(--accent);
+  color: var(--idx-text);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
+}
+.oss-btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  opacity: 0.94;
+  text-decoration: none;
+  color: var(--idx-text);
+}
+.oss-btn--secondary {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+.oss-btn--secondary svg {
+  color: var(--pink);
+}
+.oss-btn--secondary:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .oss-pill--follow { display: none; }
+  .oss-pill { padding: 5px 10px; font-size: 12px; }
+  .oss-promo-card { padding: 18px 16px; gap: 14px; }
+  .oss-promo-actions { width: 100%; }
+  .oss-btn { flex: 1 1 auto; }
+}
+@media print {
+  .oss-topbar-links, .oss-promo-card { display: none !important; }
+}
